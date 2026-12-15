@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>OptimezRiff</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#07090f;--p:rgba(255,255,255,.045);--ln:rgba(255,255,255,.08);--tx:#e8ecf6;--mu:#7f8aa3;--a:#7c5cff;--b:#22d3ee;--g:linear-gradient(135deg,#7c5cff,#22d3ee);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(90% 40% at 80% -5%,#2a1f66aa,transparent),radial-gradient(70% 30% at 0 20%,#0e4a5a66,transparent),var(--bg);padding:16px 16px 120px;min-height:100vh}
+body.oled{background:#000}
+.pg{display:none}.pg.on{display:block}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 18px}
+h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.5px}
+.sub{color:var(--mu);font-size:13px;margin-top:2px}
+.pill{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;color:var(--mu)}
+.pill b{color:var(--b);margin-right:6px}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:22px;padding:18px;margin-bottom:12px;backdrop-filter:blur(8px)}
+.lbl{color:var(--mu);font-size:13px;font-weight:600}
+.big{font-size:34px;font-weight:700;letter-spacing:-1px}.big small{font-size:14px;color:var(--mu);font-weight:600;letter-spacing:0}
+.grad{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec{font-size:17px;font-weight:700;margin:22px 2px 12px;display:flex;justify-content:space-between;align-items:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid .card{margin:0}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);border-radius:6px;transition:width .6s}
+.segs{display:flex;gap:4px;margin-top:14px}.segs i{flex:1;height:6px;border-radius:4px;background:rgba(255,255,255,.08)}.segs i.f{background:var(--g)}
+.ring{position:relative;width:120px;height:120px;margin:10px auto 0}.ring svg{transform:rotate(-90deg)}.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:24px;font-weight:700}.ring small{display:block;font-size:12px;color:var(--mu);font-weight:600}
+.hero{background:linear-gradient(140deg,#241a55,#0f2a3a 70%,#0a1018);border:1px solid var(--ln);border-radius:26px;padding:20px;margin-bottom:6px;position:relative;overflow:hidden}
+.hero h2{margin:12px 0 2px;font-size:26px;letter-spacing:2px}.hero .v{color:#a9b4d0;font-size:13px}
+.wave{display:flex;gap:5px;align-items:center;height:34px}.wave i{width:6px;border-radius:3px;background:var(--g)}
+.hrow{display:flex;gap:10px;margin-top:18px;align-items:center}
+.chip{flex:1;background:rgba(0,0,0,.3);border-radius:14px;padding:10px 12px}.chip small{display:block;color:var(--mu);font-size:11px;font-weight:600}.chip b{font-size:17px}
+.btn{border:0;border-radius:14px;padding:14px 18px;font:700 15px inherit;font-family:inherit;color:#fff;background:var(--g)}
+.btn.s{background:rgba(255,255,255,.08);color:var(--tx)}
+.game{display:flex;align-items:center;gap:14px;background:var(--p);border:1px solid var(--ln);border-radius:20px;padding:12px;margin-bottom:10px}
+.ico{width:58px;height:58px;border-radius:14px;background:#1b2236;display:grid;place-items:center;font-weight:800;font-size:20px;overflow:hidden;flex:none}.ico img{width:100%;height:100%}
+.game .t{flex:1;min-width:0}.game b{font-size:18px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.game small{color:var(--mu);font-size:14px}
+.go{width:46px;height:46px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:26px;line-height:1;flex:none}
+.empty{color:var(--mu);text-align:center;padding:36px 10px;font-size:14px;line-height:1.5}
+.chips{display:flex;gap:8px;margin-bottom:16px}.fc{border:1px solid var(--ln);background:var(--p);color:var(--mu);border-radius:30px;padding:10px 16px;font:600 14px inherit;font-family:inherit}.fc.on{background:var(--g);color:#fff;border-color:transparent}
+.row{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln)}.row:last-child{border:0}.row .t{flex:1}.row b{font-size:16px;display:block}.row small{color:var(--mu);font-size:13px;line-height:1.35}
+.sw{width:52px;height:30px;border-radius:30px;background:rgba(255,255,255,.12);position:relative;border:0;flex:none;transition:.25s}.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#9aa4bd;transition:.25s}.sw.on{background:var(--g)}.sw.on::after{left:25px;background:#fff}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:4px;background:rgba(14,18,30,.92);border:1px solid var(--ln);border-radius:26px;padding:7px;backdrop-filter:blur(14px)}
+nav button{border:0;background:none;color:var(--mu);height:48px;min-width:56px;padding:0 16px;border-radius:19px;display:flex;align-items:center;gap:8px;font:700 15px inherit;font-family:inherit}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button span{display:none}nav button.on{background:rgba(124,92,255,.18);color:#c9bcff}nav button.on span{display:inline}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;z-index:9}.modal.on{display:flex}
+.sheet{background:#10141f;border-radius:26px 26px 0 0;padding:18px 16px 20px;width:100%;max-height:82vh;display:flex;flex-direction:column}
+.sheet input{width:100%;background:#0a0d15;border:1px solid var(--ln);color:var(--tx);border-radius:14px;padding:13px;font:500 16px inherit;margin:10px 0 12px}
+.sheet .lst{overflow-y:auto}.ap{display:flex;gap:12px;align-items:center;padding:9px 4px;border-radius:14px;width:100%;background:none;border:0;color:var(--tx);text-align:left;font:600 16px inherit;font-family:inherit}.ap .ico{width:44px;height:44px;border-radius:11px}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#171c2e;border:1px solid var(--a);padding:10px 18px;border-radius:30px;font-weight:600;font-size:14px;display:none;z-index:20;max-width:90%;text-align:center}
+.spark{display:flex;gap:3px;align-items:flex-end;height:30px;margin-top:12px}.spark i{flex:1;background:var(--g);border-radius:2px;min-height:3px;opacity:.85}
+</style></head><body>
+<div class="toast" id="toast"></div>
+
+<section class="pg" id="me">
+ <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v1.0.0</div></header>
+ <div class="card"><div class="lbl">ID PERANGKAT</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
+  <div class="sub" style="margin-top:8px">Lisensi: Seumur hidup · Total main <b id="tot"></b></div></div>
+ <div class="card" style="display:flex;align-items:center;gap:18px">
+  <div class="ring" style="margin:0;flex:none;width:96px;height:96px"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="scr" cx="48" cy="48" r="40" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/><defs><linearGradient id="gr"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg><div style="font-size:26px" id="sc">–</div></div>
+  <div><div class="lbl">Skor Perangkat</div><div style="font-size:22px;font-weight:700;margin-top:2px" id="scl">Mengukur…</div><div class="sub">Dihitung dari RAM, penyimpanan, dan ping saat ini</div></div></div>
+ <div class="sec">Pemantauan Real-time</div>
+ <div class="grid">
+  <div class="card"><div class="lbl">Kecepatan CPU</div><div class="ring"><svg width="120" height="120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="cr" cx="60" cy="60" r="50" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/></svg><div><span id="cv">—</span><small>GHz</small></div></div><div class="sub" id="cm" style="text-align:center;margin-top:10px"></div></div>
+  <div style="display:grid;gap:12px">
+   <div class="card"><div class="lbl">Penggunaan RAM</div><div class="big grad" id="rv">–<small> /100</small></div><div class="sub" id="rt"></div><div class="segs" id="rs"></div></div>
+   <div class="card"><div class="lbl">Penyimpanan</div><div class="big grad" id="sv">–<small> /100</small></div><div class="sub" id="st"></div><div class="bar"><i id="sb" style="width:0"></i></div></div>
+  </div></div>
+ <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><div class="lbl">Jaringan · 8.8.8.8</div><div class="lbl" id="nq" style="color:var(--b)"></div></div>
+  <div class="big" id="pv">–<small> ms</small></div><div class="spark" id="sp" hidden></div></div>
+ <div class="card" id="lastc" hidden><div class="lbl">Sesi Terakhir</div><div style="font-size:18px;font-weight:700;margin:4px 0" id="lastt"></div><div class="sub" id="lastd"></div></div>
+</section>
+
+<section class="pg on" id="lobi">
+ <header><div><h1>Lobi</h1><div class="sub">By OptimezRiff</div></div><div class="pill"><b>ID</b><span id="uid2"></span></div></header>
+ <div class="hero"><div class="wave" id="wave"></div><h2>OPTIMEZ RIFF</h2><div class="v">Game lobby &amp; performance toolkit</div>
+  <div class="hrow"><div class="chip"><small>RAM KOSONG</small><b id="fr">–</b></div><div class="chip"><small>PING</small><b id="fp">–</b></div><button class="btn" id="boost">Boost</button></div></div>
+ <div class="sec"><span>Perpustakaan Game <span class="sub" id="cnt"></span></span><button class="btn s" id="addBtn" style="padding:10px 16px">+ Tambah</button></div>
+ <div id="list"></div><div class="sub" style="text-align:center;margin-top:6px">Tekan lama kartu game untuk menghapus</div>
+</section>
+
+<section class="pg" id="lab">
+ <header><h1>Game-Labs</h1><div class="pill" id="labst">0 aktif</div></header>
+ <div class="chips"><button class="fc on" data-f="all">Semua</button><button class="fc" data-f="vis">Visual</button><button class="fc" data-f="cfg">Konfigurasi</button></div>
+ <div class="sec" style="margin-top:0">Setelan Fitur</div><div class="card" id="feat" style="padding:4px 18px"></div>
+</section>
+
+<nav>
+ <button data-t="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profil</span></button>
+ <button data-t="lobi" class="on"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M16 11.5h.01M18.5 13.5h.01"/></svg><span>Lobi</span></button>
+ <button data-t="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3"/><path d="M7.5 15h9"/></svg><span>Game-Labs</span></button>
+</nav>
+
+<div class="modal" id="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">Pilih Game dari Sistem</b><button class="btn s" id="close" style="padding:8px 14px">Tutup</button></div>
+ <input id="q" placeholder="Cari aplikasi…"><div class="lst" id="apps"></div></div></div>
+
+<script>
+const $=i=>document.getElementById(i);
+const N=window.Native||{ // pratinjau di browser
+ stats:()=>JSON.stringify({ramT:8e9,ramA:3.6e9,stT:224e9,stF:181e9,cpu:1.2e6,cpuMax:2.5e6,cores:8,model:"Pratinjau Browser"}),
+ apps:()=>setTimeout(()=>onApps([{p:"a.b",n:"Free Fire",i:""},{p:"c.d",n:"Mobile Legends",i:""},{p:"e.f",n:"Chrome",i:""}]),300),
+ launch:()=>true,clean:()=>12,ping:()=>setTimeout(()=>onPing(15+Math.floor(Math.random()*30)),200),awake:()=>{}};
+let S={id:Math.random().toString(16).slice(2,10),games:[],lab:{lat:false,mon:true,clean:true,awake:false,oled:false},last:null,play:null};
+try{const r=localStorage.getItem("optimezriff2");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const sv=()=>{try{localStorage.setItem("optimezriff2",JSON.stringify(S))}catch(e){}};
+let ST={},hist=[],ping=-1,APPS=[],filt="all";
+const toast=t=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2400)};
+const fmt=m=>Math.floor(m/60)+"j "+(m%60)+"m",gb=b=>(b/1073741824).toFixed(1);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const FEATS=[
+ {k:"lat",c:"cfg",n:"Pemantau Latensi",d:"Tampilkan grafik ping dan jitter secara langsung di Profil"},
+ {k:"mon",c:"cfg",n:"Monitor Sesi",d:"Catat durasi, RAM, dan ping setiap kali selesai bermain"},
+ {k:"clean",c:"cfg",n:"Pembersih RAM Otomatis",d:"Tutup aplikasi latar belakang sebelum game dibuka"},
+ {k:"awake",c:"vis",n:"Layar Selalu Menyala",d:"Cegah layar mati saat OptimezRiff terbuka"},
+ {k:"oled",c:"vis",n:"Mode Hitam Pekat",d:"Latar hitam murni, hemat daya di layar OLED"}];
+function wave(){const h=[10,22,34,18,28,12,30,20,8,24,14,32,16,26,10,20];$("wave").innerHTML=h.map(x=>`<i style="height:${x}px"></i>`).join("")}
+function readStats(){try{ST=JSON.parse(N.stats())}catch(e){ST={}}
+ const rp=ST.ramT?Math.round((1-ST.ramA/ST.ramT)*100):0, sp=ST.stT?Math.round((1-ST.stF/ST.stT)*100):0;
+ $("model").textContent=(ST.model||"")+(ST.cores?" · "+ST.cores+" inti":"");
+ $("rv").innerHTML=rp+"<small> /100</small>";$("rt").textContent="Total "+(ST.ramT?gb(ST.ramT):"–")+" GB";
+ $("rs").innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<Math.round(rp/10)?"f":""}"></i>`).join("");
+ $("sv").innerHTML=sp+"<small> /100</small>";$("st").textContent="Total "+(ST.stT?gb(ST.stT):"–")+" GB";$("sb").style.width=sp+"%";
+ if(ST.cpu>0){const g=ST.cpu/1e6;$("cv").textContent=g.toFixed(2);$("cm").textContent=ST.cpuMax>0?"Maks "+(ST.cpuMax/1e6).toFixed(2)+" GHz · "+Math.round(ST.cpu/ST.cpuMax*100)+"%":"";$("cr").style.strokeDashoffset=314*(1-(ST.cpuMax>0?ST.cpu/ST.cpuMax:0.3))}
+ else{$("cv").textContent="—";$("cm").textContent="Dibatasi oleh sistem"}
+ $("fr").textContent=ST.ramA?gb(ST.ramA)+" GB":"–";
+ const sc=Math.round(clamp(100-rp*.5-sp*.2-(ping>0?Math.min(ping,100)*.2:10),0,100));
+ $("sc").textContent=sc;$("scr").style.strokeDashoffset=251*(1-sc/100);$("scl").textContent=sc>=75?"Optimal":sc>=50?"Baik":"Berat";
+ $("tot").textContent=fmt(S.games.reduce((a,g)=>a+(g.m||0),0));
+}
+window.onPing=ms=>{ping=ms;if(ms>0){hist.push(ms);if(hist.length>24)hist.shift()}
+ $("pv").innerHTML=(ms>0?ms:"–")+"<small> ms</small>";$("fp").textContent=ms>0?ms+" ms":"Offline";
+ $("nq").textContent=ms<0?"Tidak ada koneksi":ms<50?"Baik":ms<100?"Sedang":"Buruk";
+ const sp=$("sp");sp.hidden=!S.lab.lat;if(S.lab.lat){const mx=Math.max(...hist,50);sp.innerHTML=hist.map(v=>`<i style="height:${v/mx*100}%"></i>`).join("");const j=hist.length>1?Math.round(hist.slice(1).reduce((a,v,i)=>a+Math.abs(v-hist[i]),0)/(hist.length-1)):0;$("nq").textContent+=" · jitter "+j+" ms"}};
+window.onApps=a=>{APPS=a.sort((x,y)=>x.n.localeCompare(y.n));renderList();renderApps()};
+function renderList(){
+ $("cnt").textContent=S.games.length?"· "+S.games.length:"";const l=$("list");l.innerHTML="";
+ if(!S.games.length){l.innerHTML='<div class="empty">Belum ada game.<br>Tekan <b>+ Tambah</b> untuk memilih dari aplikasi di perangkat.</div>';return}
+ S.games.forEach((g,i)=>{const ap=APPS.find(a=>a.p===g.p);
+  const d=document.createElement("div");d.className="game";
+  d.innerHTML=`<div class="ico">${ap&&ap.i?`<img src="${ap.i}">`:""}</div><div class="t"><b></b><small></small></div><button class="go" aria-label="Buka">›</button>`;
+  if(!(ap&&ap.i))d.firstChild.textContent=g.n.slice(0,2).toUpperCase();
+  d.querySelector("b").textContent=g.n;d.querySelector("small").textContent="⏱ "+fmt(g.m||0);
+  d.querySelector(".go").onclick=()=>launch(g);
+  let t;d.ontouchstart=()=>t=setTimeout(()=>{S.games.splice(i,1);sv();renderList();toast("Game dihapus")},800);d.ontouchend=d.ontouchmove=()=>clearTimeout(t);
+  l.appendChild(d)})}
+function renderApps(){const q=$("q").value.toLowerCase(),l=$("apps");
+ const a=APPS.filter(x=>x.n.toLowerCase().includes(q)&&!S.games.some(g=>g.p===x.p));
+ l.innerHTML=a.length?"":'<div class="empty">'+(APPS.length?"Tidak ada aplikasi yang cocok":"Memuat aplikasi…")+"</div>";
+ a.forEach(x=>{const b=document.createElement("button");b.className="ap";b.innerHTML=`<div class="ico">${x.i?`<img src="${x.i}">`:""}</div><span></span>`;b.lastChild.textContent=x.n;
+  b.onclick=()=>{S.games.push({p:x.p,n:x.n,m:0});sv();$("modal").classList.remove("on");renderList();toast(x.n+" ditambahkan")};l.appendChild(b)})}
+function launch(g){
+ readStats();const before=ST.ramA||0;
+ if(S.lab.clean){try{N.clean()}catch(e){}}
+ if(!N.launch(g.p)){toast("Tidak bisa membuka "+g.n);return}
+ S.play={p:g.p,n:g.n,t:Date.now(),ram:before};sv()}
+function back(){if(!S.play)return;const p=S.play;S.play=null;
+ const min=Math.max(0,Math.round((Date.now()-p.t)/60000));const g=S.games.find(x=>x.p===p.p);if(g)g.m=(g.m||0)+min;
+ readStats();if(S.lab.mon){S.last={n:p.n,min,b:p.ram,a:ST.ramA||0,ping};toast("Sesi "+p.n+": "+fmt(min))}
+ sv();renderList();renderLast()}
+function renderLast(){const l=S.last,c=$("lastc");c.hidden=!(S.lab.mon&&l);if(c.hidden)return;
+ $("lastt").textContent=l.n+" · "+fmt(l.min);$("lastd").textContent="RAM kosong "+gb(l.b)+" → "+gb(l.a)+" GB · ping "+(l.ping>0?l.ping+" ms":"–")}
+function renderFeat(){$("feat").innerHTML="";let on=0;
+ FEATS.forEach(f=>{if(S.lab[f.k])on++;if(filt!=="all"&&f.c!==filt)return;
+  const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${f.n}</b><small>${f.d}</small></div><button class="sw ${S.lab[f.k]?"on":""}" aria-label="${f.n}"></button>`;
+  r.querySelector(".sw").onclick=()=>{S.lab[f.k]=!S.lab[f.k];sv();apply();renderFeat();onPing(ping)};$("feat").appendChild(r)});
+ $("labst").textContent=on+" aktif"}
+function apply(){document.body.classList.toggle("oled",!!S.lab.oled);try{N.awake(!!S.lab.awake)}catch(e){}renderLast()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t));scrollTo(0,0)});
+document.querySelectorAll(".fc").forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll(".fc").forEach(x=>x.classList.toggle("on",x===b));renderFeat()});
+$("addBtn").onclick=()=>{$("q").value="";$("modal").classList.add("on");renderApps()};
+$("close").onclick=()=>$("modal").classList.remove("on");$("q").oninput=renderApps;
+$("boost").onclick=()=>{const b=ST.ramA||0;let n=0;try{n=N.clean()}catch(e){}setTimeout(()=>{readStats();const f=(ST.ramA||0)-b;toast("Boost selesai · "+n+" aplikasi ditutup"+(f>0?" · +"+Math.round(f/1048576)+" MB":""))},900)};
+$("copy").onclick=()=>{try{navigator.clipboard.writeText(S.id).then(()=>toast("ID disalin"),()=>toast(S.id))}catch(e){toast(S.id)}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)back()});addEventListener("focus",back);
+$("uid").textContent=S.id;$("uid2").textContent=S.id;sv();wave();apply();renderFeat();renderList();readStats();
+N.apps();N.ping();setInterval(()=>{readStats();N.ping()},3000);
+</script></body></html>

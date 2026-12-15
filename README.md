@@ -1,7 +1,6 @@
 # OptimezRiff
-Aplikasi lobi game bergaya mobile.
+Game lobby + monitor performa untuk Android (proyek native, WebView + jembatan Java).
 
-## Cara membuat APK
-1. Upload seluruh isi folder ini ke repo GitHub (pastikan folder `.github` ikut).
-2. Buka tab **Actions** > **Build OptimezRiff APK** > **Run workflow**.
-3. Setelah selesai, unduh `OptimezRiff-APK` dari bagian Artifacts, lalu install `app-debug.apk`.
+1. Upload SEMUA isi folder ini ke root repo (termasuk folder `.github`). Hapus file lama (`www`, dll).
+2. Tab Actions > Build OptimezRiff APK > Run workflow.
+3. Unduh `OptimezRiff-APK` dari Artifacts, install `app-debug.apk`.
