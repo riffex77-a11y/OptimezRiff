@@ -1,6 +1,10 @@
 package com.optimezriff.app;
 
 import android.app.ActivityManager;
+import android.app.AppOpsManager;
+import android.app.usage.UsageEvents;
+import android.app.usage.UsageStatsManager;
+import android.content.pm.PackageManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -45,25 +49,31 @@ public class OverlayService extends Service {
     Handler h = new Handler(Looper.getMainLooper());
     volatile long ping = -1;
     boolean alive = true;
-    int breakMin = 0;
+    String game = "";
+    String fg = "";
+    boolean seen = false, shown = true;
+    int miss = 0, n = 0;
+    long usageFrom = 0, awaySince = 0;
     int pos = 0;
     int skin = 0;
     long start = System.currentTimeMillis();
     Runnable tick = new Runnable() {
         public void run() {
             if (!alive) return;
-            update();
-            probe();
-            h.postDelayed(this, 3000);
+            watch();
+            if (shown && (n++ % 2) == 0) { update(); probe(); }
+            h.postDelayed(this, 1500);
         }
     };
 
     @Override public IBinder onBind(Intent i) { return null; }
     @Override public int onStartCommand(Intent i, int f, int id) {
-        breakMin = i != null ? i.getIntExtra("brk", 0) : 0;
+        game = i != null && i.getStringExtra("pkg") != null ? i.getStringExtra("pkg") : "";
         pos = i != null ? i.getIntExtra("pos", 0) : 0;
         skin = i != null ? i.getIntExtra("skin", 0) : 0;
         start = System.currentTimeMillis();
+        usageFrom = start - 5000; fg = ""; seen = false; miss = 0; awaySince = 0;
+        setShown(true);
         applyStyle();
         update();
         return START_NOT_STICKY;
@@ -138,11 +148,10 @@ public class OverlayService extends Service {
             pct = lv * 100 / sc;
             t = b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f;
         }
-        boolean rest = breakMin > 0 && (System.currentTimeMillis() - start) / 60000 >= breakMin;
         long mins = (System.currentTimeMillis() - start) / 60000;
         float gb = mi.availMem / 1073741824f;
         int state = t >= 42 ? RED : t >= 38 ? AMBER : CYAN;   // warna tepi ikut kondisi (Aura)
-        bg.setStroke(2, rest ? AMBER : state);
+        bg.setStroke(2, state);
         String pg = ping > 0 ? ping + "ms" : "-";
         if (skin == 1) {
             SpannableStringBuilder sb = new SpannableStringBuilder();
@@ -150,24 +159,59 @@ public class OverlayService extends Service {
             add(sb, "RAM  ", String.format(Locale.US, "%.1f GB", gb), WHITE, true);
             add(sb, "SUHU ", String.format(Locale.US, "%.0f\u00B0C", t), t >= 42 ? RED : t >= 38 ? AMBER : WHITE, true);
             add(sb, "BATT ", pct + "%", WHITE, true);
-            add(sb, "MAIN ", mins + " mnt", rest ? AMBER : WHITE, false);
-            if (rest) {
-                sb.append("\n");
-                int a = sb.length();
-                sb.append("ISTIRAHAT DULU");
-                sb.setSpan(new ForegroundColorSpan(AMBER), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
+            add(sb, "MAIN ", mins + " mnt", WHITE, false);
             tv.setTextColor(WHITE);
             tv.setText(sb);
         } else if (skin == 2) {
-            tv.setTextColor(rest ? AMBER : WHITE);
-            tv.setText(String.format(Locale.US, "PING %s  |  RAM %.1fG  |  %.0f\u00B0C  |  %d%%  |  %dm", pg, gb, t, pct, mins)
-                + (rest ? "  |  ISTIRAHAT DULU" : ""));
+            tv.setTextColor(WHITE);
+            tv.setText(String.format(Locale.US, "PING %s  |  RAM %.1fG  |  %.0f\u00B0C  |  %d%%  |  %dm", pg, gb, t, pct, mins));
         } else {
-            tv.setTextColor(rest ? AMBER : t >= 42 ? RED : WHITE);
-            tv.setText(String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%   %dm", pg, gb, t, pct, mins)
-                + (rest ? "   ISTIRAHAT DULU" : ""));
+            tv.setTextColor(t >= 42 ? RED : WHITE);
+            tv.setText(String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%   %dm", pg, gb, t, pct, mins));
         }
+    }
+
+    boolean hasUsage() {
+        try {
+            AppOpsManager a = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
+            int m = a.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), getPackageName());
+            return m == AppOpsManager.MODE_ALLOWED
+                || (m == AppOpsManager.MODE_DEFAULT && checkSelfPermission("android.permission.PACKAGE_USAGE_STATS") == PackageManager.PERMISSION_GRANTED);
+        } catch (Throwable e) { return false; }
+    }
+
+    void setShown(boolean on) {
+        shown = on;
+        if (tv != null) tv.setVisibility(on ? android.view.View.VISIBLE : android.view.View.GONE);
+    }
+
+    // Pantau aplikasi di layar: overlay disembunyikan begitu game ditinggalkan, dan dihentikan bila terlalu lama pergi
+    void watch() {
+        if (game.isEmpty() || !hasUsage()) return;
+        try {
+            UsageStatsManager u = (UsageStatsManager) getSystemService(USAGE_STATS_SERVICE);
+            long now = System.currentTimeMillis();
+            UsageEvents ev = u.queryEvents(usageFrom, now);
+            UsageEvents.Event e = new UsageEvents.Event();
+            while (ev != null && ev.hasNextEvent()) {
+                ev.getNextEvent(e);
+                int ty = e.getEventType();
+                String pk = e.getPackageName();
+                if (ty == UsageEvents.Event.MOVE_TO_FOREGROUND) fg = pk;
+                else if (ty == UsageEvents.Event.MOVE_TO_BACKGROUND && pk != null && pk.equals(fg)) fg = "";
+            }
+            usageFrom = now - 2000;
+            if (game.equals(fg)) {
+                seen = true; miss = 0; awaySince = 0;
+                if (!shown) { setShown(true); update(); }
+            } else if (seen || now - start > 25000) {
+                if (++miss >= 2) {
+                    if (shown) setShown(false);
+                    if (awaySince == 0) awaySince = now;
+                    else if (now - awaySince > 180000) stopSelf();
+                }
+            }
+        } catch (Throwable e) { }
     }
 
     void probe() {

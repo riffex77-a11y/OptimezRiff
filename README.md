@@ -1,10 +1,18 @@
-# OptimezRiff v2.3.0
+# OptimezRiff v2.4.1
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 2.3.0
+## Baru di 2.4.1
+- **Suara Mode X** bergaya ROG. Saat dinyalakan: tiga ketukan cepat, sapuan naik, hantaman bass, akor berat, dua blip logam, lalu denting. Saat dimatikan: sapuan turun dan dentuman rendah. Disintesis di aplikasi, mengikuti volume media.
+
+## Sebelumnya di 2.4.0
+- **Dihapus dari setelan game**: Pengingat Istirahat dan Kecerahan Maksimal (juga dari Mode X dan dari overlay).
+- **Tombol Kembalikan Normal** di Lobi, di samping status Shizuku. Selalu tampil. Mengembalikan skala animasi dan buffer log yang diubah OPTIMEZ (butuh Shizuku). Kalau Mode X sedang aktif, tombol ini mematikan Mode X sekalian beserta semua yang ia ubah. Nilai asli animasi dipulihkan, dan nilai lain yang tidak pernah diubah OPTIMEZ tidak disentuh.
+- **Overlay monitor hilang saat keluar game**: overlay memantau aplikasi di layar dan menyembunyikan dirinya begitu game ditinggalkan (ke layar utama atau aplikasi lain), muncul lagi bila kembali ke game, dan berhenti sendiri setelah 3 menit pergi. Butuh izin baru **Akses Penggunaan**, yang diberikan otomatis lewat Shizuku (Izinkan Semua) atau manual di Pengaturan. Tanpa izin ini overlay baru hilang saat OptimezRiff dibuka kembali, dan aplikasi memberi tahu.
+
+## Sebelumnya di 2.3.0
 - **Suara pembuka** bergaya ROG: dengung rendah naik, lima nada "tung" tiap bilah equalizer, retakan glitch, sapuan naik, lalu hantaman bass dan denting saat bilah muat penuh. Disintesis langsung di aplikasi (tanpa file audio), mengikuti volume media. Ketuk layar pembuka untuk melewati, suara ikut berhenti.
 - **Animasi pembuka wajib**: sakelar "Animasi Pembuka" di Game-Labs dihapus, animasi selalu tampil.
-- **Mode X menyalakan semuanya**: di setiap game, semua opsi profil game otomatis aktif: OPTIMEZ Otomatis, Mode Game Performa, Jangan Ganggu, Overlay Monitor, Pengingat Istirahat, Kecerahan Maksimal, Refresh Rate Maksimal, dan Pembersih RAM. Saat Mode X dinyalakan, Mode Game Performa juga langsung dipasang untuk semua game di Lobi (butuh Shizuku), dan Mode X memberi tahu izin apa yang belum aktif. Sheet profil game menampilkan semua sakelar menyala dan terkunci selama Mode X aktif.
+- **Mode X menyalakan semuanya**: di setiap game, semua opsi profil game otomatis aktif: OPTIMEZ Otomatis, Mode Game Performa, Jangan Ganggu, Overlay Monitor, Refresh Rate Maksimal, dan Pembersih RAM. Saat Mode X dinyalakan, Mode Game Performa juga langsung dipasang untuk semua game di Lobi (butuh Shizuku), dan Mode X memberi tahu izin apa yang belum aktif. Sheet profil game menampilkan semua sakelar menyala dan terkunci selama Mode X aktif.
 - Perbaikan: selesai bermain tidak lagi mematikan DND, refresh rate, atau Mode Game yang masih dipegang Mode X.
 
 ## Sebelumnya di 2.2.0 (ROG lebih dalam)

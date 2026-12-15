@@ -2,6 +2,7 @@ package com.optimezriff.app;
 
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.app.AppOpsManager;
 import android.app.NotificationManager;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
@@ -105,7 +106,89 @@ public class MainActivity extends Activity {
     // ===== Suara pembuka bergaya ROG (disintesis, tanpa file audio) =====
     AudioTrack bootTrack;
 
+    AudioTrack xTrack;
+
+    synchronized void stopX() {
+        if (xTrack == null) return;
+        try { xTrack.setVolume(0f); xTrack.stop(); } catch (Throwable e) { }
+        try { xTrack.release(); } catch (Throwable e) { }
+        xTrack = null;
+    }
+
+    // Suara Mode X: ON = lonjakan daya + hantaman + akor merah, OFF = penurunan daya
+    static short[] synthX(int sr, boolean on) {
+        final double TAU = Math.PI * 2;
+        double dur = on ? 1.7 : 0.95, H = 0.42;        // H = momen hantaman (ON)
+        int n = (int) (sr * dur);
+        float[] o = new float[n];
+        java.util.Random rnd = new java.util.Random(on ? 11 : 12);
+        double pSw = 0, lp = 0;
+        double[] cf = {110, 165, 220, 330};
+        double[] cp = new double[cf.length];
+        for (int i = 0; i < n; i++) {
+            double t = i / (double) sr, v = 0;
+            if (on) {
+                if (t < H) {
+                    double u = t / H;
+                    // tiga ketukan "engage" cepat
+                    for (int k = 0; k < 3; k++) {
+                        double d = t - 0.07 * k;
+                        if (d >= 0 && d < 0.05) v += 0.14 * Math.exp(-d * 40) * (Math.sin(TAU * 660 * d) > 0 ? 1 : -1);
+                    }
+                    // sapuan naik + desir
+                    double f = 120 * Math.pow(12, u);
+                    pSw += TAU * f / sr;
+                    double saw = 2 * ((pSw / TAU) % 1.0) - 1;
+                    v += 0.20 * u * (0.6 * saw + 0.4 * Math.sin(pSw));
+                    lp += (0.05 + 0.5 * u) * ((rnd.nextDouble() * 2 - 1) - lp);
+                    v += 0.45 * u * u * lp;
+                } else {
+                    double d = t - H;
+                    double fb = 36 + 52 * Math.exp(-d * 10);
+                    v += 0.9 * Math.exp(-d * 3.6) * Math.sin(TAU * fb * d);
+                    if (d < 0.025) v += 0.4 * (1 - d / 0.025) * (rnd.nextDouble() * 2 - 1);
+                    for (int k = 0; k < cf.length; k++) {
+                        cp[k] += TAU * cf[k] / sr;
+                        double sw = 2 * ((cp[k] / TAU) % 1.0) - 1;
+                        v += 0.09 * Math.exp(-d * 2.2) * (0.55 * Math.sin(cp[k]) + 0.45 * sw * Math.exp(-d * 3));
+                    }
+                    // dua blip logam khas ROG, lalu denting
+                    double[] bt = {0.06, 0.14}, bfq = {1175, 1568};
+                    for (int k = 0; k < 2; k++) {
+                        double bd = d - bt[k];
+                        if (bd >= 0 && bd < 0.1) v += 0.13 * Math.exp(-bd * 26) * (Math.sin(TAU * bfq[k] * bd) > 0 ? 1 : -1);
+                    }
+                    v += 0.09 * Math.exp(-d * 3.2) * Math.sin(TAU * 2093 * d);
+                }
+            } else {
+                double u = t / 0.55;
+                if (u < 1) {
+                    double f = 900 * Math.pow(0.1, u);
+                    pSw += TAU * f / sr;
+                    double saw = 2 * ((pSw / TAU) % 1.0) - 1;
+                    v += 0.22 * (1 - u) * (0.5 * saw + 0.5 * Math.sin(pSw));
+                    lp += (0.4 - 0.35 * u) * ((rnd.nextDouble() * 2 - 1) - lp);
+                    v += 0.25 * (1 - u) * lp;
+                }
+                double d = t - 0.5;
+                if (d >= 0) {
+                    v += 0.55 * Math.exp(-d * 9) * Math.sin(TAU * (30 + 25 * Math.exp(-d * 14)) * d);
+                    if (d < 0.02) v += 0.2 * (1 - d / 0.02) * (rnd.nextDouble() * 2 - 1);
+                }
+            }
+            o[i] = (float) Math.tanh(v * 1.25);
+        }
+        short[] out = new short[n];
+        int fade = sr / 20;
+        for (int i = 0; i < n; i++) {
+            float g = i > n - fade ? (n - i) / (float) fade : 1f;
+            out[i] = (short) (o[i] * g * 0.82f * 32767);
+        }
+        return out;
+    }
+
     synchronized void stopBoot() {
+        stopX();
         if (bootTrack == null) return;
         try { bootTrack.setVolume(0f); bootTrack.stop(); } catch (Throwable e) { }
         try { bootTrack.release(); } catch (Throwable e) { }
@@ -304,7 +387,8 @@ public class MainActivity extends Activity {
                             {"WRITE_SECURE_SETTINGS", "pm grant " + p + " android.permission.WRITE_SECURE_SETTINGS"},
                             {"SYSTEM_ALERT_WINDOW", "appops set " + p + " SYSTEM_ALERT_WINDOW allow"},
                             {"WRITE_SETTINGS", "appops set " + p + " WRITE_SETTINGS allow"},
-                            {"DND", "cmd notification allow_dnd " + p}};
+                            {"DND", "cmd notification allow_dnd " + p},
+                            {"USAGE_STATS", "appops set " + p + " GET_USAGE_STATS allow"}};
                         for (String[] x : c) {
                             Sh s = run(x[1]);
                             r.put(st(x[0], s.rc == 0, s.out.trim()));
@@ -430,7 +514,9 @@ public class MainActivity extends Activity {
         boolean restoreAnim() {
             boolean ok = true;
             for (String k : ANIM) {
-                ok &= putAnim(k, pr().getFloat("a_" + k, 1f));
+                float cur = Settings.Global.getFloat(getContentResolver(), k, 1f);
+                if (pr().contains("a_" + k)) ok &= putAnim(k, pr().getFloat("a_" + k, 1f));
+                else if (cur == 0f) ok &= putAnim(k, 1f);   // tersisa 0x tapi nilai asal tidak tercatat
                 pr().edit().remove("a_" + k).apply();
             }
             return ok;
@@ -478,8 +564,8 @@ public class MainActivity extends Activity {
                     JSONArray r = new JSONArray();
                     if (on(c, "opAnim")) r.put(st("opAnim", restoreAnim(), "Skala animasi dikembalikan"));
                     if (on(c, "opLog")) {
-                        run("logcat -G 256K");
-                        r.put(st("opLog", logIs("256"), "Buffer log kembali 256K"));
+                        if (logIs("64")) run("logcat -G 256K");
+                        r.put(st("opLog", !logIs("64"), "Buffer log kembali 256K"));
                     }
                     JSONObject o = new JSONObject();
                     o.put("r", r);
@@ -522,6 +608,28 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void bootStop() { stopBoot(); }
+
+        @JavascriptInterface public void xSound(boolean on) {
+            new Thread(() -> {
+                try {
+                    final int sr = 22050;
+                    short[] pcm = synthX(sr, on);
+                    AudioTrack tr = new AudioTrack(
+                        new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
+                        new AudioFormat.Builder().setSampleRate(sr).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build(),
+                        pcm.length * 2, AudioTrack.MODE_STATIC, android.media.AudioManager.AUDIO_SESSION_ID_GENERATE);
+                    tr.write(pcm, 0, pcm.length);
+                    synchronized (MainActivity.this) {
+                        if (isFinishing() || isDestroyed()) { tr.release(); return; }
+                        stopX();
+                        xTrack = tr;
+                        tr.play();
+                    }
+                } catch (Throwable e) { }
+            }).start();
+        }
 
         @JavascriptInterface public void tick() {
             runOnUiThread(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY));
@@ -674,10 +782,24 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void askOverlay() {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
-        @JavascriptInterface public void overlay(boolean on, int brk, int pos, int skin) {
-            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("brk", brk).putExtra("pos", pos).putExtra("skin", skin);
+        @JavascriptInterface public void overlay(boolean on, int pos, int skin, String pkg) {
+            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("pos", pos).putExtra("skin", skin).putExtra("pkg", pkg == null ? "" : pkg);
             if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
             else stopService(i);
+        }
+
+        @JavascriptInterface public boolean hasUsage() {
+            try {
+                AppOpsManager a = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
+                int m = a.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), getPackageName());
+                return m == AppOpsManager.MODE_ALLOWED
+                    || (m == AppOpsManager.MODE_DEFAULT && checkSelfPermission("android.permission.PACKAGE_USAGE_STATS") == PackageManager.PERMISSION_GRANTED);
+            } catch (Throwable e) { return false; }
+        }
+        @JavascriptInterface public void askUsage() {
+            Intent i = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:" + getPackageName()));
+            try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+            catch (Exception e) { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
         }
 
         @JavascriptInterface public boolean hasDnd() {
