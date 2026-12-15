@@ -8,6 +8,9 @@ import android.content.pm.PackageManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
 import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Bitmap;
@@ -54,8 +57,10 @@ public class OverlayService extends Service {
     boolean seen = false, shown = true;
     int miss = 0, n = 0;
     long usageFrom = 0, awaySince = 0;
-    int pos = 0;
-    int skin = 0;
+    int skin = 0, size = 1, alpha = 100;
+    static OverlayService inst;
+    int sx, sy;
+    float dx, dy;
     long start = System.currentTimeMillis();
     Runnable tick = new Runnable() {
         public void run() {
@@ -70,8 +75,9 @@ public class OverlayService extends Service {
     @Override public IBinder onBind(Intent i) { return null; }
     @Override public int onStartCommand(Intent i, int f, int id) {
         game = i != null && i.getStringExtra("pkg") != null ? i.getStringExtra("pkg") : "";
-        pos = i != null ? i.getIntExtra("pos", 0) : 0;
         skin = i != null ? i.getIntExtra("skin", 0) : 0;
+        size = i != null ? i.getIntExtra("size", 1) : 1;
+        alpha = i != null ? Math.max(30, Math.min(100, i.getIntExtra("alpha", 100))) : 100;
         start = System.currentTimeMillis();
         usageFrom = start - 5000; fg = ""; seen = false; miss = 0; awaySince = 0;
         setShown(true);
@@ -96,11 +102,34 @@ public class OverlayService extends Service {
         lp = new WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                 | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP | Gravity.START;
         lp.x = 24; lp.y = 60;
+        // Geser dengan jari ke mana saja; ketuk dua kali untuk kembali ke posisi awal
+        final GestureDetector gd = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override public boolean onDoubleTap(MotionEvent e) { resetPos(); return true; }
+        });
+        tv.setOnTouchListener((v, e) -> {
+            gd.onTouchEvent(e);
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    sx = lp.x; sy = lp.y; dx = e.getRawX(); dy = e.getRawY();
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    lp.x = skin == 2 ? 0 : sx + (int) (e.getRawX() - dx);
+                    lp.y = sy + (int) (e.getRawY() - dy);
+                    clampPos();
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    savePos();
+                    return true;
+            }
+            return false;
+        });
+        inst = this;
         try { wm.addView(tv, lp); } catch (Exception e) { stopSelf(); return; }
         h.post(tick);
     }
@@ -110,20 +139,41 @@ public class OverlayService extends Service {
         if (lp == null || tv == null) return;
         boolean bar = skin == 2, hud = skin == 1;
         lp.width = bar ? WindowManager.LayoutParams.MATCH_PARENT : WindowManager.LayoutParams.WRAP_CONTENT;
-        if (bar) {
-            lp.gravity = (pos == 2 ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL;
-            lp.x = 0;
-            lp.y = 0;
-        } else {
-            lp.gravity = pos == 1 ? (Gravity.TOP | Gravity.END) : pos == 2 ? (Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL) : (Gravity.TOP | Gravity.START);
-            lp.x = pos == 2 ? 0 : 24;
-            lp.y = pos == 2 ? 48 : 60;
-        }
+        loadPos();
         tv.setGravity(bar ? Gravity.CENTER : Gravity.START);
         tv.setTypeface(hud ? Typeface.MONOSPACE : Typeface.DEFAULT, Typeface.BOLD);
-        tv.setTextSize(hud ? 10.5f : 11f);
-        tv.setPadding(hud ? 28 : 22, hud ? 18 : 10, hud ? 28 : 22, hud ? 18 : 10);
+        float k = size == 0 ? 0.85f : size == 2 ? 1.25f : 1f;
+        tv.setTextSize((hud ? 10.5f : 11f) * k);
+        tv.setPadding((int) ((hud ? 28 : 22) * k), (int) ((hud ? 18 : 10) * k), (int) ((hud ? 28 : 22) * k), (int) ((hud ? 18 : 10) * k));
+        tv.setAlpha(alpha / 100f);
         bg.setCornerRadius(bar ? 0 : 8);
+        try { wm.updateViewLayout(tv, lp); } catch (Exception e) { }
+    }
+
+    SharedPreferences pr() { return getSharedPreferences("opz", MODE_PRIVATE); }
+
+    void loadPos() {
+        lp.gravity = Gravity.TOP | Gravity.START;
+        lp.x = skin == 2 ? 0 : pr().getInt("ovx", 24);
+        lp.y = pr().getInt("ovy", 60);
+    }
+
+    void savePos() { pr().edit().putInt("ovx", lp.x).putInt("ovy", lp.y).apply(); }
+
+    void resetPos() {
+        pr().edit().remove("ovx").remove("ovy").apply();
+        loadPos();
+        try { wm.updateViewLayout(tv, lp); } catch (Exception e) { }
+    }
+
+    // Jaga overlay tetap di dalam layar (juga setelah layar diputar)
+    void clampPos() {
+        if (lp == null || tv == null) return;
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        int mx = Math.max(0, dm.widthPixels - Math.max(tv.getWidth(), 1));
+        int my = Math.max(0, dm.heightPixels - Math.max(tv.getHeight(), 1));
+        lp.x = skin == 2 ? 0 : Math.min(Math.max(lp.x, 0), mx);
+        lp.y = Math.min(Math.max(lp.y, 0), my);
         try { wm.updateViewLayout(tv, lp); } catch (Exception e) { }
     }
 
@@ -139,6 +189,7 @@ public class OverlayService extends Service {
 
     void update() {
         if (tv == null) return;
+        clampPos();
         ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(mi);
@@ -188,8 +239,8 @@ public class OverlayService extends Service {
 
     // Pantau aplikasi di layar: overlay disembunyikan begitu game ditinggalkan, dan dihentikan bila terlalu lama pergi
     void watch() {
-        if (game.equals("__test__")) {   // pratinjau dari Game-Labs: berhenti sendiri setelah 6 detik
-            if (System.currentTimeMillis() - start > 6000) stopSelf();
+        if (game.equals("__test__")) {   // pratinjau dari Game-Labs: berhenti sendiri setelah 12 detik
+            if (System.currentTimeMillis() - start > 12000) stopSelf();
             return;
         }
         if (game.isEmpty() || !hasUsage()) return;
@@ -231,6 +282,7 @@ public class OverlayService extends Service {
 
     @Override public void onDestroy() {
         alive = false;
+        if (inst == this) inst = null;
         h.removeCallbacks(tick);
         try { wm.removeView(tv); } catch (Exception e) { }
         super.onDestroy();

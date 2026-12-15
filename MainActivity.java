@@ -818,10 +818,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void askOverlay() {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
-        @JavascriptInterface public void overlay(boolean on, int pos, int skin, String pkg) {
-            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("pos", pos).putExtra("skin", skin).putExtra("pkg", pkg == null ? "" : pkg);
+        @JavascriptInterface public void overlay(boolean on, int skin, String pkg, int size, int alpha) {
+            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("skin", skin).putExtra("pkg", pkg == null ? "" : pkg)
+                .putExtra("size", size).putExtra("alpha", alpha);
             if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
             else stopService(i);
+        }
+
+        @JavascriptInterface public void ovReset() {
+            pr().edit().remove("ovx").remove("ovy").apply();
+            final OverlayService o = OverlayService.inst;
+            if (o != null) o.h.post(o::resetPos);
         }
 
         @JavascriptInterface public boolean hasUsage() {

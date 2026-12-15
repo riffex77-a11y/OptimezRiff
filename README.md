@@ -1,11 +1,14 @@
-# OptimezRiff v2.5.0
+# OptimezRiff v2.6.0
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 2.5.0
+## Baru di 2.6.0
+- **Overlay bisa digeser**: pengaturan Posisi Overlay dihapus. Saat di dalam game, geser overlay dengan jari ke mana saja; posisinya diingat untuk game berikutnya. Ketuk dua kali untuk mengembalikan ke posisi awal. Overlay tetap di dalam layar walau layar diputar. Hanya area overlay yang menangkap sentuhan, sisanya tetap diteruskan ke game.
+- **Ukuran Overlay** (Kecil, Sedang, Besar) dan **Transparansi** (100, 80, 60, 40 persen) di Game-Labs.
+- **Reset Posisi** dan **Coba Overlay** (kini 12 detik, cukup untuk mencoba menggeser) di Game-Labs.
+
+## Sebelumnya di 2.5.0
 - **Perbaikan tema aksen saat Mode X aktif**: Mode X tidak lagi memaksa warna merah. Tombol, bingkai, vinyet denyut, garis Aura, dan banner Mode X semuanya mengikuti tema aksen yang dipilih (sebelumnya hanya cincin Skor Perangkat yang berubah). Warna bawaan ROG Merah tetap tampil merah seperti biasa.
 - **Overlay hilang lebih cepat saat keluar game**: pemantauan tiap 0,4 detik (sebelumnya 1,5 detik) dan disembunyikan setelah sekitar 0,8 detik (sebelumnya ±3 detik).
-- **Posisi Overlay** bisa dipilih di Game-Labs: kiri atas, kanan atas, atau bawah tengah.
-- **Coba Overlay**: tombol di Game-Labs untuk melihat skin dan posisi overlay selama 6 detik tanpa membuka game.
 - **3 tema aksen baru**: Magenta, Zamrud, dan Violet.
 
 ## Sebelumnya di 2.4.2
