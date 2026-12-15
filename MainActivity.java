@@ -448,6 +448,7 @@ public class MainActivity extends Activity {
                 JSONObject o = new JSONObject();
                 o.put("pct", b.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / b.getIntExtra(BatteryManager.EXTRA_SCALE, 100));
                 o.put("temp", b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0);
+                o.put("chg", b.getIntExtra(BatteryManager.EXTRA_STATUS, -1) == BatteryManager.BATTERY_STATUS_CHARGING);
                 return o.toString();
             } catch (Exception e) { return "{}"; }
         }

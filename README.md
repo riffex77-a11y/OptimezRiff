@@ -1,7 +1,16 @@
-# OptimezRiff v1.7.0
+# OptimezRiff v1.8.0
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 1.7.0
+## Baru di 1.8.0
+- Panel real-time (CPU, RAM, Disk, Ping, Baterai, Suhu) menyatu di kartu OPTIMEZ: tombol di kiri, metrik di kanan. Daftar game jadi lebih terlihat.
+- Hasil optimasi di bawah tombol (sampah, cache, ringkasan) dihapus. Ringkasan singkat muncul sebagai notifikasi.
+- Hint satu baris: pemakaian RAM, saran OPTIMEZ, dan peringatan HP panas.
+- Nilai ping dan suhu berwarna kuning atau merah saat tinggi. Baterai menampilkan ikon petir saat mengisi.
+- Daftar game diurutkan dari yang terakhir dimainkan, dan seluruh kartu game bisa diketuk untuk membuka.
+- Game-Labs: sakelar baru **Panel Real-time** dan **Getaran Halus**.
+- Profil menampilkan spesifikasi perangkat (RAM, penyimpanan, CPU maks).
+
+## Sebelumnya di 1.7.0
 - Penjelasan OPTIMEZ diganti panel **Real-time** langsung di Lobi: CPU, RAM, penyimpanan, ping, baterai, dan suhu, diperbarui tiap 2 detik.
 - Beban CPU (%) dibaca lewat Shizuku. Tanpa Shizuku, yang tampil kecepatan CPU bila sistem mengizinkan.
 - Di bawah tombol ada saran singkat sesuai pemakaian RAM saat ini.

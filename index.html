@@ -29,19 +29,18 @@ h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
 .ring{position:relative;width:120px;height:120px;margin:10px auto 0}.ring svg{transform:rotate(-90deg)}.ring circle[stroke-dasharray]{transition:stroke-dashoffset 1s var(--ease)}.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:26px;font-weight:700}.ring small{display:block;font-size:12.5px;color:var(--mu);font-weight:500}
 
 /* ===== OPTIMEZ ===== */
-.hero{text-align:center;padding:4px 0 0;margin-bottom:6px}
-.orb{position:relative;width:224px;height:224px;margin:0 auto;display:grid;place-items:center}
+.orb{position:relative;width:156px;height:156px;flex:none;display:grid;place-items:center}
 .orb i,.orb svg{pointer-events:none}
-.halo{position:absolute;inset:18px;border-radius:50%;background:radial-gradient(circle,var(--ag),transparent 68%);animation:breathe 3.6s ease-in-out infinite}
+.halo{position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle,var(--ag),transparent 68%);animation:breathe 3.6s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.14);opacity:.6}}
-.trk{position:absolute;inset:12px;border-radius:50%;border:1.5px solid var(--ln)}
+.trk{position:absolute;inset:9px;border-radius:50%;border:1.5px solid var(--ln)}
 .rg{position:absolute;inset:0;border-radius:50%;border:2px solid var(--a);opacity:0;transform:scale(.7)}
-.arc{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);overflow:visible;opacity:0;transition:opacity .4s}
+.arc{position:absolute;inset:9px;width:calc(100% - 18px);height:calc(100% - 18px);overflow:visible;opacity:0;transition:opacity .4s}
 .arc circle{fill:none;stroke-width:2.4;stroke-linecap:round}
 .arc.a1 circle{stroke:var(--b);stroke-dasharray:96 210}
 .arc.a2 circle{stroke:var(--a);stroke-dasharray:54 252;opacity:.85}
-.opz{position:relative;width:148px;height:148px;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font:700 15px var(--f);letter-spacing:2px;color:#fff;background:radial-gradient(120% 120% at 28% 18%,rgba(255,255,255,.34),transparent 46%),var(--g);box-shadow:0 18px 44px var(--ag),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -12px 26px rgba(0,0,0,.16);transition:transform .3s var(--spring),box-shadow .3s,filter .3s;touch-action:manipulation}
-.opz svg{width:36px;height:36px;fill:#fff;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25));animation:bob 3s ease-in-out infinite}
+.opz{position:relative;width:106px;height:106px;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 11px var(--f);letter-spacing:1.2px;color:#fff;background:radial-gradient(120% 120% at 28% 18%,rgba(255,255,255,.34),transparent 46%),var(--g);box-shadow:0 12px 30px var(--ag),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -9px 20px rgba(0,0,0,.16);transition:transform .3s var(--spring),box-shadow .3s,filter .3s;touch-action:manipulation}
+.opz svg{width:27px;height:27px;fill:#fff;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25));animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-3px) scale(1.06)}}
 .opz:active{transform:scale(.92);box-shadow:0 8px 22px var(--ag),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -8px 20px rgba(0,0,0,.2)}
 .opz:disabled{filter:saturate(.9)}
@@ -61,21 +60,20 @@ h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
 .orb.done .opz{animation:pop .6s var(--spring)}
 @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
 
-.hint{margin-top:14px;font-size:13.5px;color:var(--mu);font-weight:500;transition:color .4s}.hint.w{color:var(--b)}.hint.d{color:var(--bad)}.hint b{font-weight:650}
-.lv{display:flex;align-items:center;gap:9px}.lv i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:live 1.8s infinite}
-@keyframes live{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}100%{box-shadow:0 0 0 9px rgba(52,211,153,0)}}
-.ring.sm{width:96px;height:96px;margin-top:12px}.ring.sm div{font-size:21px;line-height:1.1}.ring.sm small{font-size:11.5px}
-.mt{padding:16px}.mt .big{font-size:26px;margin-top:6px}.c{text-align:center;margin-top:10px;font-size:12.5px;line-height:1.4}
+.hero{text-align:center;padding:14px;margin-bottom:6px;border-radius:30px;background:radial-gradient(90% 60% at 30% 0%,var(--as),transparent 70%),linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid var(--ln);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 36px rgba(0,0,0,.28)}
+.top{display:flex;align-items:center;gap:10px}.top.solo{justify-content:center}
+.hint{margin-top:10px;font-size:12.5px;color:var(--mu);font-weight:500;transition:color .4s;min-height:18px;line-height:1.4}.hint.w{color:var(--b)}.hint.d{color:var(--bad)}.hint b{font-weight:650}
+.lg{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}.lg[hidden]{display:none}
+.lm{background:rgba(255,255,255,.05);border:1px solid var(--ln);border-radius:14px;padding:6px 8px 7px;min-width:0}
+.lm .lbl{font-size:10.5px;letter-spacing:.2px}
+.lvv{font-size:16px;font-weight:700;letter-spacing:-.3px;margin:1px 0 4px;white-space:nowrap;line-height:1.2}.lvv small{font-size:10px;color:var(--mu);font-weight:500;letter-spacing:0;margin-left:1px;-webkit-text-fill-color:var(--mu)}.lvv.warn{background:none;color:var(--b);-webkit-text-fill-color:var(--b)}.lvv.bad{background:none;color:var(--bad);-webkit-text-fill-color:var(--bad)}
+.mb{height:3px;background:rgba(255,255,255,.09);border-radius:9px;overflow:hidden}.mb[hidden]{display:none}.mb i{display:block;height:100%;width:0;background:var(--g);border-radius:9px;transition:width .8s var(--ease)}
+
+.lm .spark{height:10px;margin-top:0}
+.chr{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.chr .shz{margin:0;padding:8px 14px;font-size:13px}.shz[hidden]{display:none}
+.game .ico,.game .t{cursor:pointer}
 .shz{display:inline-flex;align-items:center;gap:8px;margin-top:14px;border:1px solid var(--ln);background:var(--p);color:var(--tx);border-radius:999px;padding:9px 16px;font:600 13.5px var(--f);transition:transform .25s var(--spring)}.shz:active{transform:scale(.95)}.shz i{width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 10px currentColor}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.tiles:empty{display:none}
-.tl{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.035));border:1px solid var(--ln);border-radius:20px;padding:14px 6px;animation:rise .55s var(--spring) both}
-.tl:nth-child(2){animation-delay:.08s}.tl:nth-child(3){animation-delay:.16s}
-.tl b{display:block;font-size:19px;font-weight:700;letter-spacing:-.3px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tl small{display:block;color:var(--mu);font-size:11.5px;margin-top:3px}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
-.opl{margin-top:8px;text-align:left}.opl .row{padding:11px 0;gap:12px;animation:rise .5s var(--ease) both}.opl .row:nth-child(2){animation-delay:.06s}.opl .row:nth-child(3){animation-delay:.12s}.opl .row:nth-child(4){animation-delay:.18s}.opl .row b{font-size:14.5px}.opl .row small{font-size:12.5px}
-.mk{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:rgba(52,211,153,.16);color:var(--ok)}.mk.no{background:rgba(255,122,138,.16);color:var(--bad)}
 
 .btn{border:0;padding:13px 24px;border-radius:999px;font:700 14.5px var(--f);color:#fff;background:var(--g);box-shadow:0 8px 20px var(--ag),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .25s var(--spring),filter .2s}
 .btn.s{background:rgba(255,255,255,.09);color:var(--tx);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}.btn:disabled{opacity:.5}.btn:active{transform:scale(.96);filter:brightness(.9)}
@@ -115,9 +113,10 @@ code{font-size:11.5px;color:var(--b);word-break:break-all;display:block;margin-t
 <div class="toast" id="toast"></div>
 
 <section class="pg" id="me">
- <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v1.7.0</div></header>
+ <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v1.8.0</div></header>
  <div class="card"><div class="lbl">ID PERANGKAT</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
+  <div class="sub" id="spec" style="margin-top:6px"></div>
   <div class="sub" style="margin-top:8px">Lisensi: Seumur hidup · Total main <b id="tot"></b></div></div>
  <div class="card" style="display:flex;align-items:center;gap:18px">
   <div class="ring" style="margin:0;flex:none;width:96px;height:96px"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="scr" cx="48" cy="48" r="40" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/></svg><div style="font-size:26px" id="sc">–</div></div>
@@ -134,25 +133,23 @@ code{font-size:11.5px;color:var(--b);word-break:break-all;display:block;margin-t
 <section class="pg on" id="lobi">
  <header><div><h1>Lobi</h1><div class="sub">By OptimezRiff</div></div><div class="pill"><b>ID</b><span id="uid2"></span></div></header>
  <div class="hero">
+  <div class="top" id="top">
   <div class="orb" id="orb">
    <i class="halo"></i><i class="trk"></i>
    <i class="rg r1"></i><i class="rg r2"></i><i class="rg r3"></i><i class="rg fl"></i>
    <svg class="arc a1" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.6"/></svg>
    <svg class="arc a2" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.6"/></svg>
    <button class="opz" id="opz"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span id="opt">OPTIMEZ</span></button></div>
+  <div class="lg" id="live">
+   <div class="lm"><div class="lbl">CPU</div><div class="lvv grad"><span id="cv">—</span><small id="cu"></small></div><div class="mb"><i id="cr"></i></div></div>
+   <div class="lm"><div class="lbl">RAM</div><div class="lvv grad" id="rv">–</div><div class="mb"><i id="rr"></i></div></div>
+   <div class="lm"><div class="lbl">Disk</div><div class="lvv grad" id="sv">–</div><div class="mb"><i id="sb"></i></div></div>
+   <div class="lm"><div class="lbl">Ping</div><div class="lvv grad" id="pv">–<small>ms</small></div><div class="mb"><i id="pb"></i></div><div class="spark" id="sp" hidden></div></div>
+   <div class="lm"><div class="lbl">Baterai</div><div class="lvv grad" id="bp">–</div><div class="mb"><i id="bbar"></i></div></div>
+   <div class="lm"><div class="lbl">Suhu</div><div class="lvv grad" id="bt">–</div><div class="mb"><i id="tbar"></i></div></div>
+  </div></div>
   <div class="hint" id="hint"></div>
-  <button class="shz" id="shz"><i id="shzd"></i><span id="shzt"></span></button>
-  <div class="tiles" id="ots"></div>
-  <div class="opl" id="opl"></div>
-  <button class="btn s" id="opn" hidden style="width:100%;margin-top:10px">Kembalikan Normal</button></div>
- <div class="sec"><span class="lv"><i></i>Real-time</span><span class="sub" id="mdl"></span></div>
- <div class="grid">
-  <div class="card mt"><div class="lbl">CPU</div><div class="ring sm"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="cr" cx="48" cy="48" r="40" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/></svg><div><span id="cv">—</span><small id="cu"></small></div></div><div class="sub c" id="cm"></div></div>
-  <div class="card mt"><div class="lbl">RAM</div><div class="ring sm"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="rr" cx="48" cy="48" r="40" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/></svg><div><span id="rv">—</span><small id="ru"></small></div></div><div class="sub c" id="rt"></div></div>
-  <div class="card mt"><div class="lbl">Penyimpanan</div><div class="big grad" id="sv">–<small>%</small></div><div class="sub" id="st"></div><div class="bar"><i id="sb" style="width:0"></i></div></div>
-  <div class="card mt"><div class="lbl">Jaringan · ping</div><div class="big grad" id="pv">–<small> ms</small></div><div class="sub" id="nq"></div><div class="spark" id="sp" hidden></div></div>
-  <div class="card mt"><div class="lbl">Baterai</div><div class="big grad" id="bp">–<small>%</small></div><div class="bar"><i id="bbar" style="width:0"></i></div></div>
-  <div class="card mt"><div class="lbl">Suhu</div><div class="big grad" id="bt">–</div><div class="sub" id="bq"></div></div>
+  <div class="chr"><button class="shz" id="shz"><i id="shzd"></i><span id="shzt"></span></button><button class="shz" id="opn" hidden>↺ Normal</button></div>
  </div>
  <button class="btn" id="resume" hidden style="width:100%;margin-top:12px"></button>
  <div class="sec"><span>Perpustakaan Game <span class="sub" id="cnt"></span></span><button class="btn s" id="addBtn" style="padding:10px 16px">+ Tambah</button></div>
@@ -190,52 +187,57 @@ const N=window.Native||{ // pratinjau di browser
  stats:()=>JSON.stringify({ramT:8e9,ramA:3.6e9,stT:224e9,stF:181e9,cpu:1.2e6,cpuMax:2.5e6,cores:8,model:"Pratinjau Browser"}),
  apps:()=>setTimeout(()=>onApps([{p:"a.b",n:"Free Fire",i:""},{p:"c.d",n:"Mobile Legends",i:""},{p:"e.f",n:"Chrome",i:""}]),300),
  launch:()=>true,clean:()=>12,ping:()=>setTimeout(()=>onPing(15+Math.floor(Math.random()*30)),200),awake:()=>{}};
-let S={id:Math.random().toString(16).slice(2,10),games:[],lab:{lat:false,mon:true,clean:true,awake:false,oled:false},last:null,play:null};
+let S={id:Math.random().toString(16).slice(2,10),games:[],lab:{lat:false,mon:true,clean:true,awake:false,oled:false,live:true,hap:true},last:null,play:null};
 try{const r=localStorage.getItem("optimezriff2");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+if(S.lab.live===undefined)S.lab.live=true;if(S.lab.hap===undefined)S.lab.hap=true;
 const sv=()=>{try{localStorage.setItem("optimezriff2",JSON.stringify(S))}catch(e){}};
 let ST={},hist=[],ping=-1,APPS=[],filt="all";
-const toast=t=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2400)};
+const toast=(t,ms)=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",ms||2400)};
 const fmt=m=>Math.floor(m/60)+"j "+(m%60)+"m",gb=b=>(b/1073741824).toFixed(1);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const FEATS=[
  {k:"lat",c:"cfg",n:"Pemantau Latensi",d:"Tampilkan grafik ping dan jitter di panel Real-time Lobi"},
  {k:"mon",c:"cfg",n:"Monitor Sesi",d:"Catat durasi, RAM, dan ping setiap kali selesai bermain"},
  {k:"clean",c:"cfg",n:"Pembersih RAM Otomatis",d:"Tutup aplikasi latar belakang sebelum game dibuka"},
+ {k:"live",c:"vis",n:"Panel Real-time",d:"Tampilkan CPU, RAM, ping, baterai, dan suhu di Lobi"},
+ {k:"hap",c:"vis",n:"Getaran Halus",d:"Getar singkat saat OPTIMEZ ditekan dan selesai"},
  {k:"awake",c:"vis",n:"Layar Selalu Menyala",d:"Cegah layar mati saat OptimezRiff terbuka"},
  {k:"oled",c:"vis",n:"Mode Hitam Pekat",d:"Latar hitam murni, hemat daya di layar OLED"}];
 let cpuLoad=-1;
 window.onCpu=v=>{if(v===-2)return;cpuLoad=v;renderCpu()};
-function renderCpu(){const has=cpuLoad>=0,g=ST.cpu>0?ST.cpu/1e6:0,mx=ST.cpuMax>0?ST.cpuMax/1e6:0;
- if(has){$("cv").textContent=cpuLoad;$("cu").textContent="% beban";$("cm").textContent=g?g.toFixed(2)+" GHz"+(mx?" · maks "+mx.toFixed(2):""):"";$("cr").style.strokeDashoffset=251*(1-cpuLoad/100)}
- else if(g){$("cv").textContent=g.toFixed(2);$("cu").textContent="GHz";$("cm").textContent=mx?"Maks "+mx.toFixed(2)+" GHz · "+Math.round(g/mx*100)+"%":"";$("cr").style.strokeDashoffset=251*(1-(mx?g/mx:.3))}
- else{$("cv").textContent="—";$("cu").textContent="";$("cm").textContent=shzS()<2?"Aktifkan Shizuku untuk melihat beban CPU":"Dibatasi oleh sistem";$("cr").style.strokeDashoffset=251}}
+function renderCpu(){const has=cpuLoad>=0,g=ST.cpu>0?ST.cpu/1e6:0,mx=ST.cpuMax>0?ST.cpuMax/1e6:0,bar=$("cr");
+ if(has){$("cv").textContent=cpuLoad;$("cu").textContent="%";bar.style.width=cpuLoad+"%"}
+ else if(g){$("cv").textContent=g.toFixed(1);$("cu").textContent="GHz";bar.style.width=Math.round((mx?g/mx:.3)*100)+"%"}
+ else{$("cv").textContent="—";$("cu").textContent=shzS()<2?"Shizuku":"";bar.style.width="0"}}
 function readStats(){try{ST=JSON.parse(N.stats())}catch(e){ST={}}
  const rp=ST.ramT?Math.round((1-ST.ramA/ST.ramT)*100):0, sp=ST.stT?Math.round((1-ST.stF/ST.stT)*100):0;
  $("model").textContent=(ST.model||"")+(ST.cores?" · "+ST.cores+" inti":"");
- const mdl=$("mdl");if(mdl)mdl.textContent=ST.model||"";
- $("rv").innerHTML=rp+"<small>%</small>";$("rr").style.strokeDashoffset=251*(1-rp/100);$("rt").textContent=ST.ramT?gb(ST.ramT-ST.ramA)+" / "+gb(ST.ramT)+" GB":"";
- $("sv").innerHTML=sp+"<small>%</small>";$("st").textContent=ST.stT?gb(ST.stT-ST.stF)+" / "+gb(ST.stT)+" GB":"";$("sb").style.width=sp+"%";
+ $("rv").innerHTML=rp+"<small>%</small>";$("rr").style.width=rp+"%";
+ $("sv").innerHTML=sp+"<small>%</small>";$("sb").style.width=sp+"%";
  renderCpu();
- const h=$("hint");h.className="hint"+(rp>=80?" d":rp>=60?" w":"");h.innerHTML=rp>=80?"RAM hampir penuh · <b>disarankan jalankan OPTIMEZ</b>":rp>=60?"RAM cukup terpakai · OPTIMEZ bisa membantu":"HP dalam kondisi baik · RAM terpakai "+rp+"%";
+ const h=$("hint"),ag=S.opt&&S.opt.t?Math.round((Date.now()-S.opt.t)/60000):-1,tp=window.TEMP||0,rt=ST.ramT?"RAM "+gb(ST.ramT-ST.ramA)+" / "+gb(ST.ramT)+" GB ("+rp+"%)":"RAM "+rp+"%";
+ h.className="hint"+(tp>=42||rp>=80?" d":rp>=60?" w":"");
+ h.innerHTML=tp>=42?"HP panas ("+Math.round(tp)+"°C) · <b>istirahatkan sebentar</b>":rp>=80?"RAM hampir penuh · <b>disarankan jalankan OPTIMEZ</b>":rt+" · "+(rp>=60?"OPTIMEZ bisa membantu":ag>=0?"dioptimalkan "+(ag<1?"baru saja":ag<60?ag+" mnt lalu":Math.floor(ag/60)+" jam lalu"):"kondisi baik");
+ const sp2=$("spec");if(sp2)sp2.textContent=(ST.ramT?"RAM "+gb(ST.ramT)+" GB":"")+(ST.stT?" · Penyimpanan "+gb(ST.stT)+" GB (terpakai "+sp+"%)":"")+(ST.cpuMax>0?" · CPU maks "+(ST.cpuMax/1e6).toFixed(2)+" GHz":"");
  const sc=Math.round(clamp(100-rp*.5-sp*.2-(ping>0?Math.min(ping,100)*.2:10),0,100));
  $("sc").textContent=sc;$("scr").style.strokeDashoffset=251*(1-sc/100);$("scl").textContent=sc>=75?"Optimal":sc>=50?"Baik":"Berat";
  $("tot").textContent=fmt(S.games.reduce((a,g)=>a+(g.m||0),0));renderExtra();
 }
 window.onPing=ms=>{ping=ms;if(ms>0){hist.push(ms);if(hist.length>24)hist.shift()}
- $("pv").innerHTML=(ms>0?ms:"–")+"<small> ms</small>";
- $("nq").textContent=ms<0?"Tidak ada koneksi":ms<50?"Baik":ms<100?"Sedang":"Buruk";
- const sp=$("sp");sp.hidden=!S.lab.lat;if(S.lab.lat){const mx=Math.max(...hist,50);sp.innerHTML=hist.map(v=>`<i style="height:${v/mx*100}%"></i>`).join("");const j=hist.length>1?Math.round(hist.slice(1).reduce((a,v,i)=>a+Math.abs(v-hist[i]),0)/(hist.length-1)):0;$("nq").textContent+=" · jitter "+j+" ms"}};
+ $("pv").innerHTML=(ms>0?ms:"–")+"<small>ms</small>";
+ {const e=$("pv");e.classList.toggle("bad",ms<0||ms>=100);e.classList.toggle("warn",ms>=50&&ms<100);$("pb").style.width=(ms>0?clamp(100-ms/1.5,8,100):0)+"%"}
+ const sp=$("sp");sp.hidden=!S.lab.lat;$("pb").parentNode.hidden=!!S.lab.lat;if(S.lab.lat){const mx=Math.max(...hist,50);sp.innerHTML=hist.map(v=>`<i style="height:${v/mx*100}%"></i>`).join("");$("pb").parentNode.hidden=true}};
 window.onApps=a=>{APPS=a.sort((x,y)=>x.n.localeCompare(y.n));renderList();renderApps()};
 function renderList(){
  $("cnt").textContent=S.games.length?"· "+S.games.length:"";const l=$("list");l.innerHTML="";
  if(!S.games.length){l.innerHTML='<div class="empty">Belum ada game.<br>Tekan <b>+ Tambah</b> untuk memilih dari aplikasi di perangkat.</div>';return}
- S.games.forEach((g,i)=>{const ap=APPS.find(a=>a.p===g.p);
+ S.games.slice().sort((a,b)=>(b.lt||0)-(a.lt||0)).forEach((g,i)=>{const ap=APPS.find(a=>a.p===g.p);
   const d=document.createElement("div");d.className="game"+(window._le?"":" enter");d.style.setProperty("--i",i);
   d.innerHTML=`<div class="ico">${ap&&ap.i?`<img src="${ap.i}">`:""}</div><div class="t"><b></b><small></small></div><button class="gear" aria-label="Profil game">⚙</button><button class="go" aria-label="Buka">›</button>`;
   if(!(ap&&ap.i))d.firstChild.textContent=g.n.slice(0,2).toUpperCase();
   d.querySelector("b").textContent=g.n;d.querySelector("small").textContent="⏱ "+fmt(g.m||0);
-  d.querySelector(".go").onclick=()=>launch(g);
-  d.querySelector(".gear").onclick=()=>openPf(g,i);
+  d.querySelector(".go").onclick=()=>launch(g);d.querySelector(".ico").onclick=d.querySelector(".t").onclick=()=>launch(g);
+  d.querySelector(".gear").onclick=()=>openPf(g,S.games.indexOf(g));
   l.appendChild(d)});window._le=1}
 function renderApps(){const q=$("q").value.toLowerCase(),l=$("apps");
  const a=APPS.filter(x=>x.n.toLowerCase().includes(q)&&!S.games.some(g=>g.p===x.p));
@@ -252,7 +254,7 @@ function launch(g,skip){
  if(p.hz&&N.canWrite()){const m=N.maxHz();N.setHz(m,m);ap.hz=true}
  if(p.ovl&&N.canOverlay()){N.overlay(true,p.brk?45:0);ap.ovl=true}
  if(!N.launch(g.p)){toast("Tidak bisa membuka "+g.n);undo(ap);return}
- S.lastG=g.p;S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv()}
+ g.lt=Date.now();S.lastG=g.p;S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv()}
 function undo(ap){if(ap.gm)try{N.gameMode(ap.gm,false)}catch(e){}if(ap.ovl)N.overlay(false,0);if(ap.dnd)N.dnd(false);
  if(ap.br){try{const b=JSON.parse(ap.br);N.setBright(b.v,b.m)}catch(e){}}
  if(ap.hz){if(S.lab.hz){const m=N.maxHz();N.setHz(m,m)}else N.setHz(0,N.maxHz())}}
@@ -268,39 +270,34 @@ function renderFeat(){$("feat").innerHTML="";let on=0;
   const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${f.n}</b><small>${f.d}</small></div><button class="sw ${S.lab[f.k]?"on":""}" aria-label="${f.n}"></button>`;
   r.querySelector(".sw").onclick=()=>{S.lab[f.k]=!S.lab[f.k];sv();apply();renderFeat();onPing(ping)};$("feat").appendChild(r)});
  $("labst").textContent=on+" aktif";if($("dnsc"))$("dnsc").hidden=filt==="vis"}
-function apply(){document.body.classList.toggle("oled",!!S.lab.oled);try{N.awake(!!S.lab.awake)}catch(e){}renderLast()}
+function apply(){$("live").hidden=S.lab.live===false;$("top").classList.toggle("solo",S.lab.live===false);document.body.classList.toggle("oled",!!S.lab.oled);try{N.awake(!!S.lab.awake)}catch(e){}renderLast()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
  document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t));document.body.dataset.t=b.dataset.t;if(b.dataset.t==="me"||b.dataset.t==="lobi"){readStats();N.ping();N.cpu()}scrollTo(0,0)});
 document.querySelectorAll(".fc").forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll(".fc").forEach(x=>x.classList.toggle("on",x===b));renderFeat()});
 $("addBtn").onclick=()=>{$("q").value="";$("modal").classList.add("on");renderApps()};
 $("close").onclick=()=>$("modal").classList.remove("on");$("q").oninput=renderApps;
+const tick=()=>{if(S.lab.hap!==false)try{N.tick()}catch(e){}};
 const OPL={opJunk:"Sampah & cache",opBg:"Aplikasi latar",opAnim:"Skala animasi",opLog:"Buffer log"};
 let PL=null;
 function opInfo(){const ap=S.opt&&S.opt.ap||{};$("opn").hidden=!(ap.opAnim||ap.opLog)}
-function opRows(r){$("opl").innerHTML="";r.forEach(x=>{const d=document.createElement("div");d.className="row";
- d.innerHTML='<span class="mk"></span><div class="t"><b></b><small></small></div>';const m=d.querySelector(".mk");m.textContent=x.ok?"✓":"✕";m.className="mk"+(x.ok?"":" no");
- d.querySelector("b").textContent=OPL[x.k]||x.k;d.querySelector("small").textContent=x.d;$("opl").appendChild(d)})}
 let T0=0;
-function runOpz(){if($("opz").disabled)return;T0=Date.now();try{N.tick()}catch(e){}
- const o=$("orb");$("opz").disabled=true;$("opt").textContent="MEMPROSES";o.classList.remove("done");o.classList.add("run");$("opl").innerHTML="";$("ots").innerHTML="";
+function runOpz(){if($("opz").disabled)return;T0=Date.now();tick();
+ const o=$("orb");$("opz").disabled=true;$("opt").textContent="MEMPROSES";o.classList.remove("done");o.classList.add("run");
  try{N.optimez(JSON.stringify({opJunk:true,opBg:true,opAnim:true,opLog:true}))}catch(e){window.onOptimez({r:[],err:1})}}
 $("opz").onclick=runOpz;
 window.onOptimez=o=>{const w=Math.max(0,(PL?1200:2200)-(Date.now()-T0));setTimeout(()=>finishOpz(o),w)};
 function finishOpz(o){const ob=$("orb");ob.classList.remove("run");$("opz").disabled=false;
  const g=PL;PL=null;
  if(o.err||!o.r.length){$("opt").textContent="OPTIMEZ";toast("Optimasi gagal dijalankan");if(g)launch(g,true);return}
- ob.classList.add("done");$("opt").textContent="SELESAI";try{N.tick()}catch(e){}
+ ob.classList.add("done");$("opt").textContent="SELESAI";tick();
  setTimeout(()=>{ob.classList.remove("done");if(!$("opz").disabled&&!ob.classList.contains("run"))$("opt").textContent="OPTIMEZ"},2200);
- opRows(o.r);const ok=o.r.filter(x=>x.ok).length;
  S.opt=S.opt||{ap:{}};o.r.forEach(x=>{if(x.ok&&(x.k==="opAnim"||x.k==="opLog"))S.opt.ap[x.k]=true});S.opt.t=Date.now();sv();
- const jn=o.r.find(x=>x.k==="opJunk"),bg=o.r.find(x=>x.k==="opBg"),
-  mb=Math.max(0,Math.round(((o.ramA||0)-(o.ramB||0))/1048576)),jm=jn&&jn.freed?Math.round(jn.freed/1048576):0,
-  an=bg?(bg.n!=null?bg.n:parseInt(bg.d)||0):0;
- $("ots").innerHTML=`<div class="tl"><b>+${mb} MB</b><small>RAM bebas</small></div><div class="tl"><b>${jm} MB</b><small>Sampah dibuang</small></div><div class="tl"><b>${an}</b><small>Aplikasi ditutup</small></div>`;
- opInfo();readStats();toast("OPTIMEZ selesai · "+ok+"/"+o.r.length+" aksi berhasil");
+ const mb=Math.max(0,Math.round(((o.ramA||0)-(o.ramB||0))/1048576)),bad=o.r.filter(x=>!x.ok).map(x=>OPL[x.k]||x.k);
+ opInfo();readStats();
+ toast("Selesai · RAM bebas +"+mb+" MB"+(bad.length?" · belum berhasil: "+bad.join(", ")+" (butuh Shizuku)":""),bad.length?4200:2400);
  if(g)setTimeout(()=>launch(g,true),500)}
 $("opn").onclick=()=>{const ap=S.opt&&S.opt.ap||{};try{N.normal(JSON.stringify(ap))}catch(e){}};
-window.onNormal=o=>{const ap=(S.opt&&S.opt.ap)||{};o.r.forEach(x=>{if(x.ok)delete ap[x.k]});sv();$("ots").innerHTML="";opRows(o.r);opInfo();
+window.onNormal=o=>{const ap=(S.opt&&S.opt.ap)||{};o.r.forEach(x=>{if(x.ok)delete ap[x.k]});sv();opInfo();
  toast(o.r.length&&o.r.every(x=>x.ok)?"Pengaturan dikembalikan normal":"Sebagian gagal dikembalikan")};
 // ---- Shizuku ----
 const SHZ=["Shizuku belum aktif · ketuk","Izinkan Shizuku · ketuk","Shizuku siap"],DOT=["#ff7a8a","#ffb02e","#34d399"];let shzAuto=false;
@@ -316,8 +313,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)back()});a
 const MK={shz:()=>1,shzAsk:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan",freed:192937984},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup",n:12},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5}',canOverlay:()=>false,askOverlay:()=>{},overlay:()=>{},hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
 for(const k in MK)if(!N[k])N[k]=MK[k];
 function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
- $("bp").innerHTML=(b.pct??"–")+"<small> %</small>";$("bbar").style.width=(b.pct||0)+"%";
- $("bt").textContent=b.temp>0?b.temp.toFixed(1)+" °C":"–";$("bq").textContent=b.temp>=42?"Panas, istirahatkan HP":b.temp>=38?"Hangat":b.temp>0?"Normal":"";
+ $("bp").innerHTML=(b.chg?"⚡":"")+(b.pct??"–")+"<small>%</small>";$("bbar").style.width=(b.pct||0)+"%";
+ window.TEMP=b.temp||0;$("bt").innerHTML=b.temp>0?Math.round(b.temp)+"<small>°C</small>":"–";$("tbar").style.width=(b.temp>0?clamp((b.temp-20)/30*100,0,100):0)+"%";
+ $("bt").classList.toggle("bad",b.temp>=42);$("bt").classList.toggle("warn",b.temp>=38&&b.temp<42);$("bp").classList.toggle("bad",!b.chg&&b.pct>0&&b.pct<=15);
  const d=[],L=["M","S","S","R","K","J","S"];for(let i=6;i>=0;i--){const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-i);d.push({s:+x,l:L[x.getDay()],m:0})}
  (S.sessions||[]).forEach(e=>{const k=d.find(x=>e.t>=x.s&&e.t<x.s+864e5);if(k)k.m+=e.m});
  const mx=Math.max(30,...d.map(x=>x.m));$("wk").innerHTML=d.map(x=>`<div><i style="height:${x.m/mx*70}px"></i>${x.l}</div>`).join("")}
@@ -388,5 +386,5 @@ $("permGo").onclick=()=>{S.onb=true;S.chain=false;sv();$("onb").hidden=true;rend
 $("permBtn").onclick=showOnb;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("onb").hidden){renderPerm();if(S.chain)setTimeout(nextPerm,600)}});
 $("uid").textContent=S.id;$("uid2").textContent=S.id;sv();apply();renderFeat();renderList();readStats();applyAcc();opInfo();renderShz();if(!S.onb)showOnb();
-N.apps();N.ping();N.cpu();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{const t=document.body.dataset.t;if(document.hidden||(t!=="me"&&t!=="lobi"))return;readStats();N.ping();N.cpu()},2000);
+N.apps();N.ping();N.cpu();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{const t=document.body.dataset.t;if(document.hidden||(t!=="me"&&t!=="lobi"))return;readStats();if(S.lab.live!==false||t==="me"){N.ping();N.cpu()}},2000);
 </script></body></html>
