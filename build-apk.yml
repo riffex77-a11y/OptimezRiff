@@ -3,9 +3,12 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Rapikan struktur proyek
@@ -23,6 +26,10 @@ jobs:
             for f in build*.gradle; do [ -f "$f" ] && mv "$f" build.gradle; done
           fi
           find . -path ./.git -prune -o -type f -name "*.gradle" -print
+      - name: Cek sintaks JavaScript di index.html
+        run: |
+          node -e "const fs=require('fs');const m=fs.readFileSync('app/src/main/assets/index.html','utf8').match(/<script>([\s\S]*)<\/script>/);if(!m){console.error('Tag script tidak ditemukan');process.exit(1)}fs.writeFileSync('/tmp/inline.js',m[1])"
+          node --check /tmp/inline.js
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,3 +43,4 @@ jobs:
         with:
           name: OptimezRiff-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

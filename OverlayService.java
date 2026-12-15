@@ -42,6 +42,7 @@ import java.io.FileOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.Locale;
+import org.json.JSONObject;
 
 public class OverlayService extends Service {
     static final int RED = 0xFFFF0A3C, AMBER = 0xFFFFB02E, CYAN = 0xFF22D3EE, GREY = 0xFF8A93AB, WHITE = 0xFFE8ECF6;
@@ -59,6 +60,69 @@ public class OverlayService extends Service {
     long usageFrom = 0, awaySince = 0;
     int skin = 0, size = 1, alpha = 100;
     static OverlayService inst;
+
+    // ===== Laporan sesi: dikumpulkan selama overlay tampil di atas game =====
+    static final class Rep {
+        String pkg = "";
+        long t0, t1, psum, tsum10;
+        int n, pn, pmax, loss, tmax10 = -1, b0 = -1, b1 = -1;
+        long ramMin = Long.MAX_VALUE;
+
+        synchronized void begin(String p, long t) {
+            pkg = p; t0 = t; t1 = t; psum = 0; tsum10 = 0; n = 0; pn = 0; pmax = 0; loss = 0;
+            tmax10 = -1; b0 = -1; b1 = -1; ramMin = Long.MAX_VALUE;
+        }
+
+        synchronized int add(long ping, float temp, long ramB, int pct, long now) {
+            if (pkg.isEmpty()) return 0;
+            n++; t1 = now;
+            if (ping > 0) { pn++; psum += ping; pmax = (int) Math.max(pmax, ping); } else loss++;
+            int t10 = Math.round(temp * 10);
+            if (t10 > 0) { tsum10 += t10; tmax10 = Math.max(tmax10, t10); }
+            ramMin = Math.min(ramMin, ramB);
+            if (pct >= 0) { if (b0 < 0) b0 = pct; b1 = pct; }
+            return n;
+        }
+
+        synchronized JSONObject json() {
+            if (pkg.isEmpty() || n < 2) return null;
+            try {
+                JSONObject o = new JSONObject();
+                o.put("p", pkg); o.put("t0", t0); o.put("t", t1); o.put("n", n);
+                o.put("pa", pn > 0 ? psum / pn : -1);
+                o.put("px", pn > 0 ? pmax : -1);
+                o.put("pl", loss * 100 / n);
+                o.put("tx", tmax10 > 0 ? Math.round(tmax10 / 10f) : -1);
+                o.put("ta", tmax10 > 0 ? Math.round(tsum10 / 10f / n) : -1);
+                o.put("rm", ramMin == Long.MAX_VALUE ? -1 : ramMin >> 20);
+                o.put("b0", b0); o.put("b1", b1);
+                return o;
+            } catch (Exception e) { return null; }
+        }
+    }
+    static final Rep REPORT = new Rep();
+
+    // Laporan terbaru: dari memori bila overlay baru berjalan, kalau tidak dari data tersimpan
+    static JSONObject report(Context c) {
+        JSONObject o = REPORT.json();
+        if (o != null) return o;
+        try {
+            String s = c.getSharedPreferences("opz", MODE_PRIVATE).getString("sess", null);
+            return s == null ? null : new JSONObject(s);
+        } catch (Exception e) { return null; }
+    }
+
+    void persist() {
+        JSONObject o = REPORT.json();
+        if (o != null) pr().edit().putString("sess", o.toString()).apply();
+    }
+
+    boolean realGame() { return !game.isEmpty() && !game.equals("__test__"); }
+
+    int fields() {
+        int m = pr().getInt("ovm", 0x1F) & 0x1F;
+        return m == 0 ? 0x1F : m;
+    }
     int sx, sy;
     float dx, dy;
     long start = System.currentTimeMillis();
@@ -80,6 +144,7 @@ public class OverlayService extends Service {
         alpha = i != null ? Math.max(30, Math.min(100, i.getIntExtra("alpha", 100))) : 100;
         start = System.currentTimeMillis();
         usageFrom = start - 5000; fg = ""; seen = false; miss = 0; awaySince = 0;
+        if (realGame()) REPORT.begin(game, start);
         setShown(true);
         applyStyle();
         update();
@@ -205,21 +270,28 @@ public class OverlayService extends Service {
         int state = t >= 42 ? RED : t >= 38 ? AMBER : CYAN;   // warna tepi ikut kondisi (Aura)
         bg.setStroke(2, state);
         String pg = ping > 0 ? ping + "ms" : "-";
+        if (shown && realGame() && REPORT.add(ping, t, mi.availMem, pct, System.currentTimeMillis()) % 12 == 0) persist();
+        int fm = fields();
+        // urutan bit: 1 Ping, 2 RAM, 4 Suhu, 8 Baterai, 16 Waktu main
+        String[] key = {"PING ", "RAM  ", "SUHU ", "BATT ", "MAIN "};
+        String[] vH = {ping > 0 ? ping + " ms" : "--", String.format(Locale.US, "%.1f GB", gb),
+            String.format(Locale.US, "%.0f\u00B0C", t), pct + "%", mins + " mnt"};
+        int[] cH = {ping >= 100 ? RED : ping >= 50 ? AMBER : WHITE, WHITE, t >= 42 ? RED : t >= 38 ? AMBER : WHITE, WHITE, WHITE};
+        String[] vC = {"PING " + pg, String.format(Locale.US, "RAM %.1fG", gb),
+            String.format(Locale.US, "%.0f\u00B0C", t), pct + "%", mins + "m"};
+        int last = -1;
+        for (int i = 0; i < 5; i++) if ((fm & (1 << i)) != 0) last = i;
         if (skin == 1) {
             SpannableStringBuilder sb = new SpannableStringBuilder();
-            add(sb, "PING ", ping > 0 ? ping + " ms" : "--", ping >= 100 ? RED : ping >= 50 ? AMBER : WHITE, true);
-            add(sb, "RAM  ", String.format(Locale.US, "%.1f GB", gb), WHITE, true);
-            add(sb, "SUHU ", String.format(Locale.US, "%.0f\u00B0C", t), t >= 42 ? RED : t >= 38 ? AMBER : WHITE, true);
-            add(sb, "BATT ", pct + "%", WHITE, true);
-            add(sb, "MAIN ", mins + " mnt", WHITE, false);
+            for (int i = 0; i < 5; i++) if ((fm & (1 << i)) != 0) add(sb, key[i], vH[i], cH[i], i != last);
             tv.setTextColor(WHITE);
             tv.setText(sb);
-        } else if (skin == 2) {
-            tv.setTextColor(WHITE);
-            tv.setText(String.format(Locale.US, "PING %s  |  RAM %.1fG  |  %.0f\u00B0C  |  %d%%  |  %dm", pg, gb, t, pct, mins));
         } else {
-            tv.setTextColor(t >= 42 ? RED : WHITE);
-            tv.setText(String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%   %dm", pg, gb, t, pct, mins));
+            StringBuilder sb = new StringBuilder();
+            String sep = skin == 2 ? "  |  " : "   ";
+            for (int i = 0; i < 5; i++) if ((fm & (1 << i)) != 0) { if (sb.length() > 0) sb.append(sep); sb.append(vC[i]); }
+            tv.setTextColor(skin != 2 && t >= 42 ? RED : WHITE);
+            tv.setText(sb.toString());
         }
     }
 
@@ -282,6 +354,7 @@ public class OverlayService extends Service {
 
     @Override public void onDestroy() {
         alive = false;
+        if (realGame()) persist();
         if (inst == this) inst = null;
         h.removeCallbacks(tick);
         try { wm.removeView(tv); } catch (Exception e) { }

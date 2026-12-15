@@ -42,7 +42,10 @@ import android.os.StatFs;
 import android.util.Base64;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
+import android.webkit.WebViewClient;
 import android.webkit.WebView;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
@@ -60,10 +63,15 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     WebView web;
     String pending;
+    boolean webDead = false;
+
+    // Nama paket dari luar (intent/shortcut) hanya diterima bila bentuknya valid
+    static boolean okPkg(String p) { return p != null && p.matches("[A-Za-z0-9_.]{1,255}"); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        pending = getIntent().getStringExtra("pkg");
+        String p0 = getIntent().getStringExtra("pkg");
+        pending = okPkg(p0) ? p0 : null;
         getWindow().setStatusBarColor(0xFF050507);
         getWindow().setNavigationBarColor(0xFF050507);
         web = new WebView(this);
@@ -73,6 +81,23 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        // Konten murni lokal: kunci akses berkas/konten supaya jembatan Native tidak bisa dipakai halaman lain
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                // Proses render mati (memori habis/crash): bangun ulang layar alih-alih menutup aplikasi
+                runOnUiThread(() -> {
+                    webDead = true;
+                    try { web.destroy(); } catch (Throwable e) { }
+                    recreate();
+                });
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "Native");
         web.loadUrl("file:///android_asset/index.html");
     }
@@ -82,18 +107,29 @@ public class MainActivity extends Activity {
         setIntent(i);
         String p = i.getStringExtra("pkg");
         // pkg datang dari intent (Activity ini exported): hanya terima nama paket valid, cegah injeksi JS
-        if (p != null && p.matches("[A-Za-z0-9_.]{1,255}")) js("openGame('" + p + "')");
+        if (okPkg(p)) js("openGame('" + p + "')");
+    }
+
+    // Tombol Back: tutup sheet/mode hapus atau kembali ke Lobi dulu, baru keluar
+    @SuppressWarnings("deprecation")
+    @Override public void onBackPressed() {
+        if (webDead || web == null) { super.onBackPressed(); return; }
+        web.evaluateJavascript("(window.hwBack?hwBack():false)", v -> {
+            if (!"true".equals(v)) super.onBackPressed();
+        });
     }
 
     @Override protected void onPause() {
         super.onPause();
         stopBoot();
+        if (webDead) return;
         web.onPause();
         web.pauseTimers();
     }
 
     @Override protected void onResume() {
         super.onResume();
+        if (webDead) return;
         web.resumeTimers();
         web.onResume();
         web.evaluateJavascript("if(window.back)back()", null);
@@ -865,6 +901,22 @@ public class MainActivity extends Activity {
             else stopService(i);
         }
 
+        // Laporan sesi dari overlay (suhu puncak, ping, RAM terendah, baterai). Kosong bila tidak ada/usang.
+        @JavascriptInterface public String sessReport(String pkg, long since) {
+            try {
+                JSONObject o = OverlayService.report(MainActivity.this);
+                if (o == null || pkg == null || !pkg.equals(o.optString("p"))) return "";
+                if (o.optLong("t") < since - 8000 || o.optLong("t0") < since - 8000) return "";
+                return o.toString();
+            } catch (Throwable e) { return ""; }
+        }
+
+        // Pilihan isi overlay: bit 1 Ping, 2 RAM, 4 Suhu, 8 Baterai, 16 Waktu main
+        @JavascriptInterface public void ovFields(int mask) {
+            int m = mask & 0x1F;
+            pr().edit().putInt("ovm", m == 0 ? 0x1F : m).apply();
+        }
+
         @JavascriptInterface public void ovReset() {
             pr().edit().remove("ovx").remove("ovy").apply();
             final OverlayService o = OverlayService.inst;
@@ -902,6 +954,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public boolean setDns(String host) {
             try {
+                if (host != null && !host.isEmpty() && !host.matches("[A-Za-z0-9.\\-]{1,253}")) return false;
                 if (host == null || host.isEmpty()) {
                     Settings.Global.putString(getContentResolver(), "private_dns_mode", "opportunistic");
                 } else {

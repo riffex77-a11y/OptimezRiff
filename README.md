@@ -1,5 +1,15 @@
-# OptimezRiff v2.7.0
+# OptimezRiff v2.8.0
 Game lobby dan monitor performa untuk Android.
+
+## Baru di 2.8.0 (Laporan Sesi, Back, Keamanan)
+- **Laporan Sesi**: saat Overlay Monitor aktif di dalam game, aplikasi mencatat **suhu puncak**, **ping rata-rata dan maksimum**, **loss**, **RAM kosong terendah**, dan **perubahan baterai**. Saat kembali ke OptimezRiff, ringkasannya muncul di kartu Sesi Terakhir (Lobi) dan di Riwayat Sesi (Profil). Ikut tersimpan di cadangan data.
+- **Isi Overlay bisa dipilih** (Game-Labs): Ping, RAM, Suhu, Baterai, Waktu main. Minimal satu harus aktif. Berlaku untuk ketiga skin dan langsung terlihat saat Coba Overlay.
+- **Tombol Back perangkat** kini berfungsi sebagai navigasi: menutup animasi pembuka, sheet profil game, daftar aplikasi, atau Mode Hapus; lalu kembali ke Lobi; baru keluar dari aplikasi.
+- **2 pencapaian baru** (total 12): *Adem Ayem* (30 menit main, suhu puncak di bawah 40°C) dan *Koneksi Stabil* (20 menit, ping rata-rata di bawah 50 ms tanpa loss). Keduanya butuh Overlay Monitor aktif agar datanya ada.
+- **Keamanan**: WebView dikunci (tanpa akses berkas/konten, semua navigasi ditolak) ditambah Content-Security-Policy, sehingga jembatan Native tidak bisa dipakai halaman lain. Nama paket dari intent saat aplikasi pertama dibuka kini disaring (sebelumnya hanya disaring saat onNewIntent). Host DNS divalidasi sebelum ditulis ke setelan sistem.
+- **Pulihkan cadangan lebih ketat**: hanya kunci dan rentang nilai yang dikenal yang diterima (nama dipotong, angka dibatasi, paket tidak valid dibuang), jadi teks cadangan yang rusak atau sengaja dimodifikasi tidak bisa merusak data aplikasi.
+- **Lebih tahan crash**: bila proses render WebView mati (memori habis), layar dibangun ulang, bukan aplikasi tertutup.
+- **Build**: workflow memeriksa sintaks JavaScript sebelum kompilasi, batas waktu 25 menit, dan gagal jelas bila APK tidak terbentuk. Izin workflow dibatasi read-only.
 
 ## Baru di 2.7.0
 - **Mode Hapus** di Perpustakaan Game (Lobi). Tekan **HAPUS**: tiap kartu game berubah jadi merah dengan tombol heksagon sampah. Ketuk untuk menghapus, kartu pecah glitch lalu menyusut keluar. **Hapus Semua** (dua ketukan untuk konfirmasi; saat kolom pencarian terisi jadi **Hapus Hasil**, hanya game yang tampil). Tekan **SELESAI** untuk keluar.
@@ -62,7 +72,7 @@ Game lobby dan monitor performa untuk Android.
 - Tiap kartu game menampilkan kapan terakhir dimainkan.
 
 **Profil**
-- **10 pencapaian** (Maraton, Seminggu Penuh, Ping Emas, dst).
+- **10 pencapaian** (Maraton, Seminggu Penuh, Ping Emas, dst; jadi 12 di 2.8.0).
 - **Riwayat sesi** dan **riwayat OPTIMEZ** (RAM yang dibebaskan tiap run).
 - **Cadangan data**: salin ke clipboard, pulihkan setelah instal ulang atau di HP lain.
 
