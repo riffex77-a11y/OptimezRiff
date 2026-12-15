@@ -2,14 +2,18 @@
 <html lang="id"><head><meta charset="utf-8"><title>OptimezRiff</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#06070b;--p:rgba(255,255,255,.04);--ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.3);--tx:#eceff7;--mu:#8089a0;--a:#ff6a1a;--b:#ffb02e;--ag:rgba(255,106,26,.35);--as:rgba(255,106,26,.14);--g:linear-gradient(135deg,#ff6a1a,#ffb02e);--f:"Bahnschrift","Roboto Condensed",sans-serif-condensed,system-ui,sans-serif;color-scheme:dark}
+@font-face{font-family:"PJS";src:url("fonts/PlusJakartaSans-Medium.ttf");font-weight:400 600}
+@font-face{font-family:"PJS";src:url("fonts/PlusJakartaSans-Bold.ttf");font-weight:700}
+@font-face{font-family:"PJS";src:url("fonts/PlusJakartaSans-ExtraBold.ttf");font-weight:800 900}
+:root{--bg:#06070b;--p:rgba(255,255,255,.04);--ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.3);--tx:#eceff7;--mu:#8089a0;--a:#ff6a1a;--b:#ffb02e;--ag:rgba(255,106,26,.35);--as:rgba(255,106,26,.14);--g:linear-gradient(135deg,#ff6a1a,#ffb02e);--f:"PJS",system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--f)}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--f);-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit}
 body{background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 1px,transparent 1px 7px),radial-gradient(90% 38% at 90% -6%,var(--ag),transparent),var(--bg);padding:16px 16px 120px;min-height:100vh}
 body.oled{background:#000}
 .pg{display:none}.pg.on{display:block}
 header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 20px}
-h1{margin:0;font-size:30px;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:1px;line-height:1}
+h1{margin:0;font-size:30px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;line-height:1}
 h1::after{content:"";display:block;width:48px;height:3px;background:var(--g);margin-top:8px;transform:skewX(-35deg)}
 .sub{color:var(--mu);font-size:13px;margin-top:6px;letter-spacing:.3px}
 .card,.hero,.game{position:relative;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
@@ -20,7 +24,7 @@ h1::after{content:"";display:block;width:48px;height:3px;background:var(--g);mar
 .pill b{color:var(--b);margin-right:6px}
 .card{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--ln);border-left:3px solid var(--a);padding:18px;margin-bottom:12px}
 .lbl{color:var(--mu);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px}
-.big{font-size:34px;font-weight:800;font-style:italic;letter-spacing:-.5px}.big small{font-size:14px;color:var(--mu);font-weight:600;font-style:normal;letter-spacing:0}
+.big{font-size:32px;font-weight:800;letter-spacing:-.5px}.big small{font-size:14px;color:var(--mu);font-weight:600;font-style:normal;letter-spacing:0}
 .grad{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sec{font-size:14px;font-weight:800;margin:24px 2px 12px;display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;letter-spacing:2px}
 .sec .sub{text-transform:none;letter-spacing:0;font-weight:600}
@@ -29,10 +33,13 @@ h1::after{content:"";display:block;width:48px;height:3px;background:var(--g);mar
 .segs{display:flex;gap:4px;margin-top:14px}.segs i{flex:1;height:6px;background:rgba(255,255,255,.08);transform:skewX(-30deg)}.segs i.f{background:var(--g)}
 .ring{position:relative;width:120px;height:120px;margin:10px auto 0}.ring svg{transform:rotate(-90deg)}.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:24px;font-weight:800}.ring small{display:block;font-size:12px;color:var(--mu);font-weight:600}
 .hero{background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.03) 22px 24px),linear-gradient(135deg,var(--as),transparent 60%),#0b0d14;border:1px solid var(--ln);border-left:3px solid var(--a);padding:20px;margin-bottom:6px;overflow:hidden}
-.hero h2{margin:12px 0 2px;font-size:28px;font-weight:800;font-style:italic;letter-spacing:3px}.hero .v{color:#a9b4d0;font-size:12px;letter-spacing:1px;text-transform:uppercase}
-.wave{display:flex;gap:5px;align-items:center;height:34px}.wave i{width:6px;background:var(--g);animation:wv 1.3s ease-in-out infinite alternate}@keyframes wv{from{transform:skewX(-20deg) scaleY(.4)}to{transform:skewX(-20deg) scaleY(1)}}
-.hrow{display:flex;gap:10px;margin-top:18px;align-items:center}
-.chip{flex:1;background:rgba(0,0,0,.35);border-left:2px solid var(--a);padding:9px 12px}.chip small{display:block;color:var(--mu);font-size:10px;font-weight:700;letter-spacing:1.2px}.chip b{font-size:17px}
+.hero .v{color:#a9b4d0;font-size:12px;font-weight:600;line-height:1.5;margin-top:12px}
+.wave{display:flex;gap:5px;align-items:center;height:34px}.wave i{width:6px;background:var(--g);animation:wv 1.3s ease-in-out infinite alternate}body:not([data-t="lobi"]) .wave i{animation:none}
+@keyframes wv{from{transform:skewX(-20deg) scaleY(.4)}to{transform:skewX(-20deg) scaleY(1)}}
+.opz{display:block;width:100%;margin-top:16px;border:0;padding:20px 10px;font:800 26px var(--f);letter-spacing:7px;text-indent:7px;color:#fff;background:var(--g);box-shadow:0 0 26px var(--ag);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.opz:active{filter:brightness(.88)}.opz:disabled{opacity:.6;box-shadow:none}
+.opl{margin-top:10px}.opl .row{padding:9px 0;gap:10px}.opl .row b{font-size:14px;text-transform:none;letter-spacing:0}.opl .row small{font-size:12px}
+.mk{flex:none;width:22px;height:22px;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(52,211,153,.15);color:#34d399}.mk.no{background:rgba(255,122,138,.15);color:#ff7a8a}
 .btn{border:0;padding:13px 20px;font:800 14px var(--f);text-transform:uppercase;letter-spacing:1.2px;color:#fff;background:var(--g);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
 .btn.s{background:rgba(255,255,255,.08);color:var(--tx)}.btn:disabled{opacity:.5}
 .game{display:flex;align-items:center;gap:14px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--ln);border-left:3px solid var(--a);padding:12px;margin-bottom:10px}
@@ -46,7 +53,7 @@ h1::after{content:"";display:block;width:48px;height:3px;background:var(--g);mar
 .row{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln)}.row:last-child{border:0}.row .t{flex:1}.row b{font-size:15px;display:block;text-transform:uppercase;letter-spacing:.6px}.row small{color:var(--mu);font-size:13px;line-height:1.35}
 .sw{width:54px;height:28px;background:rgba(255,255,255,.12);position:relative;border:0;flex:none;transition:.25s;transform:skewX(-14deg)}.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;background:#9aa4bd;transition:.25s}.sw.on{background:var(--g)}.sw.on::after{left:29px;background:#fff}
 .tg{font-size:11px;font-weight:800;padding:5px 10px;background:var(--as);color:var(--b);text-transform:uppercase;letter-spacing:1px}.tg.ok{background:rgba(52,211,153,.15);color:#34d399}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:4px;background:rgba(12,14,22,.94);border:1px solid var(--ln);padding:7px;backdrop-filter:blur(14px);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:4px;background:rgba(12,14,22,.98);border:1px solid var(--ln);padding:7px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
 nav button{border:0;background:none;color:var(--mu);height:48px;min-width:56px;padding:0 16px;display:flex;align-items:center;gap:8px;font:800 14px var(--f);text-transform:uppercase;letter-spacing:1px}
 nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button span{display:none}nav button.on{background:var(--as);color:var(--b);box-shadow:inset 0 -3px 0 var(--a)}nav button.on span{display:inline}
@@ -60,11 +67,11 @@ nav button span{display:none}nav button.on{background:var(--as);color:var(--b);b
 .spark{display:flex;gap:3px;align-items:flex-end;height:30px;margin-top:12px}.spark i{flex:1;background:var(--g);min-height:3px;opacity:.85}
 .wk{display:flex;gap:8px;align-items:flex-end;height:90px;margin-top:14px}.wk div{flex:1;text-align:center;font-size:11px;color:var(--mu);height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}.wk i{display:block;background:var(--g);min-height:3px}
 code{font-size:11px;color:var(--b);word-break:break-all;display:block;margin-top:8px;line-height:1.4}
-</style></head><body>
+</style></head><body data-t="lobi">
 <div class="toast" id="toast"></div>
 
 <section class="pg" id="me">
- <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v1.3.0</div></header>
+ <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v1.4.0</div></header>
  <div class="card"><div class="lbl">ID PERANGKAT</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
   <div class="sub" style="margin-top:8px">Lisensi: Seumur hidup · Total main <b id="tot"></b></div></div>
@@ -91,8 +98,10 @@ code{font-size:11px;color:var(--b);word-break:break-all;display:block;margin-top
 
 <section class="pg on" id="lobi">
  <header><div><h1>Lobi</h1><div class="sub">By OptimezRiff</div></div><div class="pill"><b>ID</b><span id="uid2"></span></div></header>
- <div class="hero"><div class="wave" id="wave"></div><h2>OPTIMEZ RIFF</h2><div class="v">Game lobby &amp; performance toolkit</div>
-  <div class="hrow"><div class="chip"><small>RAM KOSONG</small><b id="fr">–</b></div><div class="chip"><small>PING</small><b id="fp">–</b></div><button class="btn" id="boost">Boost</button></div></div>
+ <div class="hero"><div class="wave" id="wave"></div>
+  <button class="opz" id="opz">OPTIMEZ</button>
+  <div class="v" id="opi"></div><div class="opl" id="opl"></div>
+  <button class="btn s" id="opn" hidden style="width:100%;margin-top:10px">Kembalikan Normal</button></div>
  <button class="btn" id="resume" hidden style="width:100%;margin-top:12px"></button>
  <div class="sec"><span>Perpustakaan Game <span class="sub" id="cnt"></span></span><button class="btn s" id="addBtn" style="padding:10px 16px">+ Tambah</button></div>
  <div id="list"></div><div class="sub" style="text-align:center;margin-top:6px">Tekan ⚙ untuk profil game atau menghapus</div>
@@ -131,6 +140,7 @@ const N=window.Native||{ // pratinjau di browser
  launch:()=>true,clean:()=>12,ping:()=>setTimeout(()=>onPing(15+Math.floor(Math.random()*30)),200),awake:()=>{}};
 let S={id:Math.random().toString(16).slice(2,10),games:[],lab:{lat:false,mon:true,clean:true,awake:false,oled:false},last:null,play:null};
 try{const r=localStorage.getItem("optimezriff2");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+S.lab=Object.assign({opJunk:true,opBg:true,opAnim:true,opLog:true,opScan:false},S.lab);
 const sv=()=>{try{localStorage.setItem("optimezriff2",JSON.stringify(S))}catch(e){}};
 let ST={},hist=[],ping=-1,APPS=[],filt="all";
 const toast=t=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2400)};
@@ -141,6 +151,11 @@ const FEATS=[
  {k:"mon",c:"cfg",n:"Monitor Sesi",d:"Catat durasi, RAM, dan ping setiap kali selesai bermain"},
  {k:"clean",c:"cfg",n:"Pembersih RAM Otomatis",d:"Tutup aplikasi latar belakang sebelum game dibuka"},
  {k:"awake",c:"vis",n:"Layar Selalu Menyala",d:"Cegah layar mati saat OptimezRiff terbuka"},
+ {k:"opJunk",c:"cfg",n:"OPTIMEZ · Hapus Sampah",d:"Kosongkan cache aplikasi ini dan paksa sistem membuang cache aplikasi lain"},
+ {k:"opBg",c:"cfg",n:"OPTIMEZ · Tutup Aplikasi Latar",d:"Hentikan proses latar belakang agar RAM lega"},
+ {k:"opAnim",c:"cfg",n:"OPTIMEZ · Skala Animasi 0",d:"Matikan animasi jendela, transisi, dan animator sistem (butuh izin ADB)"},
+ {k:"opLog",c:"cfg",n:"OPTIMEZ · Buffer Log 64K",d:"Kecilkan buffer logcat dari 256K ke 64K (butuh izin READ_LOGS lewat ADB)"},
+ {k:"opScan",c:"cfg",n:"OPTIMEZ · Matikan Pemindaian Latar",d:"Hentikan scan Wi-Fi dan Bluetooth saat tidak dipakai. Akurasi lokasi bisa sedikit turun (butuh izin ADB)"},
  {k:"oled",c:"vis",n:"Mode Hitam Pekat",d:"Latar hitam murni, hemat daya di layar OLED"}];
 function wave(){const h=[10,22,34,18,28,12,30,20,8,24,14,32,16,26,10,20];$("wave").innerHTML=h.map((x,i)=>`<i style="height:${x}px;animation-delay:${(i*0.09).toFixed(2)}s"></i>`).join("")}
 function readStats(){try{ST=JSON.parse(N.stats())}catch(e){ST={}}
@@ -151,13 +166,12 @@ function readStats(){try{ST=JSON.parse(N.stats())}catch(e){ST={}}
  $("sv").innerHTML=sp+"<small> /100</small>";$("st").textContent="Total "+(ST.stT?gb(ST.stT):"–")+" GB";$("sb").style.width=sp+"%";
  if(ST.cpu>0){const g=ST.cpu/1e6;$("cv").textContent=g.toFixed(2);$("cm").textContent=ST.cpuMax>0?"Maks "+(ST.cpuMax/1e6).toFixed(2)+" GHz · "+Math.round(ST.cpu/ST.cpuMax*100)+"%":"";$("cr").style.strokeDashoffset=314*(1-(ST.cpuMax>0?ST.cpu/ST.cpuMax:0.3))}
  else{$("cv").textContent="—";$("cm").textContent="Dibatasi oleh sistem"}
- $("fr").textContent=ST.ramA?gb(ST.ramA)+" GB":"–";
  const sc=Math.round(clamp(100-rp*.5-sp*.2-(ping>0?Math.min(ping,100)*.2:10),0,100));
  $("sc").textContent=sc;$("scr").style.strokeDashoffset=251*(1-sc/100);$("scl").textContent=sc>=75?"Optimal":sc>=50?"Baik":"Berat";
  $("tot").textContent=fmt(S.games.reduce((a,g)=>a+(g.m||0),0));renderExtra();
 }
 window.onPing=ms=>{ping=ms;if(ms>0){hist.push(ms);if(hist.length>24)hist.shift()}
- $("pv").innerHTML=(ms>0?ms:"–")+"<small> ms</small>";$("fp").textContent=ms>0?ms+" ms":"Offline";
+ $("pv").innerHTML=(ms>0?ms:"–")+"<small> ms</small>";
  $("nq").textContent=ms<0?"Tidak ada koneksi":ms<50?"Baik":ms<100?"Sedang":"Buruk";
  const sp=$("sp");sp.hidden=!S.lab.lat;if(S.lab.lat){const mx=Math.max(...hist,50);sp.innerHTML=hist.map(v=>`<i style="height:${v/mx*100}%"></i>`).join("");const j=hist.length>1?Math.round(hist.slice(1).reduce((a,v,i)=>a+Math.abs(v-hist[i]),0)/(hist.length-1)):0;$("nq").textContent+=" · jitter "+j+" ms"}};
 window.onApps=a=>{APPS=a.sort((x,y)=>x.n.localeCompare(y.n));renderList();renderApps()};
@@ -199,18 +213,38 @@ function renderLast(){const l=S.last,c=$("lastc");c.hidden=!(S.lab.mon&&l);if(c.
 function renderFeat(){$("feat").innerHTML="";let on=0;
  FEATS.forEach(f=>{if(S.lab[f.k])on++;if(filt!=="all"&&f.c!==filt)return;
   const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${f.n}</b><small>${f.d}</small></div><button class="sw ${S.lab[f.k]?"on":""}" aria-label="${f.n}"></button>`;
-  r.querySelector(".sw").onclick=()=>{S.lab[f.k]=!S.lab[f.k];sv();apply();renderFeat();onPing(ping)};$("feat").appendChild(r)});
+  r.querySelector(".sw").onclick=()=>{S.lab[f.k]=!S.lab[f.k];sv();apply();renderFeat();onPing(ping);opInfo()};$("feat").appendChild(r)});
  $("labst").textContent=on+" aktif";if($("dnsc"))$("dnsc").hidden=filt==="vis"}
 function apply(){document.body.classList.toggle("oled",!!S.lab.oled);try{N.awake(!!S.lab.awake)}catch(e){}renderLast()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
- document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t));scrollTo(0,0)});
+ document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t));document.body.dataset.t=b.dataset.t;if(b.dataset.t==="me"){readStats();N.ping()}scrollTo(0,0)});
 document.querySelectorAll(".fc").forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll(".fc").forEach(x=>x.classList.toggle("on",x===b));renderFeat()});
 $("addBtn").onclick=()=>{$("q").value="";$("modal").classList.add("on");renderApps()};
 $("close").onclick=()=>$("modal").classList.remove("on");$("q").oninput=renderApps;
-$("boost").onclick=()=>{const b=ST.ramA||0;let n=0;try{n=N.clean()}catch(e){}setTimeout(()=>{readStats();const f=(ST.ramA||0)-b;toast("Boost selesai · "+n+" aplikasi ditutup"+(f>0?" · +"+Math.round(f/1048576)+" MB":""))},900)};
+const OPZ=[["opJunk","Hapus sampah"],["opBg","Tutup app latar"],["opAnim","Animasi 0"],["opLog","Log 64K"],["opScan","Matikan scan latar"]];
+const OPL={opJunk:"Sampah & cache",opBg:"Aplikasi latar",opAnim:"Skala animasi",opLog:"Buffer log",opScan:"Pemindaian latar"};
+function opInfo(){const a=OPZ.filter(x=>S.lab[x[0]]).map(x=>x[1]);$("opi").textContent=a.length?a.join(" · "):"Belum ada aksi aktif. Atur di Game-Labs.";
+ const ap=S.opt&&S.opt.ap||{};$("opn").hidden=!(ap.opAnim||ap.opLog||ap.opScan)}
+function opRows(r){$("opl").innerHTML="";r.forEach(x=>{const d=document.createElement("div");d.className="row";
+ d.innerHTML='<span class="mk"></span><div class="t"><b></b><small></small></div>';const m=d.querySelector(".mk");m.textContent=x.ok?"✓":"✕";m.className="mk"+(x.ok?"":" no");
+ d.querySelector("b").textContent=OPL[x.k]||x.k;d.querySelector("small").textContent=x.d;$("opl").appendChild(d)})}
+$("opz").onclick=()=>{const cfg={};OPZ.forEach(x=>cfg[x[0]]=!!S.lab[x[0]]);
+ if(!Object.values(cfg).some(Boolean)){toast("Aktifkan minimal satu aksi di Game-Labs");return}
+ $("opz").disabled=true;$("opz").textContent="MEMPROSES…";$("opl").innerHTML="";
+ try{N.optimez(JSON.stringify(cfg))}catch(e){onOptimez({r:[],err:1})}};
+window.onOptimez=o=>{$("opz").disabled=false;$("opz").textContent="OPTIMEZ";
+ if(o.err||!o.r.length){toast("Optimasi gagal dijalankan");return}
+ opRows(o.r);const ok=o.r.filter(x=>x.ok).length;
+ S.opt=S.opt||{ap:{}};o.r.forEach(x=>{if(x.ok&&(x.k==="opAnim"||x.k==="opLog"||x.k==="opScan"))S.opt.ap[x.k]=true});S.opt.t=Date.now();sv();
+ const row=document.createElement("div");row.className="sub";row.style.marginTop="6px";
+ row.textContent="RAM kosong "+gb(o.ramB)+" → "+gb(o.ramA)+" GB";$("opl").appendChild(row);
+ opInfo();readStats();toast("OPTIMEZ selesai · "+ok+"/"+o.r.length+" aksi berhasil")};
+$("opn").onclick=()=>{const ap=S.opt&&S.opt.ap||{};try{N.normal(JSON.stringify(ap))}catch(e){}};
+window.onNormal=o=>{const ap=(S.opt&&S.opt.ap)||{};o.r.forEach(x=>{if(x.ok)delete ap[x.k]});sv();opRows(o.r);opInfo();
+ toast(o.r.length&&o.r.every(x=>x.ok)?"Pengaturan dikembalikan normal":"Sebagian gagal dikembalikan")};
 $("copy").onclick=()=>{try{navigator.clipboard.writeText(S.id).then(()=>toast("ID disalin"),()=>toast(S.id))}catch(e){toast(S.id)}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)back()});addEventListener("focus",back);
-const MK={battery:()=>'{"pct":80,"temp":34.5}',canOverlay:()=>false,askOverlay:()=>{},overlay:()=>{},hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
+const MK={optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan"},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup"},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5}',canOverlay:()=>false,askOverlay:()=>{},overlay:()=>{},hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
 for(const k in MK)if(!N[k])N[k]=MK[k];
 function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  $("bp").innerHTML=(b.pct??"–")+"<small> %</small>";$("bbar").style.width=(b.pct||0)+"%";
@@ -232,7 +266,7 @@ $("pfc").onclick=()=>$("pf").classList.remove("on");
 let DNSR=[];
 window.onDns=a=>{DNSR=a.sort((x,y)=>(x.ms<0?1e9:x.ms)-(y.ms<0?1e9:y.ms));$("dnst").disabled=false;$("dnst").textContent="Tes DNS";renderDns()};
 function renderDns(){const ok=N.hasSecure();
- $("dnss").innerHTML=ok?"Izin siap. Pilih DNS tercepat lalu tekan Pakai.":"Butuh izin sekali lewat komputer (ADB) atau terminal Shizuku:<code>pm grant com.optimezriff.app android.permission.WRITE_SECURE_SETTINGS</code>";
+ $("dnss").innerHTML=ok?"Izin siap. Pilih DNS tercepat lalu tekan Pakai.":"Butuh izin sekali lewat komputer (ADB) atau terminal Shizuku. Izin ini juga dipakai OPTIMEZ untuk animasi, pemindaian latar, dan buffer log:<code>pm grant com.optimezriff.app android.permission.WRITE_SECURE_SETTINGS</code><code>pm grant com.optimezriff.app android.permission.READ_LOGS</code>";
  const l=$("dnsl");l.innerHTML="";
  DNSR.forEach((r,i)=>{const d=document.createElement("div");d.className="row";d.innerHTML='<div class="t"><b></b><small></small></div><button class="btn s" style="padding:9px 14px">Pakai</button>';
   d.querySelector("b").textContent=r.n+(i===0&&r.ms>0?" · tercepat":"");d.querySelector("small").textContent=r.ms>0?r.ms+" ms":"Tidak terjangkau";
@@ -267,7 +301,7 @@ const PERMS=[
  {n:"Tampil di Atas Aplikasi",d:"Overlay ping, RAM, suhu, dan baterai saat bermain",ok:()=>N.canOverlay(),ask:()=>N.askOverlay()},
  {n:"Akses Jangan Ganggu",d:"Blokir notifikasi otomatis selama bermain",ok:()=>N.hasDnd(),ask:()=>N.askDnd()},
  {n:"Ubah Setelan Sistem",d:"Kecerahan dan refresh rate per game",ok:()=>N.canWrite(),ask:()=>N.askWrite()},
- {n:"Izin DNS (opsional)",d:"Untuk ganti Private DNS. Perlu satu perintah ADB atau Shizuku, lihat Game-Labs",ok:()=>N.hasSecure(),ask:null}];
+ {n:"Izin Lanjutan (opsional)",d:"Untuk OPTIMEZ penuh (animasi, log) dan ganti DNS. Perlu perintah ADB atau Shizuku, lihat Game-Labs",ok:()=>N.hasSecure(),ask:null}];
 const ASKED=new Set();
 function renderPerm(){const box=$("perms");box.innerHTML="";
  PERMS.forEach(p=>{const ok=p.ok(),r=document.createElement("div");r.className="row";r.innerHTML='<div class="t"><b></b><small></small></div>';
@@ -282,6 +316,6 @@ $("permAll").onclick=()=>{S.chain=true;ASKED.clear();nextPerm()};
 $("permGo").onclick=()=>{S.onb=true;S.chain=false;sv();$("onb").hidden=true;renderDns()};
 $("permBtn").onclick=showOnb;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("onb").hidden){renderPerm();if(S.chain)setTimeout(nextPerm,600)}});
-$("uid").textContent=S.id;$("uid2").textContent=S.id;sv();wave();apply();renderFeat();renderList();readStats();applyAcc();if(!S.onb)showOnb();
-N.apps();N.ping();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{readStats();N.ping()},3000);
+$("uid").textContent=S.id;$("uid2").textContent=S.id;sv();wave();apply();renderFeat();renderList();readStats();applyAcc();opInfo();if(!S.onb)showOnb();
+N.apps();N.ping();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{if(document.hidden||document.body.dataset.t!=="me")return;readStats();N.ping()},3000);
 </script></body></html>

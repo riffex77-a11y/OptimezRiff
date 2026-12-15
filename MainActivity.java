@@ -3,6 +3,10 @@ package com.optimezriff.app;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.NotificationManager;
+import android.content.ContentResolver;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.storage.StorageManager;
 import android.content.Intent;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
@@ -31,7 +35,11 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.FileReader;
+import java.io.InputStream;
+import java.util.Locale;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import org.json.JSONArray;
@@ -61,6 +69,19 @@ public class MainActivity extends Activity {
         setIntent(i);
         String p = i.getStringExtra("pkg");
         if (p != null) js("openGame('" + p + "')");
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        web.onPause();
+        web.pauseTimers();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        web.resumeTimers();
+        web.onResume();
+        web.evaluateJavascript("if(window.back)back()", null);
     }
 
     void js(String code) { runOnUiThread(() -> web.evaluateJavascript(code, null)); }
@@ -134,7 +155,7 @@ public class MainActivity extends Activity {
             return true;
         }
 
-        @JavascriptInterface public int clean() {
+        int killBg() {
             ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
             int n = 0;
             for (ApplicationInfo a : getPackageManager().getInstalledApplications(0)) {
@@ -143,6 +164,184 @@ public class MainActivity extends Activity {
                 n++;
             }
             return n;
+        }
+
+        @JavascriptInterface public int clean() { return killBg(); }
+
+        // ===== OPTIMEZ =====
+        class Sh { int rc = -1; String out = ""; }
+
+        Sh sh(String... cmd) {
+            Sh r = new Sh();
+            try {
+                Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+                StringBuilder sb = new StringBuilder();
+                try (InputStream in = p.getInputStream()) {
+                    byte[] b = new byte[512]; int k;
+                    while ((k = in.read(b)) > 0) sb.append(new String(b, 0, k));
+                }
+                r.rc = p.waitFor();
+                r.out = sb.toString();
+                p.destroy();
+            } catch (Exception e) { r.out = String.valueOf(e.getMessage()); }
+            return r;
+        }
+
+        JSONObject st(String k, boolean ok, String d) throws Exception {
+            JSONObject o = new JSONObject();
+            o.put("k", k); o.put("ok", ok); o.put("d", d);
+            return o;
+        }
+
+        SharedPreferences pr() { return getSharedPreferences("opz", MODE_PRIVATE); }
+
+        void remember(String k, float cur) {
+            if (!pr().contains(k)) pr().edit().putFloat(k, cur).apply();
+        }
+
+        long freeBytes() { return new StatFs(Environment.getDataDirectory().getPath()).getAvailableBytes(); }
+
+        long wipe(File d) {
+            long n = 0;
+            File[] k = d == null ? null : d.listFiles();
+            if (k == null) return 0;
+            for (File c : k) {
+                if (c.isDirectory()) n += wipe(c); else n += c.length();
+                c.delete();
+            }
+            return n;
+        }
+
+        // Android 8+: meminta ruang besar membuat sistem membuang cache semua aplikasi
+        boolean trimSystemCache() {
+            if (Build.VERSION.SDK_INT < 26) return false;
+            File f = new File(getCacheDir(), "trim.tmp");
+            try {
+                StorageManager sm = (StorageManager) getSystemService(Context.STORAGE_SERVICE);
+                long can = sm.getAllocatableBytes(StorageManager.UUID_DEFAULT);
+                long free = freeBytes();
+                if (can - free < (16L << 20)) return true;
+                try (FileOutputStream o = new FileOutputStream(f)) {
+                    sm.allocateBytes(o.getFD(), can - (8L << 20));
+                }
+                return true;
+            } catch (Exception e) { return false; }
+            finally { f.delete(); }
+        }
+
+        JSONObject junk() throws Exception {
+            long before = freeBytes();
+            wipe(getCacheDir());
+            wipe(getExternalCacheDir());
+            boolean sys = trimSystemCache();
+            long freed = Math.max(0, freeBytes() - before);
+            String d = freed > 1048576 ? (freed / 1048576) + " MB sampah dibersihkan" : "Sudah bersih";
+            if (!sys) d += " (cache aplikasi lain tidak bisa dipangkas)";
+            JSONObject o = st("opJunk", true, d);
+            o.put("freed", freed);
+            return o;
+        }
+
+        String[] ANIM = {Settings.Global.WINDOW_ANIMATION_SCALE, Settings.Global.TRANSITION_ANIMATION_SCALE, Settings.Global.ANIMATOR_DURATION_SCALE};
+
+        JSONObject anim() throws Exception {
+            ContentResolver cr = getContentResolver();
+            try {
+                for (String k : ANIM) {
+                    remember("a_" + k, Settings.Global.getFloat(cr, k, 1f));
+                    Settings.Global.putFloat(cr, k, 0f);
+                }
+                return st("opAnim", true, "Animasi jendela, transisi, dan animator = 0x");
+            } catch (SecurityException e) {
+                return st("opAnim", false, "Butuh izin WRITE_SECURE_SETTINGS lewat ADB (lihat Game-Labs)");
+            }
+        }
+
+        boolean restoreAnim() {
+            ContentResolver cr = getContentResolver();
+            try {
+                for (String k : ANIM) {
+                    Settings.Global.putFloat(cr, k, pr().getFloat("a_" + k, 1f));
+                    pr().edit().remove("a_" + k).apply();
+                }
+                return true;
+            } catch (SecurityException e) { return false; }
+        }
+
+        boolean logIs(String kb) {
+            String o = sh("logcat", "-g").out.toLowerCase(Locale.US);
+            return o.contains("ring buffer is " + kb + " kib") || o.contains("ring buffer is " + kb + "kb");
+        }
+
+        JSONObject logBuf() throws Exception {
+            Sh r = sh("logcat", "-G", "64K");
+            if (logIs("64") || (r.rc == 0 && sh("logcat", "-g").out.trim().isEmpty()))
+                return st("opLog", true, "Buffer log = 64K");
+            return st("opLog", false, "Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)");
+        }
+
+        JSONObject scan() throws Exception {
+            ContentResolver cr = getContentResolver();
+            try {
+                remember("s_wifi", Settings.Global.getInt(cr, "wifi_scan_always_enabled", 1));
+                remember("s_ble", Settings.Global.getInt(cr, "ble_scan_always_enabled", 1));
+                Settings.Global.putInt(cr, "wifi_scan_always_enabled", 0);
+                Settings.Global.putInt(cr, "ble_scan_always_enabled", 0);
+                return st("opScan", true, "Pemindaian Wi-Fi dan Bluetooth latar dimatikan");
+            } catch (SecurityException e) {
+                return st("opScan", false, "Butuh izin WRITE_SECURE_SETTINGS lewat ADB (lihat Game-Labs)");
+            }
+        }
+
+        boolean restoreScan() {
+            ContentResolver cr = getContentResolver();
+            try {
+                Settings.Global.putInt(cr, "wifi_scan_always_enabled", (int) pr().getFloat("s_wifi", 1));
+                Settings.Global.putInt(cr, "ble_scan_always_enabled", (int) pr().getFloat("s_ble", 1));
+                pr().edit().remove("s_wifi").remove("s_ble").apply();
+                return true;
+            } catch (SecurityException e) { return false; }
+        }
+
+        @JavascriptInterface public void optimez(String cfg) {
+            new Thread(() -> {
+                try {
+                    JSONObject c = new JSONObject(cfg);
+                    ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                    ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+                    am.getMemoryInfo(mi);
+                    long ramB = mi.availMem;
+                    JSONArray r = new JSONArray();
+                    if (c.optBoolean("opJunk")) r.put(junk());
+                    if (c.optBoolean("opBg")) r.put(st("opBg", true, killBg() + " aplikasi latar ditutup"));
+                    if (c.optBoolean("opAnim")) r.put(anim());
+                    if (c.optBoolean("opLog")) r.put(logBuf());
+                    if (c.optBoolean("opScan")) r.put(scan());
+                    try { Thread.sleep(700); } catch (InterruptedException e) { }
+                    am.getMemoryInfo(mi);
+                    JSONObject o = new JSONObject();
+                    o.put("r", r); o.put("ramB", ramB); o.put("ramA", mi.availMem);
+                    js("onOptimez(" + o + ")");
+                } catch (Exception e) { js("onOptimez({\"r\":[],\"err\":1})"); }
+            }).start();
+        }
+
+        @JavascriptInterface public void normal(String cfg) {
+            new Thread(() -> {
+                try {
+                    JSONObject c = new JSONObject(cfg);
+                    JSONArray r = new JSONArray();
+                    if (c.optBoolean("opAnim")) r.put(st("opAnim", restoreAnim(), "Skala animasi dikembalikan"));
+                    if (c.optBoolean("opLog")) {
+                        sh("logcat", "-G", "256K");
+                        r.put(st("opLog", logIs("256"), "Buffer log kembali 256K"));
+                    }
+                    if (c.optBoolean("opScan")) r.put(st("opScan", restoreScan(), "Pemindaian latar dikembalikan"));
+                    JSONObject o = new JSONObject();
+                    o.put("r", r);
+                    js("onNormal(" + o + ")");
+                } catch (Exception e) { js("onNormal({\"r\":[]})"); }
+            }).start();
         }
 
         @JavascriptInterface public void ping() {

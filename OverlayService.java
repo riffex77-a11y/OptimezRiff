@@ -5,6 +5,7 @@ import android.app.Service;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.PixelFormat;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.BatteryManager;
 import android.os.Handler;
@@ -30,7 +31,7 @@ public class OverlayService extends Service {
             if (!alive) return;
             update();
             probe();
-            h.postDelayed(this, 2000);
+            h.postDelayed(this, 3000);
         }
     };
 
@@ -47,6 +48,7 @@ public class OverlayService extends Service {
         tv = new TextView(this);
         tv.setTextColor(0xFFE8ECF6);
         tv.setTextSize(11);
+        try { tv.setTypeface(Typeface.createFromAsset(getAssets(), "fonts/PlusJakartaSans-Bold.ttf")); } catch (Exception e) { }
         tv.setPadding(22, 10, 22, 10);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xCC07090F);
