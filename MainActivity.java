@@ -187,6 +187,38 @@ public class MainActivity extends Activity {
         return out;
     }
 
+    // Suara notifikasi ROG: dua blip logam naik (normal) atau dua dengung rendah (peringatan)
+    static short[] synthN(int sr, boolean warn) {
+        final double TAU = Math.PI * 2;
+        int n = (int) (sr * 0.6);
+        short[] out = new short[n];
+        java.util.Random rnd = new java.util.Random(5);
+        for (int i = 0; i < n; i++) {
+            double t = i / (double) sr, v = 0;
+            if (!warn) {
+                double[] st = {0, 0.09}, fq = {1175, 1568};
+                for (int k = 0; k < 2; k++) {
+                    double d = t - st[k];
+                    if (d >= 0 && d < 0.3) v += 0.30 * Math.exp(-d * 14) * (0.55 * (Math.sin(TAU * fq[k] * d) > 0 ? 1 : -1) + 0.45 * Math.sin(TAU * fq[k] * 2 * d));
+                }
+                if (t < 0.12) v += 0.18 * (1 - t / 0.12) * (rnd.nextDouble() * 2 - 1);
+                if (t >= 0.09) v += 0.12 * Math.exp(-(t - 0.09) * 9) * Math.sin(TAU * 2349 * (t - 0.09));
+            } else {
+                double[] st = {0, 0.14};
+                for (int k = 0; k < 2; k++) {
+                    double d = t - st[k];
+                    if (d >= 0 && d < 0.3) {
+                        double saw = 2 * ((220 * d) % 1.0) - 1;
+                        v += 0.34 * Math.exp(-d * 12) * (0.6 * saw + 0.4 * (Math.sin(TAU * 392 * d) > 0 ? 1 : -1));
+                    }
+                }
+            }
+            float g = i > n - sr / 25 ? (n - i) / (float) (sr / 25) : 1f;
+            out[i] = (short) (Math.tanh(v * 1.2) * g * 0.8 * 32767);
+        }
+        return out;
+    }
+
     synchronized void stopBoot() {
         stopX();
         if (bootTrack == null) return;
@@ -609,26 +641,30 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void bootStop() { stopBoot(); }
 
+        void playX(short[] pcm, int sr) {
+            try {
+                AudioTrack tr = new AudioTrack(
+                    new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
+                    new AudioFormat.Builder().setSampleRate(sr).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build(),
+                    pcm.length * 2, AudioTrack.MODE_STATIC, android.media.AudioManager.AUDIO_SESSION_ID_GENERATE);
+                tr.write(pcm, 0, pcm.length);
+                synchronized (MainActivity.this) {
+                    if (isFinishing() || isDestroyed()) { tr.release(); return; }
+                    stopX();
+                    xTrack = tr;
+                    tr.play();
+                }
+            } catch (Throwable e) { }
+        }
+
         @JavascriptInterface public void xSound(boolean on) {
-            new Thread(() -> {
-                try {
-                    final int sr = 22050;
-                    short[] pcm = synthX(sr, on);
-                    AudioTrack tr = new AudioTrack(
-                        new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
-                        new AudioFormat.Builder().setSampleRate(sr).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build(),
-                        pcm.length * 2, AudioTrack.MODE_STATIC, android.media.AudioManager.AUDIO_SESSION_ID_GENERATE);
-                    tr.write(pcm, 0, pcm.length);
-                    synchronized (MainActivity.this) {
-                        if (isFinishing() || isDestroyed()) { tr.release(); return; }
-                        stopX();
-                        xTrack = tr;
-                        tr.play();
-                    }
-                } catch (Throwable e) { }
-            }).start();
+            new Thread(() -> playX(synthX(22050, on), 22050)).start();
+        }
+
+        @JavascriptInterface public void notifSound(boolean warn) {
+            new Thread(() -> playX(synthN(22050, warn), 22050)).start();
         }
 
         @JavascriptInterface public void tick() {

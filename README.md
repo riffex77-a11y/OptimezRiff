@@ -1,7 +1,12 @@
-# OptimezRiff v2.4.1
+# OptimezRiff v2.4.2
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 2.4.1
+## Baru di 2.4.2
+- **Perizinan tidak muncul lagi bila sudah lengkap**: layar "Siapkan OptimezRiff" dilewati kalau izin Overlay, Jangan Ganggu, Ubah Setelan, dan Akses Penggunaan sudah aktif. Kalau layar itu muncul otomatis dan semua izin baru saja lengkap, layar menutup sendiri. Tombol "Periksa Izin Aplikasi" di Profil tetap bisa dipakai kapan saja.
+- **Notifikasi ROG**: banner miring dengan ikon heksagon, efek kilau, teks glitch, dan garis hitung mundur, menggantikan toast untuk Kembalikan Normal dan Mode X. Cyan untuk normal, merah untuk Mode X, kuning bila ada yang belum berhasil. Dilengkapi suara blip logam singkat.
+- Pesan "skala animasi, buffer log" saat mengembalikan normal dihapus, diganti banner singkat.
+
+## Sebelumnya di 2.4.1
 - **Suara Mode X** bergaya ROG. Saat dinyalakan: tiga ketukan cepat, sapuan naik, hantaman bass, akor berat, dua blip logam, lalu denting. Saat dimatikan: sapuan turun dan dentuman rendah. Disintesis di aplikasi, mengikuti volume media.
 
 ## Sebelumnya di 2.4.0

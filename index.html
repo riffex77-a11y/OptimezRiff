@@ -213,6 +213,25 @@ body.xmode .hero{border-top-color:#ff0a3c}
 .bm span:nth-child(3){animation:bmk .3s 1.85s both;color:#fff}
 @keyframes bmsg{0%{opacity:0}15%,85%{opacity:1}100%{opacity:0}}
 @keyframes bmk{to{opacity:1}}
+/* Notifikasi ROG */
+.rn{--rc:#ff0a3c;--rd:2800ms;position:fixed;top:12px;left:50%;width:min(92vw,420px);z-index:60;pointer-events:none;display:none;align-items:center;gap:12px;padding:12px 18px 15px 16px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),linear-gradient(160deg,#17171d,#0a0a0e);box-shadow:inset 4px 0 0 var(--rc),inset 0 1px 0 rgba(255,255,255,.08);clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);overflow:hidden}
+.rn.on,.rn.off{display:flex}
+.rn.on{animation:rnin .5s var(--spring) both}
+.rn.off{animation:rnout .35s ease-in both}
+@keyframes rnin{from{transform:translate(-50%,-150%);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@keyframes rnout{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-150%);opacity:0}}
+.rn::before{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-20deg);animation:rnsh 1.1s .25s ease-out 1 both}
+@keyframes rnsh{to{left:110%}}
+.rng{flex:none;width:42px;height:42px;display:grid;place-items:center;background:var(--rc);color:#050507;font:italic 900 22px var(--fh);clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+.rnt{flex:1;min-width:0}
+.rnt b{position:relative;display:block;font:italic 800 17px var(--fh);letter-spacing:2.5px;text-transform:uppercase;color:#fff;line-height:1.2}
+.rnt b::before,.rnt b::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%}
+.rnt b::before{color:var(--rc);clip-path:inset(0 0 55% 0);animation:gl1 .3s steps(2) 3 both}
+.rnt b::after{color:#22d3ee;clip-path:inset(55% 0 0 0);animation:gl2 .3s steps(2) 3 both;mix-blend-mode:screen}
+.rnt small{display:block;margin-top:3px;color:var(--mu);font:600 12px/1.35 var(--fh);letter-spacing:.8px;text-transform:uppercase}
+.rnt small:empty{display:none}
+.rnl{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--rc);box-shadow:0 0 10px var(--rc);transform-origin:left;animation:rnl var(--rd) linear both}
+@keyframes rnl{to{transform:scaleX(0)}}
 /* Skin overlay */
 .skins{display:grid;gap:10px;margin-top:12px}
 .sk{display:block;width:100%;text-align:left;border:0;background:rgba(255,255,255,.04);color:var(--tx);padding:12px 14px;box-shadow:inset 3px 0 0 var(--ln);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));transition:all .25s}
@@ -229,9 +248,10 @@ body.xmode .hero{border-top-color:#ff0a3c}
 <div id="aura"></div><div id="aura2"></div><div id="xv"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gr"><stop offset="0" stop-color="#ff0a3c"/><stop offset="1" stop-color="#ff5a36"/></linearGradient></defs></svg>
 <div class="toast" id="toast"></div>
+<div class="rn" id="rn"><span class="rng" id="rng"></span><div class="rnt"><b id="rnT"></b><small id="rnS"></small></div><i class="rnl"></i></div>
 
 <section class="pg" id="me">
- <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v2.4.1</div></header>
+ <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v2.4.2</div></header>
  <div class="card"><div class="lbl">ID PERANGKAT</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
   <div class="sub" id="spec" style="margin-top:6px"></div>
@@ -436,8 +456,9 @@ function finishOpz(o){const ob=$("orb");ob.classList.remove("run");$("opz").disa
 $("opn").onclick=()=>{tick();if(S.x){xToggle();return}
  $("opn").disabled=true;try{N.normal(JSON.stringify({opAnim:1,opLog:1}))}catch(e){window.onNormal({r:[]})}};
 window.onNormal=o=>{$("opn").disabled=false;if(S.opt)S.opt.ap={};sv();opInfo();
- const bad=o.r.filter(x=>!x.ok);
- if(!S.x||bad.length)toast(bad.length?"Sebagian belum bisa dikembalikan (butuh Shizuku aktif)":"Skala animasi dan buffer log kembali normal")};
+ const q=window._xoff;window._xoff=false;
+ if(o.r.some(x=>!x.ok))rogNotify("warn","BELUM TERPULIHKAN","Aktifkan Shizuku lalu coba lagi",3600);
+ else if(!q)rogNotify("ok","KEMBALI NORMAL","Sistem dipulihkan ke standar",2800)};
 // ---- Shizuku ----
 const SHZ=["Shizuku belum aktif · ketuk","Izinkan Shizuku · ketuk","Shizuku siap"],DOT=["#ff7a8a","#ffb02e","#34d399"];let shzAuto=false;
 function shzS(){try{return N.shz()}catch(e){return 0}}
@@ -518,12 +539,14 @@ function renderPerm(){const box=$("perms");box.innerHTML="";
   const b=document.createElement(!ok&&p.ask?"button":"span");
   if(ok){b.className="tg ok";b.textContent="Aktif"}else if(p.ask){b.className="btn s";b.style.padding="9px 14px";b.textContent="Izinkan";b.onclick=()=>{ASKED.add(p.n);p.ask()}}else{b.className="tg";b.textContent="Opsional"}
   r.appendChild(b);box.appendChild(r)});
- $("permAll").hidden=!PERMS.slice(0,5).some(p=>!p.ok())}
+ $("permAll").hidden=!PERMS.slice(0,5).some(p=>!p.ok());
+ if(window._autoOnb&&!$("onb").hidden&&permsOk()){window._autoOnb=false;S.onb=true;S.chain=false;sv();$("onb").hidden=true;renderDns()}}
 function nextPerm(){const p=PERMS.slice(1,5).find(x=>!x.ok()&&!ASKED.has(x.n));if(p){ASKED.add(p.n);p.ask()}else{S.chain=false;sv();renderPerm()}}
-function showOnb(){ASKED.clear();renderPerm();$("onb").hidden=false}
+const permsOk=()=>PERMS.slice(1,5).every(p=>{try{return p.ok()}catch(e){return false}});
+function showOnb(auto){ASKED.clear();window._autoOnb=auto===true;renderPerm();$("onb").hidden=false}
 $("permAll").onclick=()=>{if(shzS()===2){$("permAll").disabled=true;try{N.shzGrant()}catch(e){$("permAll").disabled=false}return}S.chain=true;ASKED.clear();nextPerm()};
 $("permGo").onclick=()=>{S.onb=true;S.chain=false;sv();$("onb").hidden=true;renderDns()};
-$("permBtn").onclick=showOnb;
+$("permBtn").onclick=()=>showOnb();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("onb").hidden){renderPerm();if(S.chain)setTimeout(nextPerm,600)}});
 
 // ================= v2.0 =================
@@ -596,6 +619,13 @@ const _r4=renderExtra;renderExtra=function(){_r4();auraUpdate()};
 // --- Mode X ---
 function xUI(){const on=!!S.x;document.body.classList.toggle("xmode",on);$("xbtn").classList.toggle("on",on);$("xst").textContent=on?"ON":"OFF";
  $("xs").textContent=on?"Aktif · semua pengaturan game menyala di setiap game. Ketuk untuk mematikan":"Satu ketuk: semua pengaturan game menyala otomatis (OPTIMEZ, Mode Game, DND, refresh rate, overlay)";auraUpdate()}
+const RNC={x:["#ff0a3c","X"],ok:["#22d3ee","\u21BA"],warn:["#ffb02e","!"]};
+function rogNotify(kind,title,sub,ms,snd){const e=$("rn"),c=RNC[kind]||RNC.ok;ms=ms||2800;clearTimeout(rogNotify.t);
+ e.className="rn";const l=e.querySelector(".rnl");l.style.animation="none";void e.offsetWidth;l.style.animation="";
+ e.style.setProperty("--rc",c[0]);e.style.setProperty("--rd",ms+"ms");$("rng").textContent=c[1];
+ $("rnT").textContent=title;$("rnT").dataset.t=title;$("rnS").textContent=sub||"";
+ e.classList.add("on");if(snd!==false)try{N.notifSound(kind==="warn")}catch(x){}
+ rogNotify.t=setTimeout(()=>{e.classList.remove("on");e.classList.add("off")},ms)}
 function xToggle(){
  try{N.xSound(!S.x)}catch(e){}
  if(!S.x){S.x=true;S.xe={};const miss=[];
@@ -604,14 +634,14 @@ function xToggle(){
   if(shzS()===2){S.xe.gm=S.games.map(g=>g.p);S.xe.gm.forEach(p=>{try{N.gameMode(p,true)}catch(e){}})}else miss.push("Shizuku (Mode Game)");
   if(!N.canOverlay())miss.push("Overlay");
   try{N.awake(true)}catch(e){}
-  sv();xUI();toast("MODE X AKTIF"+(miss.length?" · izin belum ada: "+miss.join(", "):""),miss.length?4200:2400);runOpz()}
- else{S.x=false;const xe=S.xe||{};S.xe=null;
+  sv();xUI();rogNotify("x","MODE X AKTIF",miss.length?"Izin belum ada: "+miss.join(", "):"Performa penuh · semua pengaturan menyala",miss.length?4200:2800,false);runOpz()}
+ else{S.x=false;const xe=S.xe||{};S.xe=null;window._xoff=true;
   try{N.normal(JSON.stringify({opAnim:1,opLog:1}))}catch(e){}
   if(xe.dnd)try{N.dnd(false)}catch(e){}
   if(xe.gm)xe.gm.forEach(p=>{const g=S.games.find(x=>x.p===p);if(!(g&&g.pf&&g.pf.gm))try{N.gameMode(p,false)}catch(e){}});
   if(xe.hz)try{if(S.lab.hz){const m=N.maxHz();N.setHz(m,m)}else N.setHz(0,N.maxHz())}catch(e){}
   try{N.awake(!!S.lab.awake)}catch(e){}
-  sv();xUI();toast("Mode X dimatikan")}
+  sv();xUI();rogNotify("ok","MODE X NONAKTIF","Kembali ke performa normal",2800,false)}
  tick()}
 $("xbtn").onclick=xToggle;
 // --- Skin overlay ---
@@ -622,6 +652,6 @@ function renderSkins(){const b=$("skins");b.innerHTML="";SKINS.forEach((k,i)=>{c
 renderSkins();
 // --- Boot ---
 {const bt=$("boot");try{N.bootSound()}catch(e){}const done=()=>{try{N.bootStop()}catch(e){}bt.classList.add("out");setTimeout(()=>bt.remove(),500)};let _bd=0;const fin=sk=>{if(_bd)return;_bd=1;if(sk)done();else{bt.classList.add("out");setTimeout(()=>bt.remove(),500)}};bt.onclick=()=>fin(1);setTimeout(()=>fin(0),2700)}
-$("uid").textContent=S.id;$("uid2").textContent=S.id;sv();apply();renderFeat();renderList();readStats();applyAcc();opInfo();renderShz();xUI();if(!S.onb)showOnb();
+$("uid").textContent=S.id;$("uid2").textContent=S.id;sv();apply();renderFeat();renderList();readStats();applyAcc();opInfo();renderShz();xUI();if(!S.onb){if(permsOk()){S.onb=true;sv()}else showOnb(true)}
 N.apps();N.ping();N.cpu();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{const t=document.body.dataset.t;if(document.hidden||(t!=="me"&&t!=="lobi"))return;readStats();if(S.lab.live!==false||t==="me"){N.ping();N.cpu()}},2000);
 </script></body></html>
