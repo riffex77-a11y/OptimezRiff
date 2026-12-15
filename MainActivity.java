@@ -4,6 +4,12 @@ import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.NotificationManager;
 import android.content.Intent;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.drawable.Icon;
+import android.view.Display;
+import java.util.ArrayList;
+import java.util.List;
 import android.content.IntentFilter;
 import android.net.Uri;
 import android.os.BatteryManager;
@@ -33,9 +39,11 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     WebView web;
+    String pending;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        pending = getIntent().getStringExtra("pkg");
         getWindow().setStatusBarColor(0xFF07090F);
         getWindow().setNavigationBarColor(0xFF07090F);
         web = new WebView(this);
@@ -46,6 +54,13 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         web.addJavascriptInterface(new Bridge(), "Native");
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        String p = i.getStringExtra("pkg");
+        if (p != null) js("openGame('" + p + "')");
     }
 
     void js(String code) { runOnUiThread(() -> web.evaluateJavascript(code, null)); }
@@ -210,6 +225,50 @@ public class MainActivity extends Activity {
                 }
                 js("onDns(" + arr + ")");
             }).start();
+        }
+
+        @JavascriptInterface public String pending() {
+            String p = pending; pending = null; return p == null ? "" : p;
+        }
+
+        @JavascriptInterface public void shortcuts(String json) {
+            try {
+                ShortcutManager sm = getSystemService(ShortcutManager.class);
+                JSONArray a = new JSONArray(json);
+                PackageManager pm = getPackageManager();
+                List<ShortcutInfo> l = new ArrayList<>();
+                for (int i = 0; i < a.length() && i < 4; i++) {
+                    JSONObject o = a.getJSONObject(i);
+                    String p = o.getString("p");
+                    Intent in = new Intent(MainActivity.this, MainActivity.class).setAction(Intent.ACTION_VIEW).putExtra("pkg", p);
+                    Drawable d = pm.getApplicationIcon(p);
+                    Bitmap bm = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+                    d.setBounds(0, 0, 96, 96);
+                    d.draw(new Canvas(bm));
+                    l.add(new ShortcutInfo.Builder(MainActivity.this, p).setShortLabel(o.getString("n"))
+                        .setIcon(Icon.createWithBitmap(bm)).setIntent(in).build());
+                }
+                sm.setDynamicShortcuts(l);
+            } catch (Exception e) { }
+        }
+
+        @JavascriptInterface public float maxHz() {
+            float m = 60;
+            try {
+                for (Display.Mode x : getWindowManager().getDefaultDisplay().getSupportedModes()) m = Math.max(m, x.getRefreshRate());
+            } catch (Exception e) { }
+            return m;
+        }
+        @JavascriptInterface public boolean canWrite() { return Settings.System.canWrite(MainActivity.this); }
+        @JavascriptInterface public void askWrite() {
+            startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+        @JavascriptInterface public boolean setHz(float min, float peak) {
+            try {
+                Settings.System.putFloat(getContentResolver(), "min_refresh_rate", min);
+                Settings.System.putFloat(getContentResolver(), "peak_refresh_rate", peak);
+                return true;
+            } catch (Exception e) { return false; }
         }
 
         @JavascriptInterface public void awake(boolean on) {

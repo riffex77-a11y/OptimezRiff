@@ -48,17 +48,19 @@ nav button span{display:none}nav button.on{background:rgba(124,92,255,.18);color
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#171c2e;border:1px solid var(--a);padding:10px 18px;border-radius:30px;font-weight:600;font-size:14px;display:none;z-index:20;max-width:90%;text-align:center}
 .spark{display:flex;gap:3px;align-items:flex-end;height:30px;margin-top:12px}.spark i{flex:1;background:var(--g);border-radius:2px;min-height:3px;opacity:.85}
 .gear{width:40px;height:40px;border-radius:50%;border:1px solid var(--ln);background:var(--p);color:var(--mu);font-size:18px;flex:none}code{font-size:11px;color:var(--b);word-break:break-all;display:block;margin-top:8px;line-height:1.4}.wk{display:flex;gap:8px;align-items:flex-end;height:90px;margin-top:14px}.wk div{flex:1;text-align:center;font-size:11px;color:var(--mu);height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}.wk i{display:block;background:var(--g);border-radius:5px;min-height:3px}
+.wave i{animation:wv 1.3s ease-in-out infinite alternate}@keyframes wv{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
 </style></head><body>
 <div class="toast" id="toast"></div>
 
 <section class="pg" id="me">
- <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v1.1.0</div></header>
+ <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v1.2.0</div></header>
  <div class="card"><div class="lbl">ID PERANGKAT</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
   <div class="sub" style="margin-top:8px">Lisensi: Seumur hidup · Total main <b id="tot"></b></div></div>
  <div class="card" style="display:flex;align-items:center;gap:18px">
   <div class="ring" style="margin:0;flex:none;width:96px;height:96px"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="scr" cx="48" cy="48" r="40" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/><defs><linearGradient id="gr"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg><div style="font-size:26px" id="sc">–</div></div>
   <div><div class="lbl">Skor Perangkat</div><div style="font-size:22px;font-weight:700;margin-top:2px" id="scl">Mengukur…</div><div class="sub">Dihitung dari RAM, penyimpanan, dan ping saat ini</div></div></div>
+ <div class="card"><div class="lbl">Tema Aksen</div><div id="pal" style="display:flex;gap:12px;margin-top:12px"></div></div>
  <div class="sec">Pemantauan Real-time</div>
  <div class="grid">
   <div class="card"><div class="lbl">Kecepatan CPU</div><div class="ring"><svg width="120" height="120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="cr" cx="60" cy="60" r="50" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/></svg><div><span id="cv">—</span><small>GHz</small></div></div><div class="sub" id="cm" style="text-align:center;margin-top:10px"></div></div>
@@ -117,7 +119,7 @@ const FEATS=[
  {k:"clean",c:"cfg",n:"Pembersih RAM Otomatis",d:"Tutup aplikasi latar belakang sebelum game dibuka"},
  {k:"awake",c:"vis",n:"Layar Selalu Menyala",d:"Cegah layar mati saat OptimezRiff terbuka"},
  {k:"oled",c:"vis",n:"Mode Hitam Pekat",d:"Latar hitam murni, hemat daya di layar OLED"}];
-function wave(){const h=[10,22,34,18,28,12,30,20,8,24,14,32,16,26,10,20];$("wave").innerHTML=h.map(x=>`<i style="height:${x}px"></i>`).join("")}
+function wave(){const h=[10,22,34,18,28,12,30,20,8,24,14,32,16,26,10,20];$("wave").innerHTML=h.map((x,i)=>`<i style="height:${x}px;animation-delay:${(i*0.09).toFixed(2)}s"></i>`).join("")}
 function readStats(){try{ST=JSON.parse(N.stats())}catch(e){ST={}}
  const rp=ST.ramT?Math.round((1-ST.ramA/ST.ramT)*100):0, sp=ST.stT?Math.round((1-ST.stF/ST.stT)*100):0;
  $("model").textContent=(ST.model||"")+(ST.cores?" · "+ST.cores+" inti":"");
@@ -210,6 +212,23 @@ function renderDns(){const ok=N.hasSecure();
 $("dnst").onclick=()=>{$("dnst").disabled=true;$("dnst").textContent="Menguji…";N.dnsTest()};
 $("dnsr").onclick=()=>{if(!N.hasSecure()){toast("Izin belum diberikan");return}toast(N.setDns("")?"DNS dikembalikan ke otomatis":"Gagal")};
 renderDns();
-$("uid").textContent=S.id;$("uid2").textContent=S.id;sv();wave();apply();renderFeat();renderList();readStats();
-N.apps();N.ping();setInterval(()=>{readStats();N.ping()},3000);
+Object.assign(MK2={pending:()=>"",shortcuts:()=>{},maxHz:()=>120,canWrite:()=>false,askWrite:()=>{},setHz:()=>true},{});
+for(const k in MK2)if(!N[k])N[k]=MK2[k];
+const PAL=[["Riff","#7c5cff","#22d3ee"],["Api","#ff6a1a","#ffb02e"],["Hutan","#10b981","#a3e635"],["Sakura","#ec4899","#f59e0b"],["Samudra","#2563eb","#22d3ee"]];
+function applyAcc(){const c=PAL[S.acc||0],st=document.documentElement.style;
+ st.setProperty("--a",c[1]);st.setProperty("--b",c[2]);st.setProperty("--g",`linear-gradient(135deg,${c[1]},${c[2]})`);
+ document.querySelectorAll("#gr stop").forEach((s,i)=>s.setAttribute("stop-color",c[i+1]));
+ $("pal").innerHTML=PAL.map((x,i)=>`<button aria-label="${x[0]}" data-i="${i}" style="width:38px;height:38px;border-radius:50%;border:2px solid ${i===(S.acc||0)?"#fff":"transparent"};background:linear-gradient(135deg,${x[1]},${x[2]})"></button>`).join("");
+ $("pal").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.acc=+b.dataset.i;sv();applyAcc()})}
+const _rl=renderList;renderList=function(){_rl();try{N.shortcuts(JSON.stringify(S.games.slice(0,4).map(g=>({p:g.p,n:g.n}))))}catch(e){}};
+window.openGame=pkg=>{const g=S.games.find(x=>x.p===pkg);if(g)launch(g);else toast("Game belum ada di Lobi")};
+FEATS.push({k:"hz",c:"vis",n:"Refresh Rate Maksimal",d:"Paksa layar ke refresh rate tertinggi (eksperimental, butuh izin ubah setelan)"});
+function hzApply(){
+ if(S.lab.hz){
+  if(!N.canWrite()){N.askWrite();toast("Izinkan ubah setelan sistem, lalu aktifkan lagi");S.lab.hz=false;sv();renderFeat();return}
+  const m=N.maxHz();N.setHz(m,m);S.hzSet=true;sv()}
+ else if(S.hzSet&&N.canWrite()){N.setHz(0,N.maxHz());S.hzSet=false;sv()}}
+const _ap=apply;apply=function(){_ap();hzApply()};
+$("uid").textContent=S.id;$("uid2").textContent=S.id;sv();wave();apply();renderFeat();renderList();readStats();applyAcc();
+N.apps();N.ping();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{readStats();N.ping()},3000);
 </script></body></html>
