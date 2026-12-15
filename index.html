@@ -61,15 +61,11 @@ h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
 .orb.done .opz{animation:pop .6s var(--spring)}
 @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
 
-.why{text-align:left;margin-top:14px;padding:18px 18px 16px;border-radius:var(--r);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid var(--ln)}
-.why .wt{font-size:16px;font-weight:700;letter-spacing:-.1px}
-.why p{margin:6px 0 4px;color:var(--mu);font-size:13.5px;line-height:1.55}
-.wi{display:flex;gap:13px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--ln)}.wl{margin-top:10px}.wl .wi:first-child{border-top:0}
-.wc{flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:var(--as);color:var(--b)}
-.wc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.wi b{display:block;font-size:14.5px;font-weight:650;margin-top:1px}
-.wi small{display:block;color:var(--mu);font-size:13px;line-height:1.5;margin-top:2px}
-.why .nt{margin-top:6px;padding-top:12px;border-top:1px solid var(--ln);color:var(--mu);font-size:12.5px;line-height:1.55}
+.hint{margin-top:14px;font-size:13.5px;color:var(--mu);font-weight:500;transition:color .4s}.hint.w{color:var(--b)}.hint.d{color:var(--bad)}.hint b{font-weight:650}
+.lv{display:flex;align-items:center;gap:9px}.lv i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:live 1.8s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}100%{box-shadow:0 0 0 9px rgba(52,211,153,0)}}
+.ring.sm{width:96px;height:96px;margin-top:12px}.ring.sm div{font-size:21px;line-height:1.1}.ring.sm small{font-size:11.5px}
+.mt{padding:16px}.mt .big{font-size:26px;margin-top:6px}.c{text-align:center;margin-top:10px;font-size:12.5px;line-height:1.4}
 .shz{display:inline-flex;align-items:center;gap:8px;margin-top:14px;border:1px solid var(--ln);background:var(--p);color:var(--tx);border-radius:999px;padding:9px 16px;font:600 13.5px var(--f);transition:transform .25s var(--spring)}.shz:active{transform:scale(.95)}.shz i{width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 10px currentColor}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 .tiles:empty{display:none}
@@ -115,29 +111,21 @@ nav button.on{background:var(--as);color:var(--b);padding:0 18px}nav button.on s
 .wk{display:flex;gap:8px;align-items:flex-end;height:90px;margin-top:14px}.wk div{flex:1;text-align:center;font-size:12px;font-weight:600;color:var(--mu);height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}.wk i{display:block;background:var(--g);min-height:4px;border-radius:8px}
 code{font-size:11.5px;color:var(--b);word-break:break-all;display:block;margin-top:8px;line-height:1.45;font-weight:600}
 </style></head><body data-t="lobi">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gr"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg>
 <div class="toast" id="toast"></div>
 
 <section class="pg" id="me">
- <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v1.6.0</div></header>
+ <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v1.7.0</div></header>
  <div class="card"><div class="lbl">ID PERANGKAT</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
   <div class="sub" style="margin-top:8px">Lisensi: Seumur hidup · Total main <b id="tot"></b></div></div>
  <div class="card" style="display:flex;align-items:center;gap:18px">
-  <div class="ring" style="margin:0;flex:none;width:96px;height:96px"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="scr" cx="48" cy="48" r="40" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/><defs><linearGradient id="gr"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg><div style="font-size:26px" id="sc">–</div></div>
+  <div class="ring" style="margin:0;flex:none;width:96px;height:96px"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="scr" cx="48" cy="48" r="40" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/></svg><div style="font-size:26px" id="sc">–</div></div>
   <div><div class="lbl">Skor Perangkat</div><div style="font-size:22px;font-weight:700;margin-top:2px" id="scl">Mengukur…</div><div class="sub">Dihitung dari RAM, penyimpanan, dan ping saat ini</div></div></div>
  <div class="card"><div class="lbl">Tema Aksen</div><div id="pal" style="display:flex;gap:12px;margin-top:12px"></div></div>
  <button class="btn s" id="permBtn" style="width:100%;margin-bottom:4px">Periksa Izin Aplikasi</button>
- <div class="sec">Pemantauan Real-time</div>
- <div class="grid">
-  <div class="card"><div class="lbl">Kecepatan CPU</div><div class="ring"><svg width="120" height="120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="cr" cx="60" cy="60" r="50" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/></svg><div><span id="cv">—</span><small>GHz</small></div></div><div class="sub" id="cm" style="text-align:center;margin-top:10px"></div></div>
-  <div style="display:grid;gap:12px">
-   <div class="card"><div class="lbl">Penggunaan RAM</div><div class="big grad" id="rv">–<small> /100</small></div><div class="sub" id="rt"></div><div class="segs" id="rs"></div></div>
-   <div class="card"><div class="lbl">Penyimpanan</div><div class="big grad" id="sv">–<small> /100</small></div><div class="sub" id="st"></div><div class="bar"><i id="sb" style="width:0"></i></div></div>
-  </div></div>
- <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><div class="lbl">Jaringan · 8.8.8.8</div><div class="lbl" id="nq" style="color:var(--b)"></div></div>
-  <div class="big" id="pv">–<small> ms</small></div><div class="spark" id="sp" hidden></div></div>
- <div class="grid" style="margin-top:12px"><div class="card"><div class="lbl">Baterai</div><div class="big grad" id="bp">–<small> %</small></div><div class="bar"><i id="bbar" style="width:0"></i></div></div><div class="card"><div class="lbl">Suhu</div><div class="big grad" id="bt">–</div><div class="sub" id="bq"></div></div></div>
- <div class="card" style="margin-top:12px"><div class="lbl">Jam Main 7 Hari</div><div class="wk" id="wk"></div></div>
+ <div class="sec">Statistik Bermain</div>
+ <div class="card"><div class="lbl">Jam Main 7 Hari</div><div class="wk" id="wk"></div></div>
  <div class="grid" style="margin-top:12px"><div class="card"><div class="lbl">Total Sesi</div><div class="big grad" id="s1">0</div></div><div class="card"><div class="lbl">Rata-rata</div><div class="big grad" id="s2">–</div></div></div>
  <div class="card" style="margin-top:12px"><div class="lbl">Game Favorit</div><div style="font-size:20px;font-weight:800;margin-top:6px;" id="s3">–</div></div>
  <div class="card" id="lastc" hidden><div class="lbl">Sesi Terakhir</div><div style="font-size:18px;font-weight:700;margin:4px 0" id="lastt"></div><div class="sub" id="lastd"></div></div>
@@ -152,21 +140,20 @@ code{font-size:11.5px;color:var(--b);word-break:break-all;display:block;margin-t
    <svg class="arc a1" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.6"/></svg>
    <svg class="arc a2" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.6"/></svg>
    <button class="opz" id="opz"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span id="opt">OPTIMEZ</span></button></div>
-  <div class="why" id="why">
-   <div class="wt">Apa yang dilakukan OPTIMEZ?</div>
-   <p>Satu ketukan untuk menyegarkan HP sebelum bermain, supaya ruang lebih lega, RAM lebih bebas, dan tampilan terasa lebih responsif.</p>
-   <div class="wl">
-    <div class="wi"><span class="wc"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><div><b>Bersihkan sampah &amp; cache</b><small>Membuang file sementara dari semua aplikasi agar penyimpanan lega dan aplikasi tidak lambat dibuka.</small></div></div>
-    <div class="wi"><span class="wc"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5"/></svg></span><div><b>Tutup aplikasi latar</b><small>Menghentikan aplikasi yang diam-diam jalan di belakang agar RAM kosong dan game tidak patah-patah.</small></div></div>
-    <div class="wi"><span class="wc"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg></span><div><b>Animasi sistem 0x</b><small>Perpindahan layar dan menu di HP terasa instan karena efek animasinya dimatikan.</small></div></div>
-    <div class="wi"><span class="wc"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg></span><div><b>Buffer log 64K</b><small>Memperkecil catatan log sistem agar HP tidak sibuk menyimpan data yang jarang dipakai.</small></div></div>
-   </div>
-   <div class="nt">Animasi dan buffer log bisa dikembalikan lewat tombol Kembalikan Normal. Tanpa Shizuku, dua langkah itu tidak bisa dijalankan.</div>
-  </div>
+  <div class="hint" id="hint"></div>
   <button class="shz" id="shz"><i id="shzd"></i><span id="shzt"></span></button>
   <div class="tiles" id="ots"></div>
   <div class="opl" id="opl"></div>
   <button class="btn s" id="opn" hidden style="width:100%;margin-top:10px">Kembalikan Normal</button></div>
+ <div class="sec"><span class="lv"><i></i>Real-time</span><span class="sub" id="mdl"></span></div>
+ <div class="grid">
+  <div class="card mt"><div class="lbl">CPU</div><div class="ring sm"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="cr" cx="48" cy="48" r="40" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/></svg><div><span id="cv">—</span><small id="cu"></small></div></div><div class="sub c" id="cm"></div></div>
+  <div class="card mt"><div class="lbl">RAM</div><div class="ring sm"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="rr" cx="48" cy="48" r="40" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/></svg><div><span id="rv">—</span><small id="ru"></small></div></div><div class="sub c" id="rt"></div></div>
+  <div class="card mt"><div class="lbl">Penyimpanan</div><div class="big grad" id="sv">–<small>%</small></div><div class="sub" id="st"></div><div class="bar"><i id="sb" style="width:0"></i></div></div>
+  <div class="card mt"><div class="lbl">Jaringan · ping</div><div class="big grad" id="pv">–<small> ms</small></div><div class="sub" id="nq"></div><div class="spark" id="sp" hidden></div></div>
+  <div class="card mt"><div class="lbl">Baterai</div><div class="big grad" id="bp">–<small>%</small></div><div class="bar"><i id="bbar" style="width:0"></i></div></div>
+  <div class="card mt"><div class="lbl">Suhu</div><div class="big grad" id="bt">–</div><div class="sub" id="bq"></div></div>
+ </div>
  <button class="btn" id="resume" hidden style="width:100%;margin-top:12px"></button>
  <div class="sec"><span>Perpustakaan Game <span class="sub" id="cnt"></span></span><button class="btn s" id="addBtn" style="padding:10px 16px">+ Tambah</button></div>
  <div id="list"></div><div class="sub" style="text-align:center;margin-top:6px">Tekan ⚙ untuk profil game atau menghapus</div>
@@ -211,19 +198,25 @@ const toast=t=>{const e=$("toast");e.textContent=t;e.style.display="block";clear
 const fmt=m=>Math.floor(m/60)+"j "+(m%60)+"m",gb=b=>(b/1073741824).toFixed(1);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const FEATS=[
- {k:"lat",c:"cfg",n:"Pemantau Latensi",d:"Tampilkan grafik ping dan jitter secara langsung di Profil"},
+ {k:"lat",c:"cfg",n:"Pemantau Latensi",d:"Tampilkan grafik ping dan jitter di panel Real-time Lobi"},
  {k:"mon",c:"cfg",n:"Monitor Sesi",d:"Catat durasi, RAM, dan ping setiap kali selesai bermain"},
  {k:"clean",c:"cfg",n:"Pembersih RAM Otomatis",d:"Tutup aplikasi latar belakang sebelum game dibuka"},
  {k:"awake",c:"vis",n:"Layar Selalu Menyala",d:"Cegah layar mati saat OptimezRiff terbuka"},
  {k:"oled",c:"vis",n:"Mode Hitam Pekat",d:"Latar hitam murni, hemat daya di layar OLED"}];
+let cpuLoad=-1;
+window.onCpu=v=>{if(v===-2)return;cpuLoad=v;renderCpu()};
+function renderCpu(){const has=cpuLoad>=0,g=ST.cpu>0?ST.cpu/1e6:0,mx=ST.cpuMax>0?ST.cpuMax/1e6:0;
+ if(has){$("cv").textContent=cpuLoad;$("cu").textContent="% beban";$("cm").textContent=g?g.toFixed(2)+" GHz"+(mx?" · maks "+mx.toFixed(2):""):"";$("cr").style.strokeDashoffset=251*(1-cpuLoad/100)}
+ else if(g){$("cv").textContent=g.toFixed(2);$("cu").textContent="GHz";$("cm").textContent=mx?"Maks "+mx.toFixed(2)+" GHz · "+Math.round(g/mx*100)+"%":"";$("cr").style.strokeDashoffset=251*(1-(mx?g/mx:.3))}
+ else{$("cv").textContent="—";$("cu").textContent="";$("cm").textContent=shzS()<2?"Aktifkan Shizuku untuk melihat beban CPU":"Dibatasi oleh sistem";$("cr").style.strokeDashoffset=251}}
 function readStats(){try{ST=JSON.parse(N.stats())}catch(e){ST={}}
  const rp=ST.ramT?Math.round((1-ST.ramA/ST.ramT)*100):0, sp=ST.stT?Math.round((1-ST.stF/ST.stT)*100):0;
  $("model").textContent=(ST.model||"")+(ST.cores?" · "+ST.cores+" inti":"");
- $("rv").innerHTML=rp+"<small> /100</small>";$("rt").textContent="Total "+(ST.ramT?gb(ST.ramT):"–")+" GB";
- $("rs").innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<Math.round(rp/10)?"f":""}"></i>`).join("");
- $("sv").innerHTML=sp+"<small> /100</small>";$("st").textContent="Total "+(ST.stT?gb(ST.stT):"–")+" GB";$("sb").style.width=sp+"%";
- if(ST.cpu>0){const g=ST.cpu/1e6;$("cv").textContent=g.toFixed(2);$("cm").textContent=ST.cpuMax>0?"Maks "+(ST.cpuMax/1e6).toFixed(2)+" GHz · "+Math.round(ST.cpu/ST.cpuMax*100)+"%":"";$("cr").style.strokeDashoffset=314*(1-(ST.cpuMax>0?ST.cpu/ST.cpuMax:0.3))}
- else{$("cv").textContent="—";$("cm").textContent="Dibatasi oleh sistem"}
+ const mdl=$("mdl");if(mdl)mdl.textContent=ST.model||"";
+ $("rv").innerHTML=rp+"<small>%</small>";$("rr").style.strokeDashoffset=251*(1-rp/100);$("rt").textContent=ST.ramT?gb(ST.ramT-ST.ramA)+" / "+gb(ST.ramT)+" GB":"";
+ $("sv").innerHTML=sp+"<small>%</small>";$("st").textContent=ST.stT?gb(ST.stT-ST.stF)+" / "+gb(ST.stT)+" GB":"";$("sb").style.width=sp+"%";
+ renderCpu();
+ const h=$("hint");h.className="hint"+(rp>=80?" d":rp>=60?" w":"");h.innerHTML=rp>=80?"RAM hampir penuh · <b>disarankan jalankan OPTIMEZ</b>":rp>=60?"RAM cukup terpakai · OPTIMEZ bisa membantu":"HP dalam kondisi baik · RAM terpakai "+rp+"%";
  const sc=Math.round(clamp(100-rp*.5-sp*.2-(ping>0?Math.min(ping,100)*.2:10),0,100));
  $("sc").textContent=sc;$("scr").style.strokeDashoffset=251*(1-sc/100);$("scl").textContent=sc>=75?"Optimal":sc>=50?"Baik":"Berat";
  $("tot").textContent=fmt(S.games.reduce((a,g)=>a+(g.m||0),0));renderExtra();
@@ -277,7 +270,7 @@ function renderFeat(){$("feat").innerHTML="";let on=0;
  $("labst").textContent=on+" aktif";if($("dnsc"))$("dnsc").hidden=filt==="vis"}
 function apply(){document.body.classList.toggle("oled",!!S.lab.oled);try{N.awake(!!S.lab.awake)}catch(e){}renderLast()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
- document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t));document.body.dataset.t=b.dataset.t;if(b.dataset.t==="me"){readStats();N.ping()}scrollTo(0,0)});
+ document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t));document.body.dataset.t=b.dataset.t;if(b.dataset.t==="me"||b.dataset.t==="lobi"){readStats();N.ping();N.cpu()}scrollTo(0,0)});
 document.querySelectorAll(".fc").forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll(".fc").forEach(x=>x.classList.toggle("on",x===b));renderFeat()});
 $("addBtn").onclick=()=>{$("q").value="";$("modal").classList.add("on");renderApps()};
 $("close").onclick=()=>$("modal").classList.remove("on");$("q").oninput=renderApps;
@@ -290,7 +283,7 @@ function opRows(r){$("opl").innerHTML="";r.forEach(x=>{const d=document.createEl
 let T0=0;
 function runOpz(){if($("opz").disabled)return;T0=Date.now();try{N.tick()}catch(e){}
  const o=$("orb");$("opz").disabled=true;$("opt").textContent="MEMPROSES";o.classList.remove("done");o.classList.add("run");$("opl").innerHTML="";$("ots").innerHTML="";
- try{N.optimez(JSON.stringify({opJunk:1,opBg:1,opAnim:1,opLog:1}))}catch(e){window.onOptimez({r:[],err:1})}}
+ try{N.optimez(JSON.stringify({opJunk:true,opBg:true,opAnim:true,opLog:true}))}catch(e){window.onOptimez({r:[],err:1})}}
 $("opz").onclick=runOpz;
 window.onOptimez=o=>{const w=Math.max(0,(PL?1200:2200)-(Date.now()-T0));setTimeout(()=>finishOpz(o),w)};
 function finishOpz(o){const ob=$("orb");ob.classList.remove("run");$("opz").disabled=false;
@@ -329,7 +322,7 @@ function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  (S.sessions||[]).forEach(e=>{const k=d.find(x=>e.t>=x.s&&e.t<x.s+864e5);if(k)k.m+=e.m});
  const mx=Math.max(30,...d.map(x=>x.m));$("wk").innerHTML=d.map(x=>`<div><i style="height:${x.m/mx*70}px"></i>${x.l}</div>`).join("")}
 function openPf(g,i){const p=g.pf=Object.assign({clean:false,opz:false,gm:false,dnd:false,ovl:false,hz:false,br:false,brk:false},g.pf||{});$("pft").textContent=g.n;
- const R=[["opz","OPTIMEZ Otomatis","Jalankan OPTIMEZ penuh sebelum game dibuka"],["gm","Mode Game Performa","Minta Android memakai Game Mode performa (Android 12+, butuh Shizuku)"],["clean","Bersihkan RAM","Tutup aplikasi latar belakang sebelum game dibuka"],["dnd","Jangan Ganggu","Blokir notifikasi selama bermain (butuh izin)"],["ovl","Overlay Monitor","Ping, RAM, suhu, dan baterai di atas game"],["brk","Pengingat Istirahat","Overlay memberi tanda setelah 45 menit bermain"],["br","Kecerahan Maksimal","Naikkan kecerahan selama bermain, lalu dikembalikan"],["hz","Refresh Rate Maksimal","Kunci layar ke refresh rate tertinggi selama bermain"]];
+ const R=[["opz","OPTIMEZ Otomatis","Jalankan OPTIMEZ penuh sebelum game dibuka"],["gm","Mode Game Performa","Minta Android memakai Game Mode performa (Android 12+, butuh Shizuku)"],["dnd","Jangan Ganggu","Blokir notifikasi selama bermain (butuh izin)"],["ovl","Overlay Monitor","Ping, RAM, suhu, dan baterai di atas game"],["brk","Pengingat Istirahat","Overlay memberi tanda setelah 45 menit bermain"],["br","Kecerahan Maksimal","Naikkan kecerahan selama bermain, lalu dikembalikan"],["hz","Refresh Rate Maksimal","Kunci layar ke refresh rate tertinggi selama bermain"]];
  const box=$("pfr");box.innerHTML="";
  R.forEach(([k,n,d])=>{const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${n}</b><small>${d}</small></div><button class="sw ${p[k]?"on":""}" aria-label="${n}"></button>`;
   r.querySelector(".sw").onclick=e=>{p[k]=!p[k];e.target.classList.toggle("on",p[k]);
@@ -351,7 +344,7 @@ function renderDns(){const ok=N.hasSecure();
 $("dnst").onclick=()=>{$("dnst").disabled=true;$("dnst").textContent="Menguji…";N.dnsTest()};
 $("dnsr").onclick=()=>{if(!N.hasSecure()){toast("Izin belum diberikan");return}toast(N.setDns("")?"DNS dikembalikan ke otomatis":"Gagal")};
 renderDns();
-Object.assign(MK2={tick:()=>{},pending:()=>"",shortcuts:()=>{},maxHz:()=>120,canWrite:()=>false,askWrite:()=>{},setHz:()=>true},{});
+Object.assign(MK2={cpu:()=>setTimeout(()=>onCpu(15+Math.floor(Math.random()*50)),150),tick:()=>{},pending:()=>"",shortcuts:()=>{},maxHz:()=>120,canWrite:()=>false,askWrite:()=>{},setHz:()=>true},{});
 for(const k in MK2)if(!N[k])N[k]=MK2[k];
 const PAL=[["Riff","#7c5cff","#22d3ee"],["Api","#ff6a1a","#ffb02e"],["Hutan","#10b981","#a3e635"],["Sakura","#ec4899","#f59e0b"],["Samudra","#2563eb","#22d3ee"]];
 function applyAcc(){const c=PAL[(S.acc??1)],st=document.documentElement.style;
@@ -395,5 +388,5 @@ $("permGo").onclick=()=>{S.onb=true;S.chain=false;sv();$("onb").hidden=true;rend
 $("permBtn").onclick=showOnb;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("onb").hidden){renderPerm();if(S.chain)setTimeout(nextPerm,600)}});
 $("uid").textContent=S.id;$("uid2").textContent=S.id;sv();apply();renderFeat();renderList();readStats();applyAcc();opInfo();renderShz();if(!S.onb)showOnb();
-N.apps();N.ping();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{if(document.hidden||document.body.dataset.t!=="me")return;readStats();N.ping()},3000);
+N.apps();N.ping();N.cpu();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{const t=document.body.dataset.t;if(document.hidden||(t!=="me"&&t!=="lobi"))return;readStats();N.ping();N.cpu()},2000);
 </script></body></html>

@@ -345,6 +345,8 @@ public class MainActivity extends Activity {
             return st("opLog", ok, ok ? "Buffer log = 64K" : "Butuh Shizuku agar buffer log bisa diubah");
         }
 
+        boolean on(JSONObject c, String k) { return c.optBoolean(k, false) || c.optInt(k, 0) != 0; }
+
         @JavascriptInterface public void optimez(String cfg) {
             new Thread(() -> {
                 try {
@@ -354,10 +356,10 @@ public class MainActivity extends Activity {
                     am.getMemoryInfo(mi);
                     long ramB = mi.availMem;
                     JSONArray r = new JSONArray();
-                    if (c.optBoolean("opJunk")) r.put(junk());
-                    if (c.optBoolean("opBg")) r.put(bg());
-                    if (c.optBoolean("opAnim")) r.put(anim());
-                    if (c.optBoolean("opLog")) r.put(logBuf());
+                    if (on(c, "opJunk")) r.put(junk());
+                    if (on(c, "opBg")) r.put(bg());
+                    if (on(c, "opAnim")) r.put(anim());
+                    if (on(c, "opLog")) r.put(logBuf());
                     try { Thread.sleep(700); } catch (InterruptedException e) { }
                     am.getMemoryInfo(mi);
                     JSONObject o = new JSONObject();
@@ -372,8 +374,8 @@ public class MainActivity extends Activity {
                 try {
                     JSONObject c = new JSONObject(cfg);
                     JSONArray r = new JSONArray();
-                    if (c.optBoolean("opAnim")) r.put(st("opAnim", restoreAnim(), "Skala animasi dikembalikan"));
-                    if (c.optBoolean("opLog")) {
+                    if (on(c, "opAnim")) r.put(st("opAnim", restoreAnim(), "Skala animasi dikembalikan"));
+                    if (on(c, "opLog")) {
                         run("logcat -G 256K");
                         r.put(st("opLog", logIs("256"), "Buffer log kembali 256K"));
                     }
@@ -397,6 +399,35 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void tick() {
             runOnUiThread(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY));
+        }
+
+        long[] lastCpu = null;
+
+        // Beban CPU dari /proc/stat (butuh Shizuku di Android 8+). -1 = tidak tersedia, -2 = sampel pertama
+        @JavascriptInterface public void cpu() {
+            new Thread(() -> {
+                int pct = -1;
+                try {
+                    String line = null;
+                    try (BufferedReader r = new BufferedReader(new FileReader("/proc/stat"))) { line = r.readLine(); } catch (Exception e) { }
+                    if ((line == null || !line.startsWith("cpu")) && shzState() == 2) line = run("head -n 1 /proc/stat").out.trim();
+                    if (line != null && line.startsWith("cpu")) {
+                        String[] p = line.split("\\s+");
+                        long idle = 0, total = 0;
+                        for (int i = 1; i < p.length && i < 9; i++) {
+                            long v = Long.parseLong(p[i]);
+                            total += v;
+                            if (i == 4 || i == 5) idle += v;
+                        }
+                        synchronized (Bridge.this) {
+                            if (lastCpu == null || total <= lastCpu[1]) pct = -2;
+                            else pct = (int) Math.round(100.0 * ((total - lastCpu[1]) - (idle - lastCpu[0])) / (total - lastCpu[1]));
+                            lastCpu = new long[]{idle, total};
+                        }
+                    }
+                } catch (Exception e) { }
+                js("onCpu(" + pct + ")");
+            }).start();
         }
 
         @JavascriptInterface public void ping() {

@@ -1,7 +1,15 @@
-# OptimezRiff v1.6.0
+# OptimezRiff v1.7.0
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 1.6.0
+## Baru di 1.7.0
+- Penjelasan OPTIMEZ diganti panel **Real-time** langsung di Lobi: CPU, RAM, penyimpanan, ping, baterai, dan suhu, diperbarui tiap 2 detik.
+- Beban CPU (%) dibaca lewat Shizuku. Tanpa Shizuku, yang tampil kecepatan CPU bila sistem mengizinkan.
+- Di bawah tombol ada saran singkat sesuai pemakaian RAM saat ini.
+- Perbaikan: "Optimasi gagal dijalankan" (perintah dikirim sebagai angka 1, bukan true).
+- Profil dirapikan: blok real-time pindah ke Lobi, sisanya jadi Statistik Bermain.
+- Opsi "Bersihkan RAM" per game dihapus karena sudah tercakup di OPTIMEZ Otomatis.
+
+## Sebelumnya di 1.6.0
 - Perbaikan: tombol **OPTIMEZ** sekarang bisa ditekan (sebelumnya tertutup lapisan animasi).
 - Animasi cincin berdenyut dan berputar saat OPTIMEZ berjalan, lalu kilatan hijau saat selesai.
 - Penjelasan OPTIMEZ untuk HP ada tepat di bawah tombol, menggantikan baris "Sampah & cache · Aplikasi latar · Animasi 0 · Log 64K".
