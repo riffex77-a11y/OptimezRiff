@@ -23,6 +23,8 @@ public class OverlayService extends Service {
     Handler h = new Handler(Looper.getMainLooper());
     volatile long ping = -1;
     boolean alive = true;
+    int breakMin = 0;
+    long start = System.currentTimeMillis();
     Runnable tick = new Runnable() {
         public void run() {
             if (!alive) return;
@@ -33,7 +35,11 @@ public class OverlayService extends Service {
     };
 
     @Override public IBinder onBind(Intent i) { return null; }
-    @Override public int onStartCommand(Intent i, int f, int id) { return START_NOT_STICKY; }
+    @Override public int onStartCommand(Intent i, int f, int id) {
+        breakMin = i != null ? i.getIntExtra("brk", 0) : 0;
+        start = System.currentTimeMillis();
+        return START_NOT_STICKY;
+    }
 
     @Override public void onCreate() {
         super.onCreate();
@@ -70,8 +76,10 @@ public class OverlayService extends Service {
             pct = lv * 100 / sc;
             t = b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f;
         }
+        boolean rest = breakMin > 0 && (System.currentTimeMillis() - start) / 60000 >= breakMin;
+        tv.setTextColor(rest ? 0xFFFFB02E : 0xFFE8ECF6);
         tv.setText(String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%",
-            ping > 0 ? ping + "ms" : "-", mi.availMem / 1073741824f, t, pct));
+            ping > 0 ? ping + "ms" : "-", mi.availMem / 1073741824f, t, pct) + (rest ? "   ISTIRAHAT DULU" : ""));
     }
 
     void probe() {

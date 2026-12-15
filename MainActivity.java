@@ -171,8 +171,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void askOverlay() {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
-        @JavascriptInterface public void overlay(boolean on) {
-            Intent i = new Intent(MainActivity.this, OverlayService.class);
+        @JavascriptInterface public void overlay(boolean on, int brk) {
+            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("brk", brk);
             if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
             else stopService(i);
         }
@@ -225,6 +225,21 @@ public class MainActivity extends Activity {
                 }
                 js("onDns(" + arr + ")");
             }).start();
+        }
+
+        @JavascriptInterface public String getBright() {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("v", Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 128));
+                o.put("m", Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, 1));
+                return o.toString();
+            } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface public void setBright(int v, int m) {
+            try {
+                Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, m);
+                Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, v);
+            } catch (Exception e) { }
         }
 
         @JavascriptInterface public String pending() {
