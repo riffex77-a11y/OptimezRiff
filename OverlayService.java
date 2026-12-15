@@ -57,8 +57,7 @@ public class OverlayService extends Service {
     boolean seen = false, shown = true;
     int miss = 0, n = 0;
     long usageFrom = 0, awaySince = 0;
-    int skin = 0, size = 1, alpha = 100, accent = CYAN;
-    boolean xmode = false;
+    int skin = 0, size = 1, alpha = 100, hudColor = RED;
     static OverlayService inst;
     int sx, sy;
     float dx, dy;
@@ -79,9 +78,7 @@ public class OverlayService extends Service {
         skin = i != null ? i.getIntExtra("skin", 0) : 0;
         size = i != null ? i.getIntExtra("size", 1) : 1;
         alpha = i != null ? Math.max(30, Math.min(100, i.getIntExtra("alpha", 100))) : 100;
-        accent = i != null ? i.getIntExtra("accent", pr().getInt("ov_acc", CYAN)) : pr().getInt("ov_acc", CYAN);
-        xmode = i != null ? i.getBooleanExtra("xmode", pr().getBoolean("ov_xm", false)) : pr().getBoolean("ov_xm", false);
-        pr().edit().putInt("ov_acc", accent).putBoolean("ov_xm", xmode).apply();
+        hudColor = i != null ? i.getIntExtra("hudColor", RED) : RED;
         start = System.currentTimeMillis();
         usageFrom = start - 5000; fg = ""; seen = false; miss = 0; awaySince = 0;
         setShown(true);
@@ -97,7 +94,6 @@ public class OverlayService extends Service {
         tv.setTextColor(WHITE);
         tv.setTextSize(11);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setShadowLayer(4f, 0f, 2f, 0xCC000000);
         tv.setPadding(22, 10, 22, 10);
         bg = new GradientDrawable();
         bg.setColor(0xE6050507);
@@ -207,25 +203,24 @@ public class OverlayService extends Service {
         }
         long mins = (System.currentTimeMillis() - start) / 60000;
         float gb = mi.availMem / 1073741824f;
-        int state = t >= 42 ? RED : t >= 38 ? AMBER : accent;   // warna tepi ikut tema aksen & kondisi termal
-        bg.setStroke(xmode ? 3 : 2, state);
-        bg.setColor(xmode ? 0xEE0D070B : 0xE6050507);
+        int state = t >= 42 ? RED : t >= 38 ? AMBER : CYAN;   // warna tepi ikut kondisi (Aura)
+        bg.setStroke(2, hudColor != 0 ? hudColor : state);
         String pg = ping > 0 ? ping + "ms" : "-";
         if (skin == 1) {
             SpannableStringBuilder sb = new SpannableStringBuilder();
-            add(sb, "PING ", ping > 0 ? ping + " ms" : "--", ping >= 100 ? RED : ping >= 50 ? AMBER : WHITE, true);
-            add(sb, "RAM  ", String.format(Locale.US, "%.1f GB", gb), WHITE, true);
-            add(sb, "SUHU ", String.format(Locale.US, "%.0f\u00B0C", t), t >= 42 ? RED : t >= 38 ? AMBER : WHITE, true);
-            add(sb, "BATT ", pct + "%", WHITE, true);
-            add(sb, "MAIN ", mins + " mnt" + (xmode ? "  [X]" : ""), xmode ? accent : WHITE, false);
+            add(sb, "PING ", ping > 0 ? ping + " ms" : "--", ping >= 100 ? RED : ping >= 50 ? AMBER : hudColor, true);
+            add(sb, "RAM  ", String.format(Locale.US, "%.1f GB", gb), hudColor, true);
+            add(sb, "SUHU ", String.format(Locale.US, "%.0f\u00B0C", t), t >= 42 ? RED : t >= 38 ? AMBER : hudColor, true);
+            add(sb, "BATT ", pct + "%", hudColor, true);
+            add(sb, "MAIN ", mins + " mnt", hudColor, false);
             tv.setTextColor(WHITE);
             tv.setText(sb);
         } else if (skin == 2) {
             tv.setTextColor(WHITE);
-            tv.setText(String.format(Locale.US, "%sPING %s  |  RAM %.1fG  |  %.0f\u00B0C  |  %d%%  |  %dm", xmode ? "[ROG-X]  " : "", pg, gb, t, pct, mins));
+            tv.setText(String.format(Locale.US, "PING %s  |  RAM %.1fG  |  %.0f\u00B0C  |  %d%%  |  %dm", pg, gb, t, pct, mins));
         } else {
-            tv.setTextColor(t >= 42 ? RED : WHITE);
-            tv.setText(String.format(Locale.US, "%sPING %s   RAM %.1fG   %.0f\u00B0C   %d%%   %dm", xmode ? "X · " : "", pg, gb, t, pct, mins));
+            tv.setTextColor(t >= 42 ? RED : hudColor);
+            tv.setText(String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%   %dm", pg, gb, t, pct, mins));
         }
     }
 

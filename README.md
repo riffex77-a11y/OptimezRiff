@@ -1,4 +1,4 @@
-# OptimezRiff v3.0.0 (ROG EXTREM 3D)
+# OptimezRiff v2.7.0
 Game lobby dan monitor performa untuk Android.
 
 ## Baru di 2.7.0
@@ -116,3 +116,12 @@ Hapus sampah (cache aplikasi sendiri dan trik sistem Android 8+) dan tutup aplik
 Upload semua file ke root repo, boleh rata, workflow merapikan strukturnya otomatis.
 Tab Actions > Build OptimezRiff APK > Run workflow > unduh APK dari Artifacts.
 Build memerlukan internet untuk mengunduh library Shizuku (dev.rikka.shizuku:api dan provider 13.1.5).
+
+
+## v2.8.0 — Customization Center
+- RGB Aura: aktif/nonaktif dan pilihan kecepatan.
+- Wallpaper aplikasi: Original, Aurora, Grid, Carbon, dan Midnight.
+- Efek suara tombol dapat diaktifkan/nonaktifkan.
+- Animasi antarmuka dapat diaktifkan/nonaktifkan.
+- Warna HUD overlay dapat dipilih terpisah dari warna aksen aplikasi.
+- Preferensi kustomisasi ikut disimpan di data aplikasi dan cadangan.

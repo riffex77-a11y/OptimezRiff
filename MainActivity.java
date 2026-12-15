@@ -858,15 +858,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void askOverlay() {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
-        @JavascriptInterface public void overlay(boolean on, int skin, String pkg, int size, int alpha) {
-            overlayEx(on, skin, pkg, size, alpha, "#FF0A3C", false);
-        }
-        @JavascriptInterface public void overlayEx(boolean on, int skin, String pkg, int size, int alpha, String hex, boolean xmode) {
-            int acc = 0xFFFF0A3C;
-            try { if (hex != null && hex.startsWith("#")) acc = android.graphics.Color.parseColor(hex); } catch (Exception e) { }
-            pr().edit().putInt("ov_acc", acc).putBoolean("ov_xm", xmode).apply();
+        @JavascriptInterface public void overlay(boolean on, int skin, String pkg, int size, int alpha, int hudColor) {
             Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("skin", skin).putExtra("pkg", pkg == null ? "" : pkg)
-                .putExtra("size", size).putExtra("alpha", alpha).putExtra("accent", acc).putExtra("xmode", xmode);
+                .putExtra("size", size).putExtra("alpha", alpha).putExtra("hudColor", hudColor);
             if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
             else stopService(i);
         }
