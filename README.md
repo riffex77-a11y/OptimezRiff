@@ -1,7 +1,13 @@
-# OptimezRiff v2.1.0
+# OptimezRiff v2.2.0
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 2.1.0
+## Baru di 2.2.0 (ROG lebih dalam)
+- **Efek Aura**: garis cahaya RGB mengalir di tepi atas dan bawah layar. Cyan saat dingin, kuning saat hangat, merah saat panas atau RAM hampir penuh, putih cepat saat OPTIMEZ berjalan. Halo tombol OPTIMEZ dan tepi kartu ikut berubah warna. Bisa dimatikan di Game-Labs.
+- **Mode X**: tombol besar di Lobi. Menyalakan OPTIMEZ penuh, Jangan Ganggu, refresh rate maksimal, dan layar tetap menyala (sesuai izin yang ada). Seluruh antarmuka berubah merah menyala dengan vinyet berdenyut. Saat game dibuka, Mode Game, overlay, dan DND ikut aktif. Matikan untuk mengembalikan semuanya.
+- **Animasi pembuka** bergaya boot ROG: logo equalizer, teks glitch merah-cyan, garis pindai, dan bilah muat. Ketuk untuk melewati, atau matikan di Game-Labs.
+- **Skin Overlay**: Minimal, HUD (panel vertikal berlabel), dan Bar (strip tipis selebar layar). Warna tepi overlay ikut suhu seperti Aura. Pilih di Game-Labs.
+
+## Sebelumnya di 2.1.0
 **Tema ROG**
 - Desain baru bergaya Republic of Gamers: hitam pekat, aksen merah, sudut bersudut miring, tombol jajargenjang, tombol game berbentuk heksagon, font kondensed, dan latar garis diagonal.
 - Tema aksen default sekarang **ROG Merah** (pilihan lain: Aura, Toxic, Amber, Samudra).

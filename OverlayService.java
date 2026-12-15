@@ -3,45 +3,51 @@ package com.optimezriff.app;
 import android.app.ActivityManager;
 import android.app.Service;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
 import android.os.StatFs;
 import android.os.storage.StorageManager;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
-import java.io.File;
-import java.io.FileOutputStream;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.graphics.PixelFormat;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.os.BatteryManager;
-import android.os.Handler;
-import android.os.IBinder;
-import android.os.Looper;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.WindowManager;
 import android.widget.TextView;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.Locale;
 
 public class OverlayService extends Service {
+    static final int RED = 0xFFFF0A3C, AMBER = 0xFFFFB02E, CYAN = 0xFF22D3EE, GREY = 0xFF8A93AB, WHITE = 0xFFE8ECF6;
     WindowManager wm;
     TextView tv;
+    GradientDrawable bg;
+    WindowManager.LayoutParams lp;
     Handler h = new Handler(Looper.getMainLooper());
     volatile long ping = -1;
     boolean alive = true;
     int breakMin = 0;
     int pos = 0;
-    WindowManager.LayoutParams lp;
+    int skin = 0;
     long start = System.currentTimeMillis();
     Runnable tick = new Runnable() {
         public void run() {
@@ -56,8 +62,10 @@ public class OverlayService extends Service {
     @Override public int onStartCommand(Intent i, int f, int id) {
         breakMin = i != null ? i.getIntExtra("brk", 0) : 0;
         pos = i != null ? i.getIntExtra("pos", 0) : 0;
-        applyPos();
+        skin = i != null ? i.getIntExtra("skin", 0) : 0;
         start = System.currentTimeMillis();
+        applyStyle();
+        update();
         return START_NOT_STICKY;
     }
 
@@ -65,14 +73,14 @@ public class OverlayService extends Service {
         super.onCreate();
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         tv = new TextView(this);
-        tv.setTextColor(0xFFE8ECF6);
+        tv.setTextColor(WHITE);
         tv.setTextSize(11);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
         tv.setPadding(22, 10, 22, 10);
-        GradientDrawable bg = new GradientDrawable();
+        bg = new GradientDrawable();
         bg.setColor(0xE6050507);
         bg.setCornerRadius(8);
-        bg.setStroke(2, 0xCCFF0A3C);
+        bg.setStroke(2, CYAN);
         tv.setBackground(bg);
         lp = new WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
@@ -86,15 +94,40 @@ public class OverlayService extends Service {
         h.post(tick);
     }
 
-    void applyPos() {
+    // Skin: 0 = Minimal, 1 = HUD, 2 = Bar
+    void applyStyle() {
         if (lp == null || tv == null) return;
-        lp.gravity = pos == 1 ? (Gravity.TOP | Gravity.END) : pos == 2 ? (Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL) : (Gravity.TOP | Gravity.START);
-        lp.x = pos == 2 ? 0 : 24;
-        lp.y = pos == 2 ? 48 : 60;
+        boolean bar = skin == 2, hud = skin == 1;
+        lp.width = bar ? WindowManager.LayoutParams.MATCH_PARENT : WindowManager.LayoutParams.WRAP_CONTENT;
+        if (bar) {
+            lp.gravity = (pos == 2 ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL;
+            lp.x = 0;
+            lp.y = 0;
+        } else {
+            lp.gravity = pos == 1 ? (Gravity.TOP | Gravity.END) : pos == 2 ? (Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL) : (Gravity.TOP | Gravity.START);
+            lp.x = pos == 2 ? 0 : 24;
+            lp.y = pos == 2 ? 48 : 60;
+        }
+        tv.setGravity(bar ? Gravity.CENTER : Gravity.START);
+        tv.setTypeface(hud ? Typeface.MONOSPACE : Typeface.DEFAULT, Typeface.BOLD);
+        tv.setTextSize(hud ? 10.5f : 11f);
+        tv.setPadding(hud ? 28 : 22, hud ? 18 : 10, hud ? 28 : 22, hud ? 18 : 10);
+        bg.setCornerRadius(bar ? 0 : 8);
         try { wm.updateViewLayout(tv, lp); } catch (Exception e) { }
     }
 
+    void add(SpannableStringBuilder sb, String k, String v, int c, boolean nl) {
+        int a = sb.length();
+        sb.append(k);
+        sb.setSpan(new ForegroundColorSpan(GREY), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        int b = sb.length();
+        sb.append(v);
+        sb.setSpan(new ForegroundColorSpan(c), b, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (nl) sb.append("\n");
+    }
+
     void update() {
+        if (tv == null) return;
         ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(mi);
@@ -107,9 +140,34 @@ public class OverlayService extends Service {
         }
         boolean rest = breakMin > 0 && (System.currentTimeMillis() - start) / 60000 >= breakMin;
         long mins = (System.currentTimeMillis() - start) / 60000;
-        tv.setTextColor(rest ? 0xFFFFB02E : t >= 42 ? 0xFFFF7A8A : 0xFFE8ECF6);
-        tv.setText(String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%   %dm",
-            ping > 0 ? ping + "ms" : "-", mi.availMem / 1073741824f, t, pct, mins) + (rest ? "   ISTIRAHAT DULU" : ""));
+        float gb = mi.availMem / 1073741824f;
+        int state = t >= 42 ? RED : t >= 38 ? AMBER : CYAN;   // warna tepi ikut kondisi (Aura)
+        bg.setStroke(2, rest ? AMBER : state);
+        String pg = ping > 0 ? ping + "ms" : "-";
+        if (skin == 1) {
+            SpannableStringBuilder sb = new SpannableStringBuilder();
+            add(sb, "PING ", ping > 0 ? ping + " ms" : "--", ping >= 100 ? RED : ping >= 50 ? AMBER : WHITE, true);
+            add(sb, "RAM  ", String.format(Locale.US, "%.1f GB", gb), WHITE, true);
+            add(sb, "SUHU ", String.format(Locale.US, "%.0f\u00B0C", t), t >= 42 ? RED : t >= 38 ? AMBER : WHITE, true);
+            add(sb, "BATT ", pct + "%", WHITE, true);
+            add(sb, "MAIN ", mins + " mnt", rest ? AMBER : WHITE, false);
+            if (rest) {
+                sb.append("\n");
+                int a = sb.length();
+                sb.append("ISTIRAHAT DULU");
+                sb.setSpan(new ForegroundColorSpan(AMBER), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            tv.setTextColor(WHITE);
+            tv.setText(sb);
+        } else if (skin == 2) {
+            tv.setTextColor(rest ? AMBER : WHITE);
+            tv.setText(String.format(Locale.US, "PING %s  |  RAM %.1fG  |  %.0f\u00B0C  |  %d%%  |  %dm", pg, gb, t, pct, mins)
+                + (rest ? "  |  ISTIRAHAT DULU" : ""));
+        } else {
+            tv.setTextColor(rest ? AMBER : t >= 42 ? RED : WHITE);
+            tv.setText(String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%   %dm", pg, gb, t, pct, mins)
+                + (rest ? "   ISTIRAHAT DULU" : ""));
+        }
     }
 
     void probe() {
@@ -128,6 +186,7 @@ public class OverlayService extends Service {
         try { wm.removeView(tv); } catch (Exception e) { }
         super.onDestroy();
     }
+
     // Ubin Quick Settings: OPTIMEZ sekali ketuk dari panel notifikasi, tanpa membuka aplikasi.
     public static class OptimezTile extends TileService {
         final Handler h = new Handler(Looper.getMainLooper());

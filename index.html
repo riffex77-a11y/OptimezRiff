@@ -157,12 +157,81 @@ nav button.on{background:var(--g);color:#fff}
 .sheet input{border-radius:0;background:#07070a}
 .tools input{border-radius:0;background:#0b0b10;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);padding-left:22px}
 .toast{border-radius:0;background:#0b0b10;border:1px solid var(--a);padding:12px 30px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+
+/* ===== ROG DEEP: Aura, Mode X, Boot, Skin ===== */
+@property --au1{syntax:'<color>';inherits:true;initial-value:#22d3ee}
+@property --au2{syntax:'<color>';inherits:true;initial-value:#7c5cff}
+:root{--au1:#22d3ee;--au2:#7c5cff;--aus:7s;transition:--au1 .9s,--au2 .9s}
+#aura,#aura2{position:fixed;left:0;right:0;top:0;height:3px;z-index:20;pointer-events:none;display:none;background:linear-gradient(90deg,var(--au1),var(--au2),var(--au1),var(--au2),var(--au1));background-size:300% 100%;animation:auraflow var(--aus) linear infinite;box-shadow:0 0 16px 1px var(--au1)}
+#aura2{top:auto;bottom:0}
+body.aura #aura,body.aura #aura2{display:block}
+@keyframes auraflow{to{background-position:-300% 0}}
+body.aura .hero{border-top-color:var(--au1)}
+body.aura .halo{background:radial-gradient(circle,var(--au1),transparent 68%);opacity:.5}
+body.aura .trk{border-color:var(--au1);opacity:.55}
+body.aura .game{border-left-color:var(--au1)}
+body.aura .game,body.aura .card{transition:border-color .9s}
+/* Mode X */
+.xbtn{display:flex;align-items:center;gap:14px;width:100%;margin:12px 0 0;border:0;color:var(--tx);text-align:left;padding:12px 18px 12px 14px;font-family:var(--fh);background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 2px,transparent 2px 9px),linear-gradient(160deg,#111116,#0a0a0e);box-shadow:inset 3px 0 0 var(--ln);clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);transition:box-shadow .3s}
+.xbtn:active{filter:brightness(.85)}
+.xg{flex:none;width:52px;height:52px;display:grid;place-items:center;background:rgba(255,255,255,.07);clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);font:italic 900 32px var(--fh);color:var(--a);transition:all .3s}
+.xt{flex:1;min-width:0}.xt b{display:block;font:italic 800 19px var(--fh);letter-spacing:2px}.xt small{display:block;color:var(--mu);font:500 12px/1.35 system-ui,sans-serif}
+.xst{flex:none;font:800 13px var(--fh);letter-spacing:1.5px;padding:6px 14px;background:rgba(255,255,255,.09);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);color:var(--mu)}
+.xbtn.on{background:linear-gradient(135deg,#ff0a3c,#ff3b1f);box-shadow:inset 3px 0 0 #fff;animation:xbp 1.6s ease-in-out infinite alternate}
+.xbtn.on .xg{background:#fff;color:#ff0a3c}.xbtn.on .xt small{color:rgba(255,255,255,.85)}.xbtn.on .xst{background:#fff;color:#ff0a3c}
+@keyframes xbp{to{filter:brightness(1.22) saturate(1.1)}}
+body.xmode{--a:#ff0a3c;--b:#ff2d2d;--ag:rgba(255,10,60,.55);--as:rgba(255,10,60,.22);--g:linear-gradient(135deg,#ff0a3c,#ff3b1f);--ln:rgba(255,10,60,.3)}
+#xv{position:fixed;inset:0;z-index:4;pointer-events:none;display:none;box-shadow:inset 0 0 70px rgba(255,10,60,.38);background:repeating-linear-gradient(0deg,rgba(255,10,60,.05) 0 1px,transparent 1px 4px);animation:xp 2.4s ease-in-out infinite alternate}
+body.xmode #xv{display:block}
+@keyframes xp{to{box-shadow:inset 0 0 120px rgba(255,10,60,.62)}}
+body.xmode .hero{border-top-color:#ff0a3c}
+/* Boot */
+#boot{position:fixed;inset:0;z-index:100;background:#050507;display:grid;place-items:center;overflow:hidden;transition:opacity .5s,transform .5s}
+#boot.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#boot::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 40% at 50% 45%,rgba(255,10,60,.28),transparent 70%),repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.025) 46px 48px)}
+.bsc{position:absolute;left:0;right:0;height:80px;top:-80px;background:linear-gradient(180deg,transparent,rgba(255,10,60,.22),transparent);animation:bscan 1.6s linear 2}
+@keyframes bscan{to{top:100%}}
+.bc{position:relative;text-align:center;width:min(86vw,360px)}
+.blg{display:block;margin:0 auto 14px;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,10,60,.7))}
+.blg rect{transform-box:fill-box;transform-origin:50% 100%;animation:bgrow .6s cubic-bezier(.22,.9,.28,1) var(--d) both,beq 1s ease-in-out calc(var(--d) + .6s) infinite alternate}
+@keyframes bgrow{from{transform:scaleY(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes beq{to{transform:scaleY(.6)}}
+.bt{position:relative;font:italic 800 36px var(--fh);letter-spacing:5px;color:#fff;text-transform:uppercase;animation:bin .5s .2s both}
+.bt::before,.bt::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%}
+.bt::before{color:#ff0a3c;clip-path:inset(0 0 55% 0);animation:gl1 .35s steps(2) 6}
+.bt::after{color:#22d3ee;clip-path:inset(55% 0 0 0);animation:gl2 .35s steps(2) 6;mix-blend-mode:screen}
+@keyframes gl1{0%{transform:translate(-4px,0)}50%{transform:translate(4px,-1px)}100%{transform:translate(0)}}
+@keyframes gl2{0%{transform:translate(4px,0)}50%{transform:translate(-4px,1px)}100%{transform:translate(0)}}
+@keyframes bin{from{opacity:0;letter-spacing:14px}to{opacity:1}}
+.bs{margin-top:6px;font:700 12px var(--fh);letter-spacing:5px;color:var(--mu);text-transform:uppercase;animation:bin .6s .5s both}
+.bl{margin:22px auto 0;height:4px;width:70%;background:rgba(255,255,255,.1);clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%);overflow:hidden}
+.bl i{display:block;height:100%;background:linear-gradient(90deg,#ff0a3c,#ff5a36);animation:bload 2.1s .3s cubic-bezier(.4,.1,.2,1) both;box-shadow:0 0 12px #ff0a3c}
+@keyframes bload{from{width:0}to{width:100%}}
+.bm{position:relative;height:18px;margin-top:12px;font:700 11px var(--fh);letter-spacing:2px;color:#ff5a36}
+.bm span{position:absolute;left:0;right:0;opacity:0;animation:bmsg .8s linear both}
+.bm span:nth-child(1){animation-delay:.3s}.bm span:nth-child(2){animation-delay:1.05s}
+.bm span:nth-child(3){animation:bmk .3s 1.85s both;color:#fff}
+@keyframes bmsg{0%{opacity:0}15%,85%{opacity:1}100%{opacity:0}}
+@keyframes bmk{to{opacity:1}}
+/* Skin overlay */
+.skins{display:grid;gap:10px;margin-top:12px}
+.sk{display:block;width:100%;text-align:left;border:0;background:rgba(255,255,255,.04);color:var(--tx);padding:12px 14px;box-shadow:inset 3px 0 0 var(--ln);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));transition:all .25s}
+.sk.on{background:var(--as);box-shadow:inset 3px 0 0 var(--a)}
+.skt b{display:block;font:800 14px var(--fh);text-transform:uppercase;letter-spacing:1px}.skt small{color:var(--mu);font-size:12px}
+.pv{margin-top:10px;background:rgba(5,5,7,.9);border:1px solid var(--a);padding:6px 12px;font:700 10.5px/1.5 var(--fh);color:#e8ecf6;display:inline-block;letter-spacing:.3px}
+.pv.h{font-family:ui-monospace,Menlo,monospace;padding:10px 14px}.pv.h b{color:var(--b)}
+.pv.b{display:block;text-align:center;border-left:0;border-right:0;margin-top:10px}
 </style></head><body data-t="lobi">
+<div id="boot"><div class="bsc"></div><div class="bc">
+ <svg class="blg" viewBox="14 18 80 70" width="92" height="80"><g fill="#ff0a3c"><rect x="26" y="46" width="8" height="16" style="--d:.1s"/><rect x="38" y="36" width="8" height="36" style="--d:.2s" fill="#fff"/><rect x="50" y="28" width="8" height="52" style="--d:.3s"/><rect x="62" y="40" width="8" height="28" style="--d:.4s" fill="#fff"/><rect x="74" y="48" width="8" height="12" style="--d:.5s"/></g></svg>
+ <div class="bt" data-t="OptimezRiff">OptimezRiff</div><div class="bs">Performance Lobby</div>
+ <div class="bl"><i></i></div><div class="bm"><span>MEMINDAI PERANGKAT</span><span>MEMUAT PROFIL GAME</span><span>SIAP BERMAIN</span></div></div></div>
+<div id="aura"></div><div id="aura2"></div><div id="xv"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gr"><stop offset="0" stop-color="#ff0a3c"/><stop offset="1" stop-color="#ff5a36"/></linearGradient></defs></svg>
 <div class="toast" id="toast"></div>
 
 <section class="pg" id="me">
- <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v2.1.0</div></header>
+ <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v2.2.0</div></header>
  <div class="card"><div class="lbl">ID PERANGKAT</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
   <div class="sub" id="spec" style="margin-top:6px"></div>
@@ -207,6 +276,7 @@ nav button.on{background:var(--g);color:#fff}
   <div class="chr"><button class="shz" id="shz"><i id="shzd"></i><span id="shzt"></span></button><button class="shz" id="opn" hidden>↺ Normal</button></div>
  </div>
 
+ <button class="xbtn" id="xbtn"><span class="xg">X</span><span class="xt"><b>MODE X</b><small id="xs"></small></span><span class="xst" id="xst">OFF</span></button>
  <div class="sec"><span>Perpustakaan Game <span class="sub" id="cnt"></span></span><button class="btn s" id="addBtn" style="padding:10px 16px">+ Tambah</button></div>
 
  <div class="tools" id="tools" hidden><input id="gq" placeholder="Cari game…"><button class="btn s" id="sortB" style="padding:10px 16px;white-space:nowrap"></button></div>
@@ -220,6 +290,7 @@ nav button.on{background:var(--g);color:#fff}
  <div class="card cfgc" id="dnsc"><div class="lbl">PENGATUR DNS &amp; LATENSI</div><div class="sub" id="dnss" style="margin:6px 0 4px"></div><div id="dnsl"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="dnst">Tes DNS</button><button class="btn s" id="dnsr">Kembali Otomatis</button></div></div>
  <div class="card cfgc" id="netc"><div class="lbl">UJI JARINGAN</div><div class="sub" id="nets" style="margin:6px 0 0">Ukur ping, jitter, dan packet loss ke server terpilih.</div><div class="kv" id="netk" hidden></div><div class="sub" id="netg" style="margin-top:10px"></div><button class="btn" id="nett" style="margin-top:12px">Mulai Tes</button></div>
  <div class="card cfgc" id="pwc"><div class="lbl">BATERAI &amp; SUHU</div><div class="kv" id="pwk"></div><button class="btn s" id="pwr" style="margin-top:12px;padding:9px 16px">Segarkan</button></div>
+ <div class="card cfgc" id="skc"><div class="lbl">SKIN OVERLAY</div><div class="sub" style="margin:6px 0 0">Tampilan monitor di atas game. Warna tepinya ikut kondisi HP: cyan (dingin), kuning (hangat), merah (panas).</div><div class="skins" id="skins"></div></div>
 </section>
 
 <nav>
@@ -248,7 +319,7 @@ const N=window.Native||{ // pratinjau di browser
  launch:()=>true,clean:()=>12,ping:()=>setTimeout(()=>onPing(15+Math.floor(Math.random()*30)),200),awake:()=>{}};
 let S={id:Math.random().toString(16).slice(2,10),games:[],lab:{lat:false,mon:true,clean:true,awake:false,oled:false,live:true,hap:true},last:null,play:null};
 try{const r=localStorage.getItem("optimezriff2");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-if(S.lab.live===undefined)S.lab.live=true;if(S.lab.hap===undefined)S.lab.hap=true;S.set=Object.assign({brk:45,pos:0,host:0,sort:0},S.set||{});if(S.accV!==2){S.acc=0;S.accV=2}
+if(S.lab.live===undefined)S.lab.live=true;if(S.lab.hap===undefined)S.lab.hap=true;if(S.lab.aura===undefined)S.lab.aura=true;if(S.lab.boot===undefined)S.lab.boot=true;S.set=Object.assign({brk:45,pos:0,host:0,sort:0},S.set||{});if(S.accV!==2){S.acc=0;S.accV=2}
 const sv=()=>{try{localStorage.setItem("optimezriff2",JSON.stringify(S))}catch(e){}};
 let ST={},hist=[],ping=-1,APPS=[],filt="all";
 const toast=(t,ms)=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",ms||2400)};
@@ -313,15 +384,16 @@ function renderApps(){const q=$("q").value.toLowerCase(),l=$("apps");
 function launch(g,skip){
  if(((g.pf||{}).opz)&&!skip){PL=g;toast("OPTIMEZ berjalan…");runOpz();return}
  readStats();const before=ST.ramA||0,p=Object.assign({clean:false,opz:false,gm:false,dnd:false,ovl:false,hz:false,br:false,brk:false},g.pf||{}),ap={};
+ if(S.x)Object.assign(p,{clean:true,gm:true,dnd:true,ovl:true,hz:true});
  if(S.lab.clean||p.clean){try{N.clean()}catch(e){}}
  if(p.gm&&shzS()===2){N.gameMode(g.p,true);ap.gm=g.p}
  if(p.dnd&&N.hasDnd()){N.dnd(true);ap.dnd=true}
  if(p.br&&N.canWrite()){try{ap.br=N.getBright();N.setBright(255,0)}catch(e){}}
  if(p.hz&&N.canWrite()){const m=N.maxHz();N.setHz(m,m);ap.hz=true}
- if(p.ovl&&N.canOverlay()){N.overlay(true,p.brk?S.set.brk:0,S.set.pos);ap.ovl=true}
+ if(p.ovl&&N.canOverlay()){N.overlay(true,p.brk?S.set.brk:0,S.set.pos,S.set.skin||0);ap.ovl=true}
  if(!N.launch(g.p)){toast("Tidak bisa membuka "+g.n);undo(ap);return}
  g.lt=Date.now();S.lastG=g.p;S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv()}
-function undo(ap){if(ap.gm)try{N.gameMode(ap.gm,false)}catch(e){}if(ap.ovl)N.overlay(false,0,0);if(ap.dnd)N.dnd(false);
+function undo(ap){if(ap.gm)try{N.gameMode(ap.gm,false)}catch(e){}if(ap.ovl)N.overlay(false,0,0,0);if(ap.dnd)N.dnd(false);
  if(ap.br){try{const b=JSON.parse(ap.br);N.setBright(b.v,b.m)}catch(e){}}
  if(ap.hz){if(S.lab.hz){const m=N.maxHz();N.setHz(m,m)}else N.setHz(0,N.maxHz())}}
 function back(){if(!S.play)return;const p=S.play;S.play=null;undo(p.ap||{});
@@ -505,6 +577,44 @@ $("gq").oninput=renderList;$("sortB").onclick=()=>{S.set.sort=((S.set.sort||0)+1
 Object.assign(MK4={netInfo:()=>'{"t":"wifi","rssi":-54,"link":433}',pingTest:()=>setTimeout(()=>onPingTest({avg:28,min:19,max:51,jit:6,loss:8,ok:11,n:12}),1500),copy:t=>{try{navigator.clipboard.writeText(t)}catch(e){}},paste:()=>""},{});for(const k in MK4)if(!N[k])N[k]=MK4[k];
 const _r3=renderExtra;renderExtra=function(){_r3();renderMore()};
 renderPower();
-$("uid").textContent=S.id;$("uid2").textContent=S.id;sv();apply();renderFeat();renderList();readStats();applyAcc();opInfo();renderShz();if(!S.onb)showOnb();
+
+// ================= ROG DEEP =================
+FEATS.push({k:"aura",c:"vis",n:"Efek Aura",d:"Cahaya RGB di tepi layar: cyan saat dingin, kuning hangat, merah saat panas atau RAM penuh"},{k:"boot",c:"vis",n:"Animasi Pembuka",d:"Tampilkan animasi boot ROG saat aplikasi dibuka"});
+// --- Aura ---
+const AUC=[["#22d3ee","#7c5cff"],["#ffb02e","#ff6a1a"],["#ff0a3c","#ff2d55"]];
+function auraState(){const tp=window.TEMP||0,rp=ST.ramT?Math.round((1-ST.ramA/ST.ramT)*100):0;return tp>=42||rp>=80?2:tp>=38||rp>=60?1:0}
+function auraUpdate(){const b=document.body,run=$("orb").classList.contains("run"),st=S.x?2:auraState(),c=AUC[st],r=document.documentElement.style;
+ b.classList.toggle("aura",S.lab.aura!==false);
+ r.setProperty("--au1",run?"#ffffff":c[0]);r.setProperty("--au2",run?"#ff0a3c":c[1]);
+ r.setProperty("--aus",(run?.8:S.x?1.6:st===2?2.5:st===1?4:7)+"s")}
+new MutationObserver(auraUpdate).observe($("orb"),{attributes:true,attributeFilter:["class"]});
+const _ap2=apply;apply=function(){_ap2();if(S.x)try{N.awake(true)}catch(e){}auraUpdate()};
+const _r4=renderExtra;renderExtra=function(){_r4();auraUpdate()};
+// --- Mode X ---
+function xUI(){const on=!!S.x;document.body.classList.toggle("xmode",on);$("xbtn").classList.toggle("on",on);$("xst").textContent=on?"ON":"OFF";
+ $("xs").textContent=on?"Aktif · semua optimasi menyala. Ketuk untuk mematikan":"Satu ketuk: OPTIMEZ penuh, DND, refresh rate maksimal, layar tetap menyala";auraUpdate()}
+function xToggle(){
+ if(!S.x){S.x=true;S.xe={};
+  if(N.canWrite()){try{const m=N.maxHz();N.setHz(m,m);S.xe.hz=1}catch(e){}}
+  if(N.hasDnd()){try{N.dnd(true);S.xe.dnd=1}catch(e){}}
+  try{N.awake(true)}catch(e){}
+  sv();xUI();toast("MODE X AKTIF");runOpz()}
+ else{S.x=false;const xe=S.xe||{},ap=(S.opt&&S.opt.ap)||{};S.xe=null;
+  if(Object.keys(ap).length)try{N.normal(JSON.stringify(ap))}catch(e){}
+  if(xe.dnd)try{N.dnd(false)}catch(e){}
+  if(xe.hz)try{if(S.lab.hz){const m=N.maxHz();N.setHz(m,m)}else N.setHz(0,N.maxHz())}catch(e){}
+  try{N.awake(!!S.lab.awake)}catch(e){}
+  sv();xUI();toast("Mode X dimatikan")}
+ tick()}
+$("xbtn").onclick=xToggle;
+// --- Skin overlay ---
+const SKINS=[["Minimal","Satu baris ringkas","<div class='pv'>PING 23ms &nbsp; RAM 3.1G &nbsp; 34°C &nbsp; 80% &nbsp; 12m</div>"],["HUD","Panel vertikal berlabel","<div class='pv h'>PING&nbsp;&nbsp;<b>23 ms</b><br>RAM&nbsp;&nbsp;&nbsp;<b>3.1 GB</b><br>SUHU&nbsp;&nbsp;<b>34°C</b><br>BATT&nbsp;&nbsp;<b>80%</b><br>MAIN&nbsp;&nbsp;<b>12 mnt</b></div>"],["Bar","Strip tipis selebar layar","<div class='pv b'>PING 23ms &nbsp;|&nbsp; RAM 3.1G &nbsp;|&nbsp; 34°C &nbsp;|&nbsp; 80% &nbsp;|&nbsp; 12m</div>"]];
+function renderSkins(){const b=$("skins");b.innerHTML="";SKINS.forEach((k,i)=>{const e=document.createElement("button");e.className="sk"+((S.set.skin||0)===i?" on":"");
+ e.innerHTML='<div class="skt"><b></b><small></small></div>'+k[2];e.querySelector("b").textContent=k[0];e.querySelector("small").textContent=k[1];
+ e.onclick=()=>{S.set.skin=i;sv();renderSkins();tick()};b.appendChild(e)})}
+renderSkins();
+// --- Boot ---
+{const bt=$("boot");if(S.lab.boot===false)bt.remove();else{const done=()=>{bt.classList.add("out");setTimeout(()=>bt.remove(),500)};bt.onclick=done;setTimeout(done,2700)}}
+$("uid").textContent=S.id;$("uid2").textContent=S.id;sv();apply();renderFeat();renderList();readStats();applyAcc();opInfo();renderShz();xUI();if(!S.onb)showOnb();
 N.apps();N.ping();N.cpu();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{const t=document.body.dataset.t;if(document.hidden||(t!=="me"&&t!=="lobi"))return;readStats();if(S.lab.live!==false||t==="me"){N.ping();N.cpu()}},2000);
 </script></body></html>

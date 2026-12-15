@@ -555,8 +555,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void askOverlay() {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
-        @JavascriptInterface public void overlay(boolean on, int brk, int pos) {
-            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("brk", brk).putExtra("pos", pos);
+        @JavascriptInterface public void overlay(boolean on, int brk, int pos, int skin) {
+            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("brk", brk).putExtra("pos", pos).putExtra("skin", skin);
             if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
             else stopService(i);
         }
