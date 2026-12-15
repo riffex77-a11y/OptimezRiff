@@ -81,7 +81,8 @@ public class MainActivity extends Activity {
         super.onNewIntent(i);
         setIntent(i);
         String p = i.getStringExtra("pkg");
-        if (p != null) js("openGame('" + p + "')");
+        // pkg datang dari intent (Activity ini exported): hanya terima nama paket valid, cegah injeksi JS
+        if (p != null && p.matches("[A-Za-z0-9_.]{1,255}")) js("openGame('" + p + "')");
     }
 
     @Override protected void onPause() {

@@ -1,7 +1,12 @@
-# OptimezRiff v2.6.0
+# OptimezRiff v2.7.0
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 2.6.0
+## Baru di 2.7.0
+- **Tombol LIST ON / LIST OFF** di Perpustakaan Game (Lobi). Matikan untuk menyembunyikan seluruh daftar game, bar pencarian, dan tombol Tambah; Lobi jadi ringkas dan hanya menyisakan kartu "List dimatikan" bergaya ROG (ketuk kartu atau tombol untuk menghidupkan lagi). Muncul banner ROG singkat saat berganti. Pilihan diingat dan ikut tercakup di cadangan data.
+- **Lebih hemat**: saat list mati, aplikasi tidak membuat kartu game dan tidak memuat daftar semua aplikasi beserta ikonnya dari sistem. Daftar baru dimuat saat list dihidupkan atau saat membuka "+ Tambah". Shortcut ikon aplikasi dan Mode X tetap bekerja normal.
+- **Keamanan**: nama paket dari intent kini disaring sebelum diteruskan ke WebView (sebelumnya aplikasi lain bisa menyisipkan kode lewat shortcut/intent).
+
+## Sebelumnya di 2.6.0
 - **Overlay bisa digeser**: pengaturan Posisi Overlay dihapus. Saat di dalam game, geser overlay dengan jari ke mana saja; posisinya diingat untuk game berikutnya. Ketuk dua kali untuk mengembalikan ke posisi awal. Overlay tetap di dalam layar walau layar diputar. Hanya area overlay yang menangkap sentuhan, sisanya tetap diteruskan ke game.
 - **Ukuran Overlay** (Kecil, Sedang, Besar) dan **Transparansi** (100, 80, 60, 40 persen) di Game-Labs.
 - **Reset Posisi** dan **Coba Overlay** (kini 12 detik, cukup untuk mencoba menggeser) di Game-Labs.
