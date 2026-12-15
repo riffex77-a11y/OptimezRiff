@@ -2,7 +2,12 @@ package com.optimezriff.app;
 
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.app.NotificationManager;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.net.Uri;
+import android.os.BatteryManager;
+import android.provider.Settings;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -134,6 +139,76 @@ public class MainActivity extends Activity {
                     ms = (System.nanoTime() - t) / 1000000;
                 } catch (Exception e) { }
                 js("onPing(" + ms + ")");
+            }).start();
+        }
+
+        @JavascriptInterface public String battery() {
+            try {
+                Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                JSONObject o = new JSONObject();
+                o.put("pct", b.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / b.getIntExtra(BatteryManager.EXTRA_SCALE, 100));
+                o.put("temp", b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0);
+                return o.toString();
+            } catch (Exception e) { return "{}"; }
+        }
+
+        @JavascriptInterface public boolean canOverlay() { return Settings.canDrawOverlays(MainActivity.this); }
+        @JavascriptInterface public void askOverlay() {
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+        @JavascriptInterface public void overlay(boolean on) {
+            Intent i = new Intent(MainActivity.this, OverlayService.class);
+            if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
+            else stopService(i);
+        }
+
+        @JavascriptInterface public boolean hasDnd() {
+            return ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).isNotificationPolicyAccessGranted();
+        }
+        @JavascriptInterface public void askDnd() {
+            startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+        @JavascriptInterface public void dnd(boolean on) {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm.isNotificationPolicyAccessGranted())
+                nm.setInterruptionFilter(on ? NotificationManager.INTERRUPTION_FILTER_PRIORITY : NotificationManager.INTERRUPTION_FILTER_ALL);
+        }
+
+        @JavascriptInterface public boolean hasSecure() {
+            return checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == PackageManager.PERMISSION_GRANTED;
+        }
+        @JavascriptInterface public boolean setDns(String host) {
+            try {
+                if (host == null || host.isEmpty()) {
+                    Settings.Global.putString(getContentResolver(), "private_dns_mode", "opportunistic");
+                } else {
+                    Settings.Global.putString(getContentResolver(), "private_dns_specifier", host);
+                    Settings.Global.putString(getContentResolver(), "private_dns_mode", "hostname");
+                }
+                return true;
+            } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface public void dnsTest() {
+            new Thread(() -> {
+                String[][] d = {{"Google", "8.8.8.8", "dns.google"}, {"Cloudflare", "1.1.1.1", "one.one.one.one"},
+                    {"Quad9", "9.9.9.9", "dns.quad9.net"}, {"AdGuard", "94.140.14.14", "dns.adguard.com"}};
+                JSONArray arr = new JSONArray();
+                for (String[] x : d) {
+                    long sum = 0; int ok = 0;
+                    for (int k = 0; k < 3; k++) {
+                        try (Socket s = new Socket()) {
+                            long t = System.nanoTime();
+                            s.connect(new InetSocketAddress(x[1], 53), 2000);
+                            sum += (System.nanoTime() - t) / 1000000; ok++;
+                        } catch (Exception e) { }
+                    }
+                    try {
+                        JSONObject o = new JSONObject();
+                        o.put("n", x[0]); o.put("h", x[2]); o.put("ms", ok > 0 ? sum / ok : -1);
+                        arr.put(o);
+                    } catch (Exception e) { }
+                }
+                js("onDns(" + arr + ")");
             }).start();
         }
 

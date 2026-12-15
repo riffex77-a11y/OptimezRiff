@@ -47,11 +47,12 @@ nav button span{display:none}nav button.on{background:rgba(124,92,255,.18);color
 .sheet .lst{overflow-y:auto}.ap{display:flex;gap:12px;align-items:center;padding:9px 4px;border-radius:14px;width:100%;background:none;border:0;color:var(--tx);text-align:left;font:600 16px inherit;font-family:inherit}.ap .ico{width:44px;height:44px;border-radius:11px}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#171c2e;border:1px solid var(--a);padding:10px 18px;border-radius:30px;font-weight:600;font-size:14px;display:none;z-index:20;max-width:90%;text-align:center}
 .spark{display:flex;gap:3px;align-items:flex-end;height:30px;margin-top:12px}.spark i{flex:1;background:var(--g);border-radius:2px;min-height:3px;opacity:.85}
+.gear{width:40px;height:40px;border-radius:50%;border:1px solid var(--ln);background:var(--p);color:var(--mu);font-size:18px;flex:none}code{font-size:11px;color:var(--b);word-break:break-all;display:block;margin-top:8px;line-height:1.4}.wk{display:flex;gap:8px;align-items:flex-end;height:90px;margin-top:14px}.wk div{flex:1;text-align:center;font-size:11px;color:var(--mu);height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}.wk i{display:block;background:var(--g);border-radius:5px;min-height:3px}
 </style></head><body>
 <div class="toast" id="toast"></div>
 
 <section class="pg" id="me">
- <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v1.0.0</div></header>
+ <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v1.1.0</div></header>
  <div class="card"><div class="lbl">ID PERANGKAT</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
   <div class="sub" style="margin-top:8px">Lisensi: Seumur hidup · Total main <b id="tot"></b></div></div>
@@ -67,6 +68,8 @@ nav button span{display:none}nav button.on{background:rgba(124,92,255,.18);color
   </div></div>
  <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><div class="lbl">Jaringan · 8.8.8.8</div><div class="lbl" id="nq" style="color:var(--b)"></div></div>
   <div class="big" id="pv">–<small> ms</small></div><div class="spark" id="sp" hidden></div></div>
+ <div class="grid" style="margin-top:12px"><div class="card"><div class="lbl">Baterai</div><div class="big grad" id="bp">–<small> %</small></div><div class="bar"><i id="bbar" style="width:0"></i></div></div><div class="card"><div class="lbl">Suhu</div><div class="big grad" id="bt">–</div><div class="sub" id="bq"></div></div></div>
+ <div class="card" style="margin-top:12px"><div class="lbl">Jam Main 7 Hari</div><div class="wk" id="wk"></div></div>
  <div class="card" id="lastc" hidden><div class="lbl">Sesi Terakhir</div><div style="font-size:18px;font-weight:700;margin:4px 0" id="lastt"></div><div class="sub" id="lastd"></div></div>
 </section>
 
@@ -75,13 +78,14 @@ nav button span{display:none}nav button.on{background:rgba(124,92,255,.18);color
  <div class="hero"><div class="wave" id="wave"></div><h2>OPTIMEZ RIFF</h2><div class="v">Game lobby &amp; performance toolkit</div>
   <div class="hrow"><div class="chip"><small>RAM KOSONG</small><b id="fr">–</b></div><div class="chip"><small>PING</small><b id="fp">–</b></div><button class="btn" id="boost">Boost</button></div></div>
  <div class="sec"><span>Perpustakaan Game <span class="sub" id="cnt"></span></span><button class="btn s" id="addBtn" style="padding:10px 16px">+ Tambah</button></div>
- <div id="list"></div><div class="sub" style="text-align:center;margin-top:6px">Tekan lama kartu game untuk menghapus</div>
+ <div id="list"></div><div class="sub" style="text-align:center;margin-top:6px">Tekan ⚙ untuk profil game atau menghapus</div>
 </section>
 
 <section class="pg" id="lab">
  <header><h1>Game-Labs</h1><div class="pill" id="labst">0 aktif</div></header>
  <div class="chips"><button class="fc on" data-f="all">Semua</button><button class="fc" data-f="vis">Visual</button><button class="fc" data-f="cfg">Konfigurasi</button></div>
  <div class="sec" style="margin-top:0">Setelan Fitur</div><div class="card" id="feat" style="padding:4px 18px"></div>
+ <div class="card" id="dnsc"><div class="lbl">PENGATUR DNS &amp; LATENSI</div><div class="sub" id="dnss" style="margin:6px 0 4px"></div><div id="dnsl"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="dnst">Tes DNS</button><button class="btn s" id="dnsr">Kembali Otomatis</button></div></div>
 </section>
 
 <nav>
@@ -93,6 +97,7 @@ nav button span{display:none}nav button.on{background:rgba(124,92,255,.18);color
 <div class="modal" id="modal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">Pilih Game dari Sistem</b><button class="btn s" id="close" style="padding:8px 14px">Tutup</button></div>
  <input id="q" placeholder="Cari aplikasi…"><div class="lst" id="apps"></div></div></div>
 
+<div class="modal" id="pf"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px" id="pft"></b><button class="btn s" id="pfc" style="padding:8px 14px">Tutup</button></div><div class="sub" style="margin-top:4px">Profil ini otomatis aktif saat tombol › ditekan</div><div id="pfr"></div><button class="btn s" id="pfdel" style="margin-top:12px;color:#ff7a8a">Hapus dari Lobi</button></div></div>
 <script>
 const $=i=>document.getElementById(i);
 const N=window.Native||{ // pratinjau di browser
@@ -124,7 +129,7 @@ function readStats(){try{ST=JSON.parse(N.stats())}catch(e){ST={}}
  $("fr").textContent=ST.ramA?gb(ST.ramA)+" GB":"–";
  const sc=Math.round(clamp(100-rp*.5-sp*.2-(ping>0?Math.min(ping,100)*.2:10),0,100));
  $("sc").textContent=sc;$("scr").style.strokeDashoffset=251*(1-sc/100);$("scl").textContent=sc>=75?"Optimal":sc>=50?"Baik":"Berat";
- $("tot").textContent=fmt(S.games.reduce((a,g)=>a+(g.m||0),0));
+ $("tot").textContent=fmt(S.games.reduce((a,g)=>a+(g.m||0),0));renderExtra();
 }
 window.onPing=ms=>{ping=ms;if(ms>0){hist.push(ms);if(hist.length>24)hist.shift()}
  $("pv").innerHTML=(ms>0?ms:"–")+"<small> ms</small>";$("fp").textContent=ms>0?ms+" ms":"Offline";
@@ -136,11 +141,11 @@ function renderList(){
  if(!S.games.length){l.innerHTML='<div class="empty">Belum ada game.<br>Tekan <b>+ Tambah</b> untuk memilih dari aplikasi di perangkat.</div>';return}
  S.games.forEach((g,i)=>{const ap=APPS.find(a=>a.p===g.p);
   const d=document.createElement("div");d.className="game";
-  d.innerHTML=`<div class="ico">${ap&&ap.i?`<img src="${ap.i}">`:""}</div><div class="t"><b></b><small></small></div><button class="go" aria-label="Buka">›</button>`;
+  d.innerHTML=`<div class="ico">${ap&&ap.i?`<img src="${ap.i}">`:""}</div><div class="t"><b></b><small></small></div><button class="gear" aria-label="Profil game">⚙</button><button class="go" aria-label="Buka">›</button>`;
   if(!(ap&&ap.i))d.firstChild.textContent=g.n.slice(0,2).toUpperCase();
   d.querySelector("b").textContent=g.n;d.querySelector("small").textContent="⏱ "+fmt(g.m||0);
   d.querySelector(".go").onclick=()=>launch(g);
-  let t;d.ontouchstart=()=>t=setTimeout(()=>{S.games.splice(i,1);sv();renderList();toast("Game dihapus")},800);d.ontouchend=d.ontouchmove=()=>clearTimeout(t);
+  d.querySelector(".gear").onclick=()=>openPf(g,i);
   l.appendChild(d)})}
 function renderApps(){const q=$("q").value.toLowerCase(),l=$("apps");
  const a=APPS.filter(x=>x.n.toLowerCase().includes(q)&&!S.games.some(g=>g.p===x.p));
@@ -148,12 +153,16 @@ function renderApps(){const q=$("q").value.toLowerCase(),l=$("apps");
  a.forEach(x=>{const b=document.createElement("button");b.className="ap";b.innerHTML=`<div class="ico">${x.i?`<img src="${x.i}">`:""}</div><span></span>`;b.lastChild.textContent=x.n;
   b.onclick=()=>{S.games.push({p:x.p,n:x.n,m:0});sv();$("modal").classList.remove("on");renderList();toast(x.n+" ditambahkan")};l.appendChild(b)})}
 function launch(g){
- readStats();const before=ST.ramA||0;
- if(S.lab.clean){try{N.clean()}catch(e){}}
- if(!N.launch(g.p)){toast("Tidak bisa membuka "+g.n);return}
- S.play={p:g.p,n:g.n,t:Date.now(),ram:before};sv()}
+ readStats();const before=ST.ramA||0,p=Object.assign({clean:false,dnd:false,ovl:false},g.pf||{}),ap={};
+ if(S.lab.clean||p.clean){try{N.clean()}catch(e){}}
+ if(p.dnd&&N.hasDnd()){N.dnd(true);ap.dnd=true}
+ if(p.ovl&&N.canOverlay()){N.overlay(true);ap.ovl=true}
+ if(!N.launch(g.p)){toast("Tidak bisa membuka "+g.n);if(ap.dnd)N.dnd(false);if(ap.ovl)N.overlay(false);return}
+ S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv()}
 function back(){if(!S.play)return;const p=S.play;S.play=null;
+ if(p.ap&&p.ap.ovl)N.overlay(false);if(p.ap&&p.ap.dnd)N.dnd(false);
  const min=Math.max(0,Math.round((Date.now()-p.t)/60000));const g=S.games.find(x=>x.p===p.p);if(g)g.m=(g.m||0)+min;
+ S.sessions=(S.sessions||[]).concat({t:Date.now(),m:min,n:p.n}).slice(-300);
  readStats();if(S.lab.mon){S.last={n:p.n,min,b:p.ram,a:ST.ramA||0,ping};toast("Sesi "+p.n+": "+fmt(min))}
  sv();renderList();renderLast()}
 function renderLast(){const l=S.last,c=$("lastc");c.hidden=!(S.lab.mon&&l);if(c.hidden)return;
@@ -162,7 +171,7 @@ function renderFeat(){$("feat").innerHTML="";let on=0;
  FEATS.forEach(f=>{if(S.lab[f.k])on++;if(filt!=="all"&&f.c!==filt)return;
   const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${f.n}</b><small>${f.d}</small></div><button class="sw ${S.lab[f.k]?"on":""}" aria-label="${f.n}"></button>`;
   r.querySelector(".sw").onclick=()=>{S.lab[f.k]=!S.lab[f.k];sv();apply();renderFeat();onPing(ping)};$("feat").appendChild(r)});
- $("labst").textContent=on+" aktif"}
+ $("labst").textContent=on+" aktif";if($("dnsc"))$("dnsc").hidden=filt==="vis"}
 function apply(){document.body.classList.toggle("oled",!!S.lab.oled);try{N.awake(!!S.lab.awake)}catch(e){}renderLast()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
  document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t));scrollTo(0,0)});
@@ -172,6 +181,35 @@ $("close").onclick=()=>$("modal").classList.remove("on");$("q").oninput=renderAp
 $("boost").onclick=()=>{const b=ST.ramA||0;let n=0;try{n=N.clean()}catch(e){}setTimeout(()=>{readStats();const f=(ST.ramA||0)-b;toast("Boost selesai · "+n+" aplikasi ditutup"+(f>0?" · +"+Math.round(f/1048576)+" MB":""))},900)};
 $("copy").onclick=()=>{try{navigator.clipboard.writeText(S.id).then(()=>toast("ID disalin"),()=>toast(S.id))}catch(e){toast(S.id)}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)back()});addEventListener("focus",back);
+const MK={battery:()=>'{"pct":80,"temp":34.5}',canOverlay:()=>false,askOverlay:()=>{},overlay:()=>{},hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
+for(const k in MK)if(!N[k])N[k]=MK[k];
+function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
+ $("bp").innerHTML=(b.pct??"–")+"<small> %</small>";$("bbar").style.width=(b.pct||0)+"%";
+ $("bt").textContent=b.temp>0?b.temp.toFixed(1)+" °C":"–";$("bq").textContent=b.temp>=42?"Panas, istirahatkan HP":b.temp>=38?"Hangat":b.temp>0?"Normal":"";
+ const d=[],L=["M","S","S","R","K","J","S"];for(let i=6;i>=0;i--){const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-i);d.push({s:+x,l:L[x.getDay()],m:0})}
+ (S.sessions||[]).forEach(e=>{const k=d.find(x=>e.t>=x.s&&e.t<x.s+864e5);if(k)k.m+=e.m});
+ const mx=Math.max(30,...d.map(x=>x.m));$("wk").innerHTML=d.map(x=>`<div><i style="height:${x.m/mx*70}px"></i>${x.l}</div>`).join("")}
+function openPf(g,i){const p=g.pf=Object.assign({clean:false,dnd:false,ovl:false},g.pf||{});$("pft").textContent=g.n;
+ const R=[["clean","Bersihkan RAM","Tutup aplikasi latar belakang sebelum game dibuka"],["dnd","Jangan Ganggu","Blokir notifikasi selama bermain (butuh izin)"],["ovl","Overlay Monitor","Ping, RAM, suhu, dan baterai di atas game (butuh izin)"]];
+ const box=$("pfr");box.innerHTML="";
+ R.forEach(([k,n,d])=>{const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${n}</b><small>${d}</small></div><button class="sw ${p[k]?"on":""}" aria-label="${n}"></button>`;
+  r.querySelector(".sw").onclick=e=>{p[k]=!p[k];e.target.classList.toggle("on",p[k]);
+   if(p[k]&&k==="dnd"&&!N.hasDnd()){N.askDnd();toast("Beri akses OptimezRiff, lalu kembali")}
+   if(p[k]&&k==="ovl"&&!N.canOverlay()){N.askOverlay();toast("Izinkan tampil di atas aplikasi lain, lalu kembali")}
+   sv()};box.appendChild(r)});
+ $("pfdel").onclick=()=>{S.games.splice(i,1);sv();renderList();$("pf").classList.remove("on");toast("Game dihapus")};$("pf").classList.add("on")}
+$("pfc").onclick=()=>$("pf").classList.remove("on");
+let DNSR=[];
+window.onDns=a=>{DNSR=a.sort((x,y)=>(x.ms<0?1e9:x.ms)-(y.ms<0?1e9:y.ms));$("dnst").disabled=false;$("dnst").textContent="Tes DNS";renderDns()};
+function renderDns(){const ok=N.hasSecure();
+ $("dnss").innerHTML=ok?"Izin siap. Pilih DNS tercepat lalu tekan Pakai.":"Butuh izin sekali lewat komputer (ADB) atau terminal Shizuku:<code>pm grant com.optimezriff.app android.permission.WRITE_SECURE_SETTINGS</code>";
+ const l=$("dnsl");l.innerHTML="";
+ DNSR.forEach((r,i)=>{const d=document.createElement("div");d.className="row";d.innerHTML='<div class="t"><b></b><small></small></div><button class="btn s" style="padding:9px 14px">Pakai</button>';
+  d.querySelector("b").textContent=r.n+(i===0&&r.ms>0?" · tercepat":"");d.querySelector("small").textContent=r.ms>0?r.ms+" ms":"Tidak terjangkau";
+  d.querySelector("button").onclick=()=>{if(!N.hasSecure()){toast("Izin belum diberikan");return}toast(N.setDns(r.h)?"DNS diganti ke "+r.n:"Gagal mengganti DNS")};l.appendChild(d)})}
+$("dnst").onclick=()=>{$("dnst").disabled=true;$("dnst").textContent="Menguji…";N.dnsTest()};
+$("dnsr").onclick=()=>{if(!N.hasSecure()){toast("Izin belum diberikan");return}toast(N.setDns("")?"DNS dikembalikan ke otomatis":"Gagal")};
+renderDns();
 $("uid").textContent=S.id;$("uid2").textContent=S.id;sv();wave();apply();renderFeat();renderList();readStats();
 N.apps();N.ping();setInterval(()=>{readStats();N.ping()},3000);
 </script></body></html>

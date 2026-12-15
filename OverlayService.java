@@ -1,0 +1,93 @@
+package com.optimezriff.app;
+
+import android.app.ActivityManager;
+import android.app.Service;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.graphics.PixelFormat;
+import android.graphics.drawable.GradientDrawable;
+import android.os.BatteryManager;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.WindowManager;
+import android.widget.TextView;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.util.Locale;
+
+public class OverlayService extends Service {
+    WindowManager wm;
+    TextView tv;
+    Handler h = new Handler(Looper.getMainLooper());
+    volatile long ping = -1;
+    boolean alive = true;
+    Runnable tick = new Runnable() {
+        public void run() {
+            if (!alive) return;
+            update();
+            probe();
+            h.postDelayed(this, 2000);
+        }
+    };
+
+    @Override public IBinder onBind(Intent i) { return null; }
+    @Override public int onStartCommand(Intent i, int f, int id) { return START_NOT_STICKY; }
+
+    @Override public void onCreate() {
+        super.onCreate();
+        wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+        tv = new TextView(this);
+        tv.setTextColor(0xFFE8ECF6);
+        tv.setTextSize(11);
+        tv.setPadding(22, 10, 22, 10);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xCC07090F);
+        bg.setCornerRadius(30);
+        bg.setStroke(2, 0x887C5CFF);
+        tv.setBackground(bg);
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT);
+        lp.gravity = Gravity.TOP | Gravity.START;
+        lp.x = 24; lp.y = 60;
+        try { wm.addView(tv, lp); } catch (Exception e) { stopSelf(); return; }
+        h.post(tick);
+    }
+
+    void update() {
+        ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        am.getMemoryInfo(mi);
+        Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        int pct = -1; float t = 0;
+        if (b != null) {
+            int lv = b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), sc = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+            pct = lv * 100 / sc;
+            t = b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f;
+        }
+        tv.setText(String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%",
+            ping > 0 ? ping + "ms" : "-", mi.availMem / 1073741824f, t, pct));
+    }
+
+    void probe() {
+        new Thread(() -> {
+            try (Socket s = new Socket()) {
+                long t = System.nanoTime();
+                s.connect(new InetSocketAddress("8.8.8.8", 53), 1500);
+                ping = (System.nanoTime() - t) / 1000000;
+            } catch (Exception e) { ping = -1; }
+        }).start();
+    }
+
+    @Override public void onDestroy() {
+        alive = false;
+        h.removeCallbacks(tick);
+        try { wm.removeView(tv); } catch (Exception e) { }
+        super.onDestroy();
+    }
+}
