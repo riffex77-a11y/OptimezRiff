@@ -2,76 +2,72 @@
 <html lang="id"><head><meta charset="utf-8"><title>OptimezRiff</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-@font-face{font-family:"PJS";src:url("fonts/PlusJakartaSans-Medium.ttf");font-weight:400 600}
+@font-face{font-family:"PJS";src:url("fonts/PlusJakartaSans-SemiBold.ttf");font-weight:400 600}
 @font-face{font-family:"PJS";src:url("fonts/PlusJakartaSans-Bold.ttf");font-weight:700}
 @font-face{font-family:"PJS";src:url("fonts/PlusJakartaSans-ExtraBold.ttf");font-weight:800 900}
-:root{--bg:#06070b;--p:rgba(255,255,255,.04);--ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.3);--tx:#eceff7;--mu:#8089a0;--a:#ff6a1a;--b:#ffb02e;--ag:rgba(255,106,26,.35);--as:rgba(255,106,26,.14);--g:linear-gradient(135deg,#ff6a1a,#ffb02e);--f:"PJS",system-ui,sans-serif;color-scheme:dark}
+:root{--bg:#0a0c13;--p:rgba(255,255,255,.06);--ln:rgba(255,255,255,.09);--tx:#f4f6fc;--mu:#a3abc0;--a:#ff6a1a;--b:#ffb02e;--ag:rgba(255,106,26,.35);--as:rgba(255,106,26,.16);--g:linear-gradient(135deg,#ff6a1a,#ffb02e);--f:"PJS",system-ui,sans-serif;--r:26px;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--f);-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:700 15px/1.45 var(--f);-webkit-font-smoothing:antialiased}
 button,input{font-family:inherit}
-body{background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 1px,transparent 1px 7px),radial-gradient(90% 38% at 90% -6%,var(--ag),transparent),var(--bg);padding:16px 16px 120px;min-height:100vh}
+body{background:radial-gradient(120% 42% at 50% -8%,var(--ag),transparent 72%),var(--bg);padding:18px 16px 130px;min-height:100vh}
 body.oled{background:#000}
 .pg{display:none}.pg.on{display:block}
-header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 20px}
-h1{margin:0;font-size:30px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;line-height:1}
-h1::after{content:"";display:block;width:48px;height:3px;background:var(--g);margin-top:8px;transform:skewX(-35deg)}
-.sub{color:var(--mu);font-size:13px;margin-top:6px;letter-spacing:.3px}
-.card,.hero,.game{position:relative;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
-.card::before,.hero::before,.game::before,.card::after,.hero::after,.game::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none;background:linear-gradient(45deg,transparent calc(50% - .7px),var(--ln2) 50%,transparent calc(50% + .7px))}
-.card::before,.hero::before,.game::before{right:0;top:0}
-.card::after,.hero::after,.game::after{left:0;bottom:0}
-.pill{background:var(--p);border:1px solid var(--ln);padding:8px 12px;font-size:13px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:1px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
-.pill b{color:var(--b);margin-right:6px}
-.card{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--ln);border-left:3px solid var(--a);padding:18px;margin-bottom:12px}
-.lbl{color:var(--mu);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px}
-.big{font-size:32px;font-weight:800;letter-spacing:-.5px}.big small{font-size:14px;color:var(--mu);font-weight:600;font-style:normal;letter-spacing:0}
+header{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 22px}
+h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.6px;line-height:1.1}
+.sub{color:var(--mu);font-size:14px;margin-top:4px;font-weight:600;line-height:1.45}
+.pill{background:var(--p);border:1px solid var(--ln);padding:8px 15px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--mu)}.pill b{color:var(--b);margin-right:6px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04));border:1px solid var(--ln);border-radius:var(--r);padding:20px;margin-bottom:12px;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.lbl{color:var(--mu);font-size:13px;font-weight:700;letter-spacing:.2px}
+.big{font-size:34px;font-weight:800;letter-spacing:-.6px;line-height:1.15}.big small{font-size:15px;color:var(--mu);font-weight:700;letter-spacing:0}
 .grad{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sec{font-size:14px;font-weight:800;margin:24px 2px 12px;display:flex;justify-content:space-between;align-items:center;text-transform:uppercase;letter-spacing:2px}
-.sec .sub{text-transform:none;letter-spacing:0;font-weight:600}
+.sec{font-size:18px;font-weight:800;margin:28px 2px 14px;display:flex;justify-content:space-between;align-items:center;letter-spacing:-.2px}
+.sec .sub{font-weight:700;margin:0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid .card{margin:0}
-.bar{height:5px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden;transform:skewX(-30deg)}.bar i{display:block;height:100%;background:var(--g);transition:width .6s}
-.segs{display:flex;gap:4px;margin-top:14px}.segs i{flex:1;height:6px;background:rgba(255,255,255,.08);transform:skewX(-30deg)}.segs i.f{background:var(--g)}
-.ring{position:relative;width:120px;height:120px;margin:10px auto 0}.ring svg{transform:rotate(-90deg)}.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:24px;font-weight:800}.ring small{display:block;font-size:12px;color:var(--mu);font-weight:600}
-.hero{background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.03) 22px 24px),linear-gradient(135deg,var(--as),transparent 60%),#0b0d14;border:1px solid var(--ln);border-left:3px solid var(--a);padding:20px;margin-bottom:6px;overflow:hidden}
-.hero .v{color:#a9b4d0;font-size:12px;font-weight:600;line-height:1.5;margin-top:12px}
-.wave{display:flex;gap:5px;align-items:center;height:34px}.wave i{width:6px;background:var(--g);animation:wv 1.3s ease-in-out infinite alternate}body:not([data-t="lobi"]) .wave i{animation:none}
-@keyframes wv{from{transform:skewX(-20deg) scaleY(.4)}to{transform:skewX(-20deg) scaleY(1)}}
-.opz{display:block;width:100%;margin-top:16px;border:0;padding:20px 10px;font:800 26px var(--f);letter-spacing:7px;text-indent:7px;color:#fff;background:var(--g);box-shadow:0 0 26px var(--ag);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
-.opz:active{filter:brightness(.88)}.opz:disabled{opacity:.6;box-shadow:none}
-.opl{margin-top:10px}.opl .row{padding:9px 0;gap:10px}.opl .row b{font-size:14px;text-transform:none;letter-spacing:0}.opl .row small{font-size:12px}
-.mk{flex:none;width:22px;height:22px;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(52,211,153,.15);color:#34d399}.mk.no{background:rgba(255,122,138,.15);color:#ff7a8a}
-.btn{border:0;padding:13px 20px;font:800 14px var(--f);text-transform:uppercase;letter-spacing:1.2px;color:#fff;background:var(--g);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
-.btn.s{background:rgba(255,255,255,.08);color:var(--tx)}.btn:disabled{opacity:.5}
-.game{display:flex;align-items:center;gap:14px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--ln);border-left:3px solid var(--a);padding:12px;margin-bottom:10px}
-.ico{width:58px;height:58px;background:#151a28;border:1px solid var(--ln);display:grid;place-items:center;font-weight:800;font-size:20px;overflow:hidden;flex:none;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}.ico img{width:100%;height:100%}
-.game .t{flex:1;min-width:0}.game b{font-size:19px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;letter-spacing:.6px}.game small{color:var(--mu);font-size:13px}
-.go,.gear{border:0;flex:none;clip-path:polygon(25% 0,100% 0,100% 75%,75% 100%,0 100%,0 25%)}
-.go{width:46px;height:46px;background:var(--g);color:#fff;font-size:26px;line-height:1}
-.gear{width:40px;height:40px;background:rgba(255,255,255,.08);color:var(--mu);font-size:18px}
-.empty{color:var(--mu);text-align:center;padding:36px 10px;font-size:14px;line-height:1.5}
-.chips{display:flex;gap:8px;margin-bottom:16px}.fc{border:1px solid var(--ln);background:var(--p);color:var(--mu);padding:10px 16px;font:700 13px var(--f);text-transform:uppercase;letter-spacing:1px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}.fc.on{background:var(--g);color:#fff;border-color:transparent}
-.row{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln)}.row:last-child{border:0}.row .t{flex:1}.row b{font-size:15px;display:block;text-transform:uppercase;letter-spacing:.6px}.row small{color:var(--mu);font-size:13px;line-height:1.35}
-.sw{width:54px;height:28px;background:rgba(255,255,255,.12);position:relative;border:0;flex:none;transition:.25s;transform:skewX(-14deg)}.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;background:#9aa4bd;transition:.25s}.sw.on{background:var(--g)}.sw.on::after{left:29px;background:#fff}
-.tg{font-size:11px;font-weight:800;padding:5px 10px;background:var(--as);color:var(--b);text-transform:uppercase;letter-spacing:1px}.tg.ok{background:rgba(52,211,153,.15);color:#34d399}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:4px;background:rgba(12,14,22,.98);border:1px solid var(--ln);padding:7px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
-nav button{border:0;background:none;color:var(--mu);height:48px;min-width:56px;padding:0 16px;display:flex;align-items:center;gap:8px;font:800 14px var(--f);text-transform:uppercase;letter-spacing:1px}
-nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav button span{display:none}nav button.on{background:var(--as);color:var(--b);box-shadow:inset 0 -3px 0 var(--a)}nav button.on span{display:inline}
+.bar{height:9px;background:rgba(255,255,255,.09);margin-top:14px;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);border-radius:99px;transition:width .6s}
+.segs{display:flex;gap:4px;margin-top:14px}.segs i{flex:1;height:9px;border-radius:99px;background:rgba(255,255,255,.09)}.segs i.f{background:var(--g)}
+.ring{position:relative;width:120px;height:120px;margin:10px auto 0}.ring svg{transform:rotate(-90deg)}.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:26px;font-weight:800}.ring small{display:block;font-size:12.5px;color:var(--mu);font-weight:700}
+.hero{text-align:center;background:radial-gradient(90% 70% at 50% 0%,var(--as),transparent 72%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid var(--ln);border-radius:34px;padding:26px 18px 20px;margin-bottom:6px;box-shadow:0 14px 38px rgba(0,0,0,.34)}
+.orb{position:relative;width:196px;height:196px;margin:2px auto 0;display:grid;place-items:center;border-radius:50%;border:2px solid var(--as)}
+.orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:4px solid transparent;border-top-color:var(--b);opacity:0}
+.orb.run::after{opacity:1;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.opz{width:160px;height:160px;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:800 20px var(--f);letter-spacing:1.5px;color:#fff;background:var(--g);box-shadow:0 0 0 10px var(--as),0 14px 40px var(--ag)}
+.opz svg{width:38px;height:38px;fill:#fff}.opz:active{transform:scale(.96)}.opz:disabled{opacity:.75}
+.hero .v{color:#b4bdd4;font-size:13.5px;font-weight:600;line-height:1.5;margin-top:16px}
+.shz{display:inline-flex;align-items:center;gap:8px;margin-top:14px;border:1px solid var(--ln);background:var(--p);color:var(--tx);border-radius:999px;padding:9px 16px;font:700 13.5px var(--f)}.shz i{width:9px;height:9px;border-radius:50%;background:#ff7a8a}
+.opl{margin-top:12px;text-align:left}.opl .row{padding:10px 0;gap:12px}.opl .row b{font-size:14.5px}.opl .row small{font-size:12.5px}
+.mk{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(52,211,153,.16);color:#34d399}.mk.no{background:rgba(255,122,138,.16);color:#ff7a8a}
+.btn{border:0;padding:14px 24px;border-radius:999px;font:800 14.5px var(--f);color:#fff;background:var(--g);box-shadow:0 6px 18px var(--ag)}
+.btn.s{background:rgba(255,255,255,.1);color:var(--tx);box-shadow:none}.btn:disabled{opacity:.5}.btn:active{filter:brightness(.88)}
+.game{display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04));border:1px solid var(--ln);border-radius:26px;padding:12px;margin-bottom:10px;box-shadow:0 8px 22px rgba(0,0,0,.24)}
+.ico{width:58px;height:58px;background:#171c2b;border-radius:18px;display:grid;place-items:center;font-weight:800;font-size:20px;overflow:hidden;flex:none}.ico img{width:100%;height:100%}
+.game .t{flex:1;min-width:0}.game b{font-size:18px;font-weight:800;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.game small{color:var(--mu);font-size:13.5px;font-weight:600}
+.go,.gear{border:0;flex:none;border-radius:50%}
+.go{width:48px;height:48px;background:var(--g);color:#fff;font-size:26px;line-height:1;box-shadow:0 6px 16px var(--ag)}
+.gear{width:42px;height:42px;background:rgba(255,255,255,.09);color:var(--mu);font-size:18px}
+.empty{color:var(--mu);text-align:center;padding:38px 10px;font-size:14.5px;line-height:1.55;font-weight:600}
+.chips{display:flex;gap:8px;margin-bottom:16px}.fc{border:1px solid var(--ln);background:var(--p);color:var(--mu);padding:10px 18px;border-radius:999px;font:700 14px var(--f)}.fc.on{background:var(--g);color:#fff;border-color:transparent}
+.row{display:flex;gap:14px;align-items:center;padding:15px 0;border-bottom:1px solid var(--ln)}.row:last-child{border:0}.row .t{flex:1}.row b{font-size:15.5px;font-weight:800;display:block}.row small{color:var(--mu);font-size:13.5px;line-height:1.4;font-weight:600}
+.sw{width:54px;height:32px;background:rgba(255,255,255,.14);position:relative;border:0;flex:none;border-radius:99px;transition:background .2s}.sw::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#c4cbdf;transition:left .2s}.sw.on{background:var(--g)}.sw.on::after{left:26px;background:#fff}
+.tg{font-size:12px;font-weight:800;padding:6px 12px;border-radius:99px;background:var(--as);color:var(--b)}.tg.ok{background:rgba(52,211,153,.16);color:#34d399}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:4px;background:rgba(20,23,34,.98);border:1px solid var(--ln);padding:7px;border-radius:32px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+nav button{border:0;background:none;color:var(--mu);height:50px;min-width:56px;padding:0 17px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:8px;font:800 14.5px var(--f)}
+nav button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button span{display:none}nav button.on{background:var(--as);color:var(--b)}nav button.on span{display:inline}
 .modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;z-index:9}.modal.on{display:flex}
-.sheet{background:#0e111a;border-top:2px solid var(--a);padding:18px 16px 20px;width:100%;max-height:82vh;display:flex;flex-direction:column}
-.sheet input{width:100%;background:#080a10;border:1px solid var(--ln);border-left:3px solid var(--a);color:var(--tx);padding:13px;font:500 16px var(--f);margin:10px 0 12px}
-.sheet .lst{overflow-y:auto}.sheet>div:first-child b{text-transform:uppercase;letter-spacing:1px}
-.ap{display:flex;gap:12px;align-items:center;padding:9px 4px;width:100%;background:none;border:0;color:var(--tx);text-align:left;font:700 16px var(--f)}.ap .ico{width:44px;height:44px}
-.onb{position:fixed;inset:0;z-index:30;background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 1px,transparent 1px 7px),radial-gradient(90% 38% at 90% -6%,var(--ag),transparent),var(--bg);padding:24px 16px 40px;overflow-y:auto}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#12151f;border:1px solid var(--a);border-left:4px solid var(--a);padding:10px 18px;font-weight:700;font-size:14px;display:none;z-index:40;max-width:90%;text-align:center}
-.spark{display:flex;gap:3px;align-items:flex-end;height:30px;margin-top:12px}.spark i{flex:1;background:var(--g);min-height:3px;opacity:.85}
-.wk{display:flex;gap:8px;align-items:flex-end;height:90px;margin-top:14px}.wk div{flex:1;text-align:center;font-size:11px;color:var(--mu);height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}.wk i{display:block;background:var(--g);min-height:3px}
-code{font-size:11px;color:var(--b);word-break:break-all;display:block;margin-top:8px;line-height:1.4}
+.sheet{background:#101421;border-radius:30px 30px 0 0;padding:20px 16px 22px;width:100%;max-height:82vh;display:flex;flex-direction:column}
+.sheet input{width:100%;background:#0a0d16;border:1px solid var(--ln);border-radius:18px;color:var(--tx);padding:14px 16px;font:700 16px var(--f);margin:12px 0 12px}
+.sheet .lst{overflow-y:auto}
+.ap{display:flex;gap:12px;align-items:center;padding:9px 4px;width:100%;background:none;border:0;color:var(--tx);text-align:left;font:700 16px var(--f)}.ap .ico{width:46px;height:46px;border-radius:15px}
+.onb{position:fixed;inset:0;z-index:30;background:radial-gradient(120% 42% at 50% -8%,var(--ag),transparent 72%),var(--bg);padding:24px 16px 40px;overflow-y:auto}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#161a28;border:1px solid var(--ln);border-radius:18px;padding:12px 20px;font-weight:700;font-size:14.5px;display:none;z-index:40;max-width:90%;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.spark{display:flex;gap:3px;align-items:flex-end;height:30px;margin-top:12px}.spark i{flex:1;background:var(--g);min-height:3px;opacity:.9;border-radius:3px}
+.wk{display:flex;gap:8px;align-items:flex-end;height:90px;margin-top:14px}.wk div{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--mu);height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}.wk i{display:block;background:var(--g);min-height:4px;border-radius:7px}
+code{font-size:11.5px;color:var(--b);word-break:break-all;display:block;margin-top:8px;line-height:1.45;font-weight:700}
 </style></head><body data-t="lobi">
 <div class="toast" id="toast"></div>
 
 <section class="pg" id="me">
- <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v1.4.0</div></header>
+ <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v1.5.0</div></header>
  <div class="card"><div class="lbl">ID PERANGKAT</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
   <div class="sub" style="margin-top:8px">Lisensi: Seumur hidup · Total main <b id="tot"></b></div></div>
@@ -92,15 +88,17 @@ code{font-size:11px;color:var(--b);word-break:break-all;display:block;margin-top
  <div class="grid" style="margin-top:12px"><div class="card"><div class="lbl">Baterai</div><div class="big grad" id="bp">–<small> %</small></div><div class="bar"><i id="bbar" style="width:0"></i></div></div><div class="card"><div class="lbl">Suhu</div><div class="big grad" id="bt">–</div><div class="sub" id="bq"></div></div></div>
  <div class="card" style="margin-top:12px"><div class="lbl">Jam Main 7 Hari</div><div class="wk" id="wk"></div></div>
  <div class="grid" style="margin-top:12px"><div class="card"><div class="lbl">Total Sesi</div><div class="big grad" id="s1">0</div></div><div class="card"><div class="lbl">Rata-rata</div><div class="big grad" id="s2">–</div></div></div>
- <div class="card" style="margin-top:12px"><div class="lbl">Game Favorit</div><div style="font-size:20px;font-weight:800;margin-top:6px;text-transform:uppercase" id="s3">–</div></div>
+ <div class="card" style="margin-top:12px"><div class="lbl">Game Favorit</div><div style="font-size:20px;font-weight:800;margin-top:6px;" id="s3">–</div></div>
  <div class="card" id="lastc" hidden><div class="lbl">Sesi Terakhir</div><div style="font-size:18px;font-weight:700;margin:4px 0" id="lastt"></div><div class="sub" id="lastd"></div></div>
 </section>
 
 <section class="pg on" id="lobi">
  <header><div><h1>Lobi</h1><div class="sub">By OptimezRiff</div></div><div class="pill"><b>ID</b><span id="uid2"></span></div></header>
- <div class="hero"><div class="wave" id="wave"></div>
-  <button class="opz" id="opz">OPTIMEZ</button>
-  <div class="v" id="opi"></div><div class="opl" id="opl"></div>
+ <div class="hero">
+  <div class="orb" id="orb"><button class="opz" id="opz"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span id="opt">OPTIMEZ</span></button></div>
+  <div class="v">Sampah &amp; cache · Aplikasi latar · Animasi 0 · Log 64K</div>
+  <button class="shz" id="shz"><i id="shzd"></i><span id="shzt"></span></button>
+  <div class="opl" id="opl"></div>
   <button class="btn s" id="opn" hidden style="width:100%;margin-top:10px">Kembalikan Normal</button></div>
  <button class="btn" id="resume" hidden style="width:100%;margin-top:12px"></button>
  <div class="sec"><span>Perpustakaan Game <span class="sub" id="cnt"></span></span><button class="btn s" id="addBtn" style="padding:10px 16px">+ Tambah</button></div>
@@ -128,7 +126,7 @@ code{font-size:11px;color:var(--b);word-break:break-all;display:block;margin-top
  <h1 style="margin-top:10px;font-size:34px">Siapkan<br>OptimezRiff</h1>
  <div class="sub" style="margin:14px 0 20px;font-size:14px;line-height:1.5">Beri izin sekali di awal, supaya semua fitur langsung siap dipakai tanpa muncul pop-up lagi.</div>
  <div class="card" id="perms" style="padding:4px 18px"></div>
- <div class="sub" style="margin:12px 2px;line-height:1.5">Kalau tombol izin berwarna abu atau ditolak sistem (Android 13+), buka Info Aplikasi OptimezRiff, tekan titik tiga di kanan atas, lalu pilih <b>Izinkan setelan terbatas</b>.</div>
+ <div class="sub" style="margin:12px 2px;line-height:1.5">Cara termudah: hidupkan <b>Shizuku</b> lalu tekan <b>Izinkan Semua</b>, semua izin diberikan otomatis. Tanpa Shizuku, beri izin satu per satu. Kalau ditolak sistem (Android 13+), buka Info Aplikasi, titik tiga kanan atas, pilih <b>Izinkan setelan terbatas</b>.</div>
  <button class="btn" id="permAll" style="width:100%;margin-top:14px">Izinkan Semua</button>
  <button class="btn s" id="permGo" style="width:100%;margin-top:10px">Masuk ke Aplikasi</button></div></div>
 <div class="modal" id="pf"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px" id="pft"></b><button class="btn s" id="pfc" style="padding:8px 14px">Tutup</button></div><div class="sub" style="margin-top:4px">Profil ini otomatis aktif saat tombol › ditekan</div><div id="pfr"></div><button class="btn s" id="pfdel" style="margin-top:12px;color:#ff7a8a">Hapus dari Lobi</button></div></div>
@@ -140,7 +138,6 @@ const N=window.Native||{ // pratinjau di browser
  launch:()=>true,clean:()=>12,ping:()=>setTimeout(()=>onPing(15+Math.floor(Math.random()*30)),200),awake:()=>{}};
 let S={id:Math.random().toString(16).slice(2,10),games:[],lab:{lat:false,mon:true,clean:true,awake:false,oled:false},last:null,play:null};
 try{const r=localStorage.getItem("optimezriff2");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-S.lab=Object.assign({opJunk:true,opBg:true,opAnim:true,opLog:true,opScan:false},S.lab);
 const sv=()=>{try{localStorage.setItem("optimezriff2",JSON.stringify(S))}catch(e){}};
 let ST={},hist=[],ping=-1,APPS=[],filt="all";
 const toast=t=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2400)};
@@ -151,13 +148,7 @@ const FEATS=[
  {k:"mon",c:"cfg",n:"Monitor Sesi",d:"Catat durasi, RAM, dan ping setiap kali selesai bermain"},
  {k:"clean",c:"cfg",n:"Pembersih RAM Otomatis",d:"Tutup aplikasi latar belakang sebelum game dibuka"},
  {k:"awake",c:"vis",n:"Layar Selalu Menyala",d:"Cegah layar mati saat OptimezRiff terbuka"},
- {k:"opJunk",c:"cfg",n:"OPTIMEZ · Hapus Sampah",d:"Kosongkan cache aplikasi ini dan paksa sistem membuang cache aplikasi lain"},
- {k:"opBg",c:"cfg",n:"OPTIMEZ · Tutup Aplikasi Latar",d:"Hentikan proses latar belakang agar RAM lega"},
- {k:"opAnim",c:"cfg",n:"OPTIMEZ · Skala Animasi 0",d:"Matikan animasi jendela, transisi, dan animator sistem (butuh izin ADB)"},
- {k:"opLog",c:"cfg",n:"OPTIMEZ · Buffer Log 64K",d:"Kecilkan buffer logcat dari 256K ke 64K (butuh izin READ_LOGS lewat ADB)"},
- {k:"opScan",c:"cfg",n:"OPTIMEZ · Matikan Pemindaian Latar",d:"Hentikan scan Wi-Fi dan Bluetooth saat tidak dipakai. Akurasi lokasi bisa sedikit turun (butuh izin ADB)"},
  {k:"oled",c:"vis",n:"Mode Hitam Pekat",d:"Latar hitam murni, hemat daya di layar OLED"}];
-function wave(){const h=[10,22,34,18,28,12,30,20,8,24,14,32,16,26,10,20];$("wave").innerHTML=h.map((x,i)=>`<i style="height:${x}px;animation-delay:${(i*0.09).toFixed(2)}s"></i>`).join("")}
 function readStats(){try{ST=JSON.parse(N.stats())}catch(e){ST={}}
  const rp=ST.ramT?Math.round((1-ST.ramA/ST.ramT)*100):0, sp=ST.stT?Math.round((1-ST.stF/ST.stT)*100):0;
  $("model").textContent=(ST.model||"")+(ST.cores?" · "+ST.cores+" inti":"");
@@ -191,16 +182,18 @@ function renderApps(){const q=$("q").value.toLowerCase(),l=$("apps");
  l.innerHTML=a.length?"":'<div class="empty">'+(APPS.length?"Tidak ada aplikasi yang cocok":"Memuat aplikasi…")+"</div>";
  a.forEach(x=>{const b=document.createElement("button");b.className="ap";b.innerHTML=`<div class="ico">${x.i?`<img src="${x.i}">`:""}</div><span></span>`;b.lastChild.textContent=x.n;
   b.onclick=()=>{S.games.push({p:x.p,n:x.n,m:0});sv();$("modal").classList.remove("on");renderList();toast(x.n+" ditambahkan")};l.appendChild(b)})}
-function launch(g){
- readStats();const before=ST.ramA||0,p=Object.assign({clean:false,dnd:false,ovl:false,hz:false,br:false,brk:false},g.pf||{}),ap={};
+function launch(g,skip){
+ if(((g.pf||{}).opz)&&!skip){PL=g;toast("OPTIMEZ berjalan…");runOpz();return}
+ readStats();const before=ST.ramA||0,p=Object.assign({clean:false,opz:false,gm:false,dnd:false,ovl:false,hz:false,br:false,brk:false},g.pf||{}),ap={};
  if(S.lab.clean||p.clean){try{N.clean()}catch(e){}}
+ if(p.gm&&shzS()===2){N.gameMode(g.p,true);ap.gm=g.p}
  if(p.dnd&&N.hasDnd()){N.dnd(true);ap.dnd=true}
  if(p.br&&N.canWrite()){try{ap.br=N.getBright();N.setBright(255,0)}catch(e){}}
  if(p.hz&&N.canWrite()){const m=N.maxHz();N.setHz(m,m);ap.hz=true}
  if(p.ovl&&N.canOverlay()){N.overlay(true,p.brk?45:0);ap.ovl=true}
  if(!N.launch(g.p)){toast("Tidak bisa membuka "+g.n);undo(ap);return}
  S.lastG=g.p;S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv()}
-function undo(ap){if(ap.ovl)N.overlay(false,0);if(ap.dnd)N.dnd(false);
+function undo(ap){if(ap.gm)try{N.gameMode(ap.gm,false)}catch(e){}if(ap.ovl)N.overlay(false,0);if(ap.dnd)N.dnd(false);
  if(ap.br){try{const b=JSON.parse(ap.br);N.setBright(b.v,b.m)}catch(e){}}
  if(ap.hz){if(S.lab.hz){const m=N.maxHz();N.setHz(m,m)}else N.setHz(0,N.maxHz())}}
 function back(){if(!S.play)return;const p=S.play;S.play=null;undo(p.ap||{});
@@ -213,7 +206,7 @@ function renderLast(){const l=S.last,c=$("lastc");c.hidden=!(S.lab.mon&&l);if(c.
 function renderFeat(){$("feat").innerHTML="";let on=0;
  FEATS.forEach(f=>{if(S.lab[f.k])on++;if(filt!=="all"&&f.c!==filt)return;
   const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${f.n}</b><small>${f.d}</small></div><button class="sw ${S.lab[f.k]?"on":""}" aria-label="${f.n}"></button>`;
-  r.querySelector(".sw").onclick=()=>{S.lab[f.k]=!S.lab[f.k];sv();apply();renderFeat();onPing(ping);opInfo()};$("feat").appendChild(r)});
+  r.querySelector(".sw").onclick=()=>{S.lab[f.k]=!S.lab[f.k];sv();apply();renderFeat();onPing(ping)};$("feat").appendChild(r)});
  $("labst").textContent=on+" aktif";if($("dnsc"))$("dnsc").hidden=filt==="vis"}
 function apply(){document.body.classList.toggle("oled",!!S.lab.oled);try{N.awake(!!S.lab.awake)}catch(e){}renderLast()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
@@ -221,30 +214,39 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.query
 document.querySelectorAll(".fc").forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll(".fc").forEach(x=>x.classList.toggle("on",x===b));renderFeat()});
 $("addBtn").onclick=()=>{$("q").value="";$("modal").classList.add("on");renderApps()};
 $("close").onclick=()=>$("modal").classList.remove("on");$("q").oninput=renderApps;
-const OPZ=[["opJunk","Hapus sampah"],["opBg","Tutup app latar"],["opAnim","Animasi 0"],["opLog","Log 64K"],["opScan","Matikan scan latar"]];
-const OPL={opJunk:"Sampah & cache",opBg:"Aplikasi latar",opAnim:"Skala animasi",opLog:"Buffer log",opScan:"Pemindaian latar"};
-function opInfo(){const a=OPZ.filter(x=>S.lab[x[0]]).map(x=>x[1]);$("opi").textContent=a.length?a.join(" · "):"Belum ada aksi aktif. Atur di Game-Labs.";
- const ap=S.opt&&S.opt.ap||{};$("opn").hidden=!(ap.opAnim||ap.opLog||ap.opScan)}
+const OPL={opJunk:"Sampah & cache",opBg:"Aplikasi latar",opAnim:"Skala animasi",opLog:"Buffer log"};
+let PL=null;
+function opInfo(){const ap=S.opt&&S.opt.ap||{};$("opn").hidden=!(ap.opAnim||ap.opLog)}
 function opRows(r){$("opl").innerHTML="";r.forEach(x=>{const d=document.createElement("div");d.className="row";
  d.innerHTML='<span class="mk"></span><div class="t"><b></b><small></small></div>';const m=d.querySelector(".mk");m.textContent=x.ok?"✓":"✕";m.className="mk"+(x.ok?"":" no");
  d.querySelector("b").textContent=OPL[x.k]||x.k;d.querySelector("small").textContent=x.d;$("opl").appendChild(d)})}
-$("opz").onclick=()=>{const cfg={};OPZ.forEach(x=>cfg[x[0]]=!!S.lab[x[0]]);
- if(!Object.values(cfg).some(Boolean)){toast("Aktifkan minimal satu aksi di Game-Labs");return}
- $("opz").disabled=true;$("opz").textContent="MEMPROSES…";$("opl").innerHTML="";
- try{N.optimez(JSON.stringify(cfg))}catch(e){onOptimez({r:[],err:1})}};
-window.onOptimez=o=>{$("opz").disabled=false;$("opz").textContent="OPTIMEZ";
- if(o.err||!o.r.length){toast("Optimasi gagal dijalankan");return}
+function runOpz(){$("opz").disabled=true;$("opt").textContent="MEMPROSES";$("orb").classList.add("run");$("opl").innerHTML="";
+ try{N.optimez(JSON.stringify({opJunk:1,opBg:1,opAnim:1,opLog:1}))}catch(e){onOptimez({r:[],err:1})}}
+$("opz").onclick=runOpz;
+window.onOptimez=o=>{$("opz").disabled=false;$("opt").textContent="OPTIMEZ";$("orb").classList.remove("run");
+ const g=PL;PL=null;
+ if(o.err||!o.r.length){toast("Optimasi gagal dijalankan");if(g)launch(g,true);return}
  opRows(o.r);const ok=o.r.filter(x=>x.ok).length;
- S.opt=S.opt||{ap:{}};o.r.forEach(x=>{if(x.ok&&(x.k==="opAnim"||x.k==="opLog"||x.k==="opScan"))S.opt.ap[x.k]=true});S.opt.t=Date.now();sv();
- const row=document.createElement("div");row.className="sub";row.style.marginTop="6px";
+ S.opt=S.opt||{ap:{}};o.r.forEach(x=>{if(x.ok&&(x.k==="opAnim"||x.k==="opLog"))S.opt.ap[x.k]=true});S.opt.t=Date.now();sv();
+ const row=document.createElement("div");row.className="sub";row.style.cssText="margin-top:6px;text-align:center";
  row.textContent="RAM kosong "+gb(o.ramB)+" → "+gb(o.ramA)+" GB";$("opl").appendChild(row);
- opInfo();readStats();toast("OPTIMEZ selesai · "+ok+"/"+o.r.length+" aksi berhasil")};
+ opInfo();readStats();toast("OPTIMEZ selesai · "+ok+"/"+o.r.length+" aksi berhasil");
+ if(g)setTimeout(()=>launch(g,true),500)};
 $("opn").onclick=()=>{const ap=S.opt&&S.opt.ap||{};try{N.normal(JSON.stringify(ap))}catch(e){}};
 window.onNormal=o=>{const ap=(S.opt&&S.opt.ap)||{};o.r.forEach(x=>{if(x.ok)delete ap[x.k]});sv();opRows(o.r);opInfo();
  toast(o.r.length&&o.r.every(x=>x.ok)?"Pengaturan dikembalikan normal":"Sebagian gagal dikembalikan")};
+// ---- Shizuku ----
+const SHZ=["Shizuku belum aktif · ketuk","Izinkan Shizuku · ketuk","Shizuku siap"],DOT=["#ff7a8a","#ffb02e","#34d399"];let shzAuto=false;
+function shzS(){try{return N.shz()}catch(e){return 0}}
+function renderShz(){const s=shzS();$("shzt").textContent=SHZ[s];$("shzd").style.background=DOT[s];
+ if(s===2&&!shzAuto){shzAuto=true;try{if(!(N.canOverlay()&&N.canWrite()&&N.hasDnd()&&N.hasSecure()))N.shzGrant()}catch(e){}}
+ return s}
+$("shz").onclick=()=>{const s=renderShz();if(s<2){try{N.shzAsk()}catch(e){}}else{try{N.shzGrant()}catch(e){}toast("Memberi izin otomatis…")}};
+window.onShz=o=>{const ok=o.r.filter(x=>x.ok).length;$("permAll").disabled=false;renderPerm();renderDns();if(o.r.length)toast("Izin otomatis: "+ok+"/"+o.r.length+" berhasil")};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(renderShz,300)});
 $("copy").onclick=()=>{try{navigator.clipboard.writeText(S.id).then(()=>toast("ID disalin"),()=>toast(S.id))}catch(e){toast(S.id)}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)back()});addEventListener("focus",back);
-const MK={optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan"},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup"},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5}',canOverlay:()=>false,askOverlay:()=>{},overlay:()=>{},hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
+const MK={shz:()=>1,shzAsk:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan"},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup"},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5}',canOverlay:()=>false,askOverlay:()=>{},overlay:()=>{},hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
 for(const k in MK)if(!N[k])N[k]=MK[k];
 function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  $("bp").innerHTML=(b.pct??"–")+"<small> %</small>";$("bbar").style.width=(b.pct||0)+"%";
@@ -252,11 +254,12 @@ function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  const d=[],L=["M","S","S","R","K","J","S"];for(let i=6;i>=0;i--){const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-i);d.push({s:+x,l:L[x.getDay()],m:0})}
  (S.sessions||[]).forEach(e=>{const k=d.find(x=>e.t>=x.s&&e.t<x.s+864e5);if(k)k.m+=e.m});
  const mx=Math.max(30,...d.map(x=>x.m));$("wk").innerHTML=d.map(x=>`<div><i style="height:${x.m/mx*70}px"></i>${x.l}</div>`).join("")}
-function openPf(g,i){const p=g.pf=Object.assign({clean:false,dnd:false,ovl:false,hz:false,br:false,brk:false},g.pf||{});$("pft").textContent=g.n;
- const R=[["clean","Bersihkan RAM","Tutup aplikasi latar belakang sebelum game dibuka"],["dnd","Jangan Ganggu","Blokir notifikasi selama bermain (butuh izin)"],["ovl","Overlay Monitor","Ping, RAM, suhu, dan baterai di atas game"],["brk","Pengingat Istirahat","Overlay memberi tanda setelah 45 menit bermain"],["br","Kecerahan Maksimal","Naikkan kecerahan selama bermain, lalu dikembalikan"],["hz","Refresh Rate Maksimal","Kunci layar ke refresh rate tertinggi selama bermain"]];
+function openPf(g,i){const p=g.pf=Object.assign({clean:false,opz:false,gm:false,dnd:false,ovl:false,hz:false,br:false,brk:false},g.pf||{});$("pft").textContent=g.n;
+ const R=[["opz","OPTIMEZ Otomatis","Jalankan OPTIMEZ penuh sebelum game dibuka"],["gm","Mode Game Performa","Minta Android memakai Game Mode performa (Android 12+, butuh Shizuku)"],["clean","Bersihkan RAM","Tutup aplikasi latar belakang sebelum game dibuka"],["dnd","Jangan Ganggu","Blokir notifikasi selama bermain (butuh izin)"],["ovl","Overlay Monitor","Ping, RAM, suhu, dan baterai di atas game"],["brk","Pengingat Istirahat","Overlay memberi tanda setelah 45 menit bermain"],["br","Kecerahan Maksimal","Naikkan kecerahan selama bermain, lalu dikembalikan"],["hz","Refresh Rate Maksimal","Kunci layar ke refresh rate tertinggi selama bermain"]];
  const box=$("pfr");box.innerHTML="";
  R.forEach(([k,n,d])=>{const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${n}</b><small>${d}</small></div><button class="sw ${p[k]?"on":""}" aria-label="${n}"></button>`;
   r.querySelector(".sw").onclick=e=>{p[k]=!p[k];e.target.classList.toggle("on",p[k]);
+   if(p[k]&&k==="gm"&&shzS()<2){try{N.shzAsk()}catch(e){}toast("Mode Game butuh Shizuku aktif")}
    if(p[k]&&k==="dnd"&&!N.hasDnd()){N.askDnd();toast("Beri akses OptimezRiff, lalu kembali")}
    if(p[k]&&k==="ovl"&&!N.canOverlay()){N.askOverlay();toast("Izinkan tampil di atas aplikasi lain, lalu kembali")}
    if(p[k]&&(k==="br"||k==="hz")&&!N.canWrite()){N.askWrite();toast("Izinkan ubah setelan sistem, lalu kembali")}
@@ -266,7 +269,7 @@ $("pfc").onclick=()=>$("pf").classList.remove("on");
 let DNSR=[];
 window.onDns=a=>{DNSR=a.sort((x,y)=>(x.ms<0?1e9:x.ms)-(y.ms<0?1e9:y.ms));$("dnst").disabled=false;$("dnst").textContent="Tes DNS";renderDns()};
 function renderDns(){const ok=N.hasSecure();
- $("dnss").innerHTML=ok?"Izin siap. Pilih DNS tercepat lalu tekan Pakai.":"Butuh izin sekali lewat komputer (ADB) atau terminal Shizuku. Izin ini juga dipakai OPTIMEZ untuk animasi, pemindaian latar, dan buffer log:<code>pm grant com.optimezriff.app android.permission.WRITE_SECURE_SETTINGS</code><code>pm grant com.optimezriff.app android.permission.READ_LOGS</code>";
+ $("dnss").innerHTML=ok?"Izin siap. Pilih DNS tercepat lalu tekan Pakai.":"Izin DNS diberikan otomatis oleh Shizuku. Hidupkan Shizuku di Lobi lalu tekan Izinkan Semua. Alternatif manual lewat ADB:<code>pm grant com.optimezriff.app android.permission.WRITE_SECURE_SETTINGS</code>";
  const l=$("dnsl");l.innerHTML="";
  DNSR.forEach((r,i)=>{const d=document.createElement("div");d.className="row";d.innerHTML='<div class="t"><b></b><small></small></div><button class="btn s" style="padding:9px 14px">Pakai</button>';
   d.querySelector("b").textContent=r.n+(i===0&&r.ms>0?" · tercepat":"");d.querySelector("small").textContent=r.ms>0?r.ms+" ms":"Tidak terjangkau";
@@ -280,7 +283,7 @@ const PAL=[["Riff","#7c5cff","#22d3ee"],["Api","#ff6a1a","#ffb02e"],["Hutan","#1
 function applyAcc(){const c=PAL[(S.acc??1)],st=document.documentElement.style;
  st.setProperty("--a",c[1]);st.setProperty("--b",c[2]);st.setProperty("--ag",rg(c[1],.35));st.setProperty("--as",rg(c[1],.14));st.setProperty("--g",`linear-gradient(135deg,${c[1]},${c[2]})`);
  document.querySelectorAll("#gr stop").forEach((s,i)=>s.setAttribute("stop-color",c[i+1]));
- $("pal").innerHTML=PAL.map((x,i)=>`<button aria-label="${x[0]}" data-i="${i}" style="width:38px;height:38px;transform:skewX(-12deg);border:2px solid ${i===((S.acc??1))?"#fff":"transparent"};background:linear-gradient(135deg,${x[1]},${x[2]})"></button>`).join("");
+ $("pal").innerHTML=PAL.map((x,i)=>`<button aria-label="${x[0]}" data-i="${i}" style="width:40px;height:40px;border-radius:50%;border:3px solid ${i===((S.acc??1))?"#fff":"transparent"};background:linear-gradient(135deg,${x[1]},${x[2]})"></button>`).join("");
  $("pal").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.acc=+b.dataset.i;sv();applyAcc()})}
 const _rl=renderList;renderList=function(){_rl();renderResume();try{N.shortcuts(JSON.stringify(S.games.slice(0,4).map(g=>({p:g.p,n:g.n}))))}catch(e){}};
 window.openGame=pkg=>{const g=S.games.find(x=>x.p===pkg);if(g)launch(g);else toast("Game belum ada di Lobi")};
@@ -298,10 +301,11 @@ const _re=renderExtra;renderExtra=function(){_re();const ss=S.sessions||[],tm=ss
  ss.forEach(e=>by[e.n]=(by[e.n]||0)+e.m);const top=Object.keys(by).sort((a,b)=>by[b]-by[a])[0];
  $("s1").textContent=ss.length;$("s2").textContent=ss.length?fmt(Math.round(tm/ss.length)):"–";$("s3").textContent=top?top+" · "+fmt(by[top]):"Belum ada sesi"};
 const PERMS=[
+ {n:"Shizuku",d:"Satu izin untuk semuanya: OPTIMEZ penuh dan izin lain diberikan otomatis",ok:()=>shzS()===2,ask:()=>N.shzAsk()},
  {n:"Tampil di Atas Aplikasi",d:"Overlay ping, RAM, suhu, dan baterai saat bermain",ok:()=>N.canOverlay(),ask:()=>N.askOverlay()},
  {n:"Akses Jangan Ganggu",d:"Blokir notifikasi otomatis selama bermain",ok:()=>N.hasDnd(),ask:()=>N.askDnd()},
  {n:"Ubah Setelan Sistem",d:"Kecerahan dan refresh rate per game",ok:()=>N.canWrite(),ask:()=>N.askWrite()},
- {n:"Izin Lanjutan (opsional)",d:"Untuk OPTIMEZ penuh (animasi, log) dan ganti DNS. Perlu perintah ADB atau Shizuku, lihat Game-Labs",ok:()=>N.hasSecure(),ask:null}];
+ {n:"Izin Sistem (otomatis)",d:"Untuk animasi, log, dan ganti Private DNS. Diberikan Shizuku sendiri",ok:()=>N.hasSecure(),ask:null}];
 const ASKED=new Set();
 function renderPerm(){const box=$("perms");box.innerHTML="";
  PERMS.forEach(p=>{const ok=p.ok(),r=document.createElement("div");r.className="row";r.innerHTML='<div class="t"><b></b><small></small></div>';
@@ -309,13 +313,13 @@ function renderPerm(){const box=$("perms");box.innerHTML="";
   const b=document.createElement(!ok&&p.ask?"button":"span");
   if(ok){b.className="tg ok";b.textContent="Aktif"}else if(p.ask){b.className="btn s";b.style.padding="9px 14px";b.textContent="Izinkan";b.onclick=()=>{ASKED.add(p.n);p.ask()}}else{b.className="tg";b.textContent="Opsional"}
   r.appendChild(b);box.appendChild(r)});
- $("permAll").hidden=!PERMS.slice(0,3).some(p=>!p.ok())}
-function nextPerm(){const p=PERMS.slice(0,3).find(x=>!x.ok()&&!ASKED.has(x.n));if(p){ASKED.add(p.n);p.ask()}else{S.chain=false;sv();renderPerm()}}
+ $("permAll").hidden=!PERMS.slice(0,4).some(p=>!p.ok())}
+function nextPerm(){const p=PERMS.slice(1,4).find(x=>!x.ok()&&!ASKED.has(x.n));if(p){ASKED.add(p.n);p.ask()}else{S.chain=false;sv();renderPerm()}}
 function showOnb(){ASKED.clear();renderPerm();$("onb").hidden=false}
-$("permAll").onclick=()=>{S.chain=true;ASKED.clear();nextPerm()};
+$("permAll").onclick=()=>{if(shzS()===2){$("permAll").disabled=true;try{N.shzGrant()}catch(e){$("permAll").disabled=false}return}S.chain=true;ASKED.clear();nextPerm()};
 $("permGo").onclick=()=>{S.onb=true;S.chain=false;sv();$("onb").hidden=true;renderDns()};
 $("permBtn").onclick=showOnb;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("onb").hidden){renderPerm();if(S.chain)setTimeout(nextPerm,600)}});
-$("uid").textContent=S.id;$("uid2").textContent=S.id;sv();wave();apply();renderFeat();renderList();readStats();applyAcc();opInfo();if(!S.onb)showOnb();
+$("uid").textContent=S.id;$("uid2").textContent=S.id;sv();apply();renderFeat();renderList();readStats();applyAcc();opInfo();renderShz();if(!S.onb)showOnb();
 N.apps();N.ping();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{if(document.hidden||document.body.dataset.t!=="me")return;readStats();N.ping()},3000);
 </script></body></html>

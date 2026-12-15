@@ -43,6 +43,7 @@ import java.util.Locale;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import org.json.JSONArray;
+import rikka.shizuku.Shizuku;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
@@ -168,13 +169,66 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public int clean() { return killBg(); }
 
+        // ===== SHIZUKU =====
+        int shzState() {
+            try {
+                if (!Shizuku.pingBinder()) return 0;
+                return Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED ? 2 : 1;
+            } catch (Throwable t) { return 0; }
+        }
+
+        @JavascriptInterface public int shz() { return shzState(); }
+
+        @JavascriptInterface public void shzAsk() {
+            try {
+                if (Shizuku.pingBinder()) {
+                    if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) Shizuku.requestPermission(77);
+                    return;
+                }
+            } catch (Throwable t) { }
+            Intent i = getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api");
+            if (i == null) i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/"));
+            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+
+        @JavascriptInterface public void shzGrant() {
+            new Thread(() -> {
+                JSONArray r = new JSONArray();
+                try {
+                    if (shzState() == 2) {
+                        String p = getPackageName();
+                        String[][] c = {
+                            {"WRITE_SECURE_SETTINGS", "pm grant " + p + " android.permission.WRITE_SECURE_SETTINGS"},
+                            {"SYSTEM_ALERT_WINDOW", "appops set " + p + " SYSTEM_ALERT_WINDOW allow"},
+                            {"WRITE_SETTINGS", "appops set " + p + " WRITE_SETTINGS allow"},
+                            {"DND", "cmd notification allow_dnd " + p}};
+                        for (String[] x : c) {
+                            Sh s = run(x[1]);
+                            r.put(st(x[0], s.rc == 0, s.out.trim()));
+                        }
+                    }
+                    JSONObject o = new JSONObject();
+                    o.put("r", r);
+                    js("onShz(" + o + ")");
+                } catch (Exception e) { js("onShz({\"r\":[]})"); }
+            }).start();
+        }
+
         // ===== OPTIMEZ =====
         class Sh { int rc = -1; String out = ""; }
 
-        Sh sh(String... cmd) {
+        // Jalankan perintah shell: lewat Shizuku bila siap, kalau tidak sebagai aplikasi biasa
+        Sh run(String line) {
             Sh r = new Sh();
             try {
-                Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+                Process p;
+                if (shzState() == 2) {
+                    java.lang.reflect.Method m = Shizuku.class.getDeclaredMethod("newProcess", String[].class, String[].class, String.class);
+                    m.setAccessible(true);
+                    p = (Process) m.invoke(null, new Object[]{new String[]{"sh", "-c", line + " 2>&1"}, null, null});
+                } else {
+                    p = new ProcessBuilder("sh", "-c", line + " 2>&1").start();
+                }
                 StringBuilder sb = new StringBuilder();
                 try (InputStream in = p.getInputStream()) {
                     byte[] b = new byte[512]; int k;
@@ -183,7 +237,7 @@ public class MainActivity extends Activity {
                 r.rc = p.waitFor();
                 r.out = sb.toString();
                 p.destroy();
-            } catch (Exception e) { r.out = String.valueOf(e.getMessage()); }
+            } catch (Throwable e) { r.out = String.valueOf(e.getMessage()); }
             return r;
         }
 
@@ -212,7 +266,7 @@ public class MainActivity extends Activity {
             return n;
         }
 
-        // Android 8+: meminta ruang besar membuat sistem membuang cache semua aplikasi
+        // Tanpa Shizuku (Android 8+): meminta ruang besar membuat sistem membuang cache semua aplikasi
         boolean trimSystemCache() {
             if (Build.VERSION.SDK_INT < 26) return false;
             File f = new File(getCacheDir(), "trim.tmp");
@@ -233,74 +287,59 @@ public class MainActivity extends Activity {
             long before = freeBytes();
             wipe(getCacheDir());
             wipe(getExternalCacheDir());
-            boolean sys = trimSystemCache();
+            boolean sys = shzState() == 2 ? run("pm trim-caches 999G").rc == 0 : trimSystemCache();
+            try { Thread.sleep(400); } catch (InterruptedException e) { }
             long freed = Math.max(0, freeBytes() - before);
             String d = freed > 1048576 ? (freed / 1048576) + " MB sampah dibersihkan" : "Sudah bersih";
-            if (!sys) d += " (cache aplikasi lain tidak bisa dipangkas)";
+            if (!sys) d += " (cache aplikasi lain tidak terjangkau)";
             JSONObject o = st("opJunk", true, d);
             o.put("freed", freed);
             return o;
         }
 
+        JSONObject bg() throws Exception {
+            int n = killBg();
+            if (shzState() == 2) run("am kill-all");
+            return st("opBg", true, n + " aplikasi latar ditutup");
+        }
+
         String[] ANIM = {Settings.Global.WINDOW_ANIMATION_SCALE, Settings.Global.TRANSITION_ANIMATION_SCALE, Settings.Global.ANIMATOR_DURATION_SCALE};
 
-        JSONObject anim() throws Exception {
-            ContentResolver cr = getContentResolver();
-            try {
-                for (String k : ANIM) {
-                    remember("a_" + k, Settings.Global.getFloat(cr, k, 1f));
-                    Settings.Global.putFloat(cr, k, 0f);
-                }
-                return st("opAnim", true, "Animasi jendela, transisi, dan animator = 0x");
-            } catch (SecurityException e) {
-                return st("opAnim", false, "Butuh izin WRITE_SECURE_SETTINGS lewat ADB (lihat Game-Labs)");
+        boolean putAnim(String k, float v) {
+            if (shzState() == 2) run("settings put global " + k + " " + v);
+            else {
+                try { Settings.Global.putFloat(getContentResolver(), k, v); } catch (SecurityException e) { return false; }
             }
+            return Settings.Global.getFloat(getContentResolver(), k, -1f) == v;
+        }
+
+        JSONObject anim() throws Exception {
+            boolean ok = true;
+            for (String k : ANIM) {
+                remember("a_" + k, Settings.Global.getFloat(getContentResolver(), k, 1f));
+                ok &= putAnim(k, 0f);
+            }
+            return st("opAnim", ok, ok ? "Animasi jendela, transisi, dan animator = 0x" : "Butuh Shizuku agar animasi bisa dimatikan");
         }
 
         boolean restoreAnim() {
-            ContentResolver cr = getContentResolver();
-            try {
-                for (String k : ANIM) {
-                    Settings.Global.putFloat(cr, k, pr().getFloat("a_" + k, 1f));
-                    pr().edit().remove("a_" + k).apply();
-                }
-                return true;
-            } catch (SecurityException e) { return false; }
+            boolean ok = true;
+            for (String k : ANIM) {
+                ok &= putAnim(k, pr().getFloat("a_" + k, 1f));
+                pr().edit().remove("a_" + k).apply();
+            }
+            return ok;
         }
 
         boolean logIs(String kb) {
-            String o = sh("logcat", "-g").out.toLowerCase(Locale.US);
+            String o = run("logcat -g").out.toLowerCase(Locale.US);
             return o.contains("ring buffer is " + kb + " kib") || o.contains("ring buffer is " + kb + "kb");
         }
 
         JSONObject logBuf() throws Exception {
-            Sh r = sh("logcat", "-G", "64K");
-            if (logIs("64") || (r.rc == 0 && sh("logcat", "-g").out.trim().isEmpty()))
-                return st("opLog", true, "Buffer log = 64K");
-            return st("opLog", false, "Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)");
-        }
-
-        JSONObject scan() throws Exception {
-            ContentResolver cr = getContentResolver();
-            try {
-                remember("s_wifi", Settings.Global.getInt(cr, "wifi_scan_always_enabled", 1));
-                remember("s_ble", Settings.Global.getInt(cr, "ble_scan_always_enabled", 1));
-                Settings.Global.putInt(cr, "wifi_scan_always_enabled", 0);
-                Settings.Global.putInt(cr, "ble_scan_always_enabled", 0);
-                return st("opScan", true, "Pemindaian Wi-Fi dan Bluetooth latar dimatikan");
-            } catch (SecurityException e) {
-                return st("opScan", false, "Butuh izin WRITE_SECURE_SETTINGS lewat ADB (lihat Game-Labs)");
-            }
-        }
-
-        boolean restoreScan() {
-            ContentResolver cr = getContentResolver();
-            try {
-                Settings.Global.putInt(cr, "wifi_scan_always_enabled", (int) pr().getFloat("s_wifi", 1));
-                Settings.Global.putInt(cr, "ble_scan_always_enabled", (int) pr().getFloat("s_ble", 1));
-                pr().edit().remove("s_wifi").remove("s_ble").apply();
-                return true;
-            } catch (SecurityException e) { return false; }
+            run("logcat -G 64K");
+            boolean ok = logIs("64");
+            return st("opLog", ok, ok ? "Buffer log = 64K" : "Butuh Shizuku agar buffer log bisa diubah");
         }
 
         @JavascriptInterface public void optimez(String cfg) {
@@ -313,10 +352,9 @@ public class MainActivity extends Activity {
                     long ramB = mi.availMem;
                     JSONArray r = new JSONArray();
                     if (c.optBoolean("opJunk")) r.put(junk());
-                    if (c.optBoolean("opBg")) r.put(st("opBg", true, killBg() + " aplikasi latar ditutup"));
+                    if (c.optBoolean("opBg")) r.put(bg());
                     if (c.optBoolean("opAnim")) r.put(anim());
                     if (c.optBoolean("opLog")) r.put(logBuf());
-                    if (c.optBoolean("opScan")) r.put(scan());
                     try { Thread.sleep(700); } catch (InterruptedException e) { }
                     am.getMemoryInfo(mi);
                     JSONObject o = new JSONObject();
@@ -333,14 +371,24 @@ public class MainActivity extends Activity {
                     JSONArray r = new JSONArray();
                     if (c.optBoolean("opAnim")) r.put(st("opAnim", restoreAnim(), "Skala animasi dikembalikan"));
                     if (c.optBoolean("opLog")) {
-                        sh("logcat", "-G", "256K");
+                        run("logcat -G 256K");
                         r.put(st("opLog", logIs("256"), "Buffer log kembali 256K"));
                     }
-                    if (c.optBoolean("opScan")) r.put(st("opScan", restoreScan(), "Pemindaian latar dikembalikan"));
                     JSONObject o = new JSONObject();
                     o.put("r", r);
                     js("onNormal(" + o + ")");
                 } catch (Exception e) { js("onNormal({\"r\":[]})"); }
+            }).start();
+        }
+
+        // Game Mode (Android 12+), upaya terbaik lewat Shizuku
+        @JavascriptInterface public void gameMode(String pkg, boolean on) {
+            if (shzState() != 2 || !pkg.matches("[A-Za-z0-9_.]+")) return;
+            new Thread(() -> {
+                if (on) {
+                    Sh r = run("cmd game set --mode performance " + pkg);
+                    if (r.rc != 0 || r.out.toLowerCase(Locale.US).contains("unknown")) run("cmd game mode performance " + pkg);
+                } else run("cmd game reset " + pkg);
             }).start();
         }
 
