@@ -2,8 +2,11 @@
 Game lobby dan monitor performa untuk Android.
 
 ## Baru di 2.7.0
-- **Tombol LIST ON / LIST OFF** di Perpustakaan Game (Lobi). Matikan untuk menyembunyikan seluruh daftar game, bar pencarian, dan tombol Tambah; Lobi jadi ringkas dan hanya menyisakan kartu "List dimatikan" bergaya ROG (ketuk kartu atau tombol untuk menghidupkan lagi). Muncul banner ROG singkat saat berganti. Pilihan diingat dan ikut tercakup di cadangan data.
-- **Lebih hemat**: saat list mati, aplikasi tidak membuat kartu game dan tidak memuat daftar semua aplikasi beserta ikonnya dari sistem. Daftar baru dimuat saat list dihidupkan atau saat membuka "+ Tambah". Shortcut ikon aplikasi dan Mode X tetap bekerja normal.
+- **Mode Hapus** di Perpustakaan Game (Lobi). Tekan **HAPUS**: tiap kartu game berubah jadi merah dengan tombol heksagon sampah. Ketuk untuk menghapus, kartu pecah glitch lalu menyusut keluar. **Hapus Semua** (dua ketukan untuk konfirmasi; saat kolom pencarian terisi jadi **Hapus Hasil**, hanya game yang tampil). Tekan **SELESAI** untuk keluar.
+- **Batalkan (Undo)**: setiap hapus memunculkan bar ROG dengan garis hitung mundur 5 detik. Beberapa hapusan beruntun bisa dibatalkan sekaligus, lengkap dengan profil, favorit, dan jam main.
+- **Suara hapus** bergaya ROG (sapuan turun, retakan glitch, dentuman; versi lebih berat untuk Hapus Semua), disintesis di aplikasi. Suara blip saat menambah game dan saat Batalkan.
+- **Hapus dari ⚙** (profil game) memakai alur yang sama: animasi, suara, dan bisa dibatalkan.
+- **Game baru** yang ditambahkan menyala sekilas di daftar.
 - **Keamanan**: nama paket dari intent kini disaring sebelum diteruskan ke WebView (sebelumnya aplikasi lain bisa menyisipkan kode lewat shortcut/intent).
 
 ## Sebelumnya di 2.6.0

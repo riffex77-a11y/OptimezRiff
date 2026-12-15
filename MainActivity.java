@@ -220,6 +220,41 @@ public class MainActivity extends Activity {
         return out;
     }
 
+    // Suara hapus: sapuan turun logam + retakan glitch + dentuman rendah (all = lebih panjang dan berat)
+    static short[] synthD(int sr, boolean all) {
+        final double TAU = Math.PI * 2;
+        int n = (int) (sr * (all ? 0.85 : 0.42));
+        short[] out = new short[n];
+        java.util.Random rnd = new java.util.Random(all ? 21 : 22);
+        double ph = 0, lp = 0, sw = all ? 0.34 : 0.18;
+        int bursts = all ? 4 : 2;
+        for (int i = 0; i < n; i++) {
+            double t = i / (double) sr, v = 0;
+            if (t < sw) {
+                double u = t / sw, f = (all ? 1800 : 1500) * Math.pow(0.16, u);
+                ph += TAU * f / sr;
+                v += 0.26 * (1 - u) * (0.55 * (Math.sin(ph) > 0 ? 1 : -1) + 0.45 * Math.sin(ph * 0.5));
+            }
+            for (int k = 0; k < bursts; k++) {
+                double d = t - (0.03 + k * (all ? 0.09 : 0.06));
+                if (d >= 0 && d < 0.03) {
+                    lp += 0.6 * ((rnd.nextDouble() * 2 - 1) - lp);
+                    v += 0.22 * (1 - d / 0.03) * (Math.round(lp * 3) / 3.0);
+                }
+            }
+            double bd = t - (all ? 0.30 : 0.12);
+            if (bd >= 0) {
+                double fb = (all ? 30 : 48) + (all ? 26 : 30) * Math.exp(-bd * 14);
+                v += (all ? 0.85 : 0.6) * Math.exp(-bd * (all ? 4.2 : 9)) * Math.sin(TAU * fb * bd);
+                if (bd < 0.02) v += 0.25 * (1 - bd / 0.02) * (rnd.nextDouble() * 2 - 1);
+            }
+            int fade = sr / 25;
+            float g = i > n - fade ? (n - i) / (float) fade : 1f;
+            out[i] = (short) (Math.tanh(v * 1.25) * g * 0.8 * 32767);
+        }
+        return out;
+    }
+
     synchronized void stopBoot() {
         stopX();
         if (bootTrack == null) return;
@@ -666,6 +701,10 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void notifSound(boolean warn) {
             new Thread(() -> playX(synthN(22050, warn), 22050)).start();
+        }
+
+        @JavascriptInterface public void delSound(boolean all) {
+            new Thread(() -> playX(synthD(22050, all), 22050)).start();
         }
 
         @JavascriptInterface public void tick() {
