@@ -64,6 +64,6 @@ Game lobby dan monitor performa untuk Android.
 Hapus sampah (cache aplikasi sendiri dan trik sistem Android 8+) dan tutup aplikasi latar tetap jalan. Animasi, log, dan Mode Game butuh Shizuku.
 
 ## Build
-Upload semua file ke root repo (termasuk OptimezTile.java dan ic_tile.xml), boleh rata, workflow merapikan strukturnya otomatis.
+Upload semua file ke root repo, boleh rata, workflow merapikan strukturnya otomatis.
 Tab Actions > Build OptimezRiff APK > Run workflow > unduh APK dari Artifacts.
 Build memerlukan internet untuk mengunduh library Shizuku (dev.rikka.shizuku:api dan provider 13.1.5).
