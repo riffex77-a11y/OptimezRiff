@@ -1,10 +1,16 @@
-# OptimezRiff v2.2.0
+# OptimezRiff v2.3.0
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 2.2.0 (ROG lebih dalam)
+## Baru di 2.3.0
+- **Suara pembuka** bergaya ROG: dengung rendah naik, lima nada "tung" tiap bilah equalizer, retakan glitch, sapuan naik, lalu hantaman bass dan denting saat bilah muat penuh. Disintesis langsung di aplikasi (tanpa file audio), mengikuti volume media. Ketuk layar pembuka untuk melewati, suara ikut berhenti.
+- **Animasi pembuka wajib**: sakelar "Animasi Pembuka" di Game-Labs dihapus, animasi selalu tampil.
+- **Mode X menyalakan semuanya**: di setiap game, semua opsi profil game otomatis aktif: OPTIMEZ Otomatis, Mode Game Performa, Jangan Ganggu, Overlay Monitor, Pengingat Istirahat, Kecerahan Maksimal, Refresh Rate Maksimal, dan Pembersih RAM. Saat Mode X dinyalakan, Mode Game Performa juga langsung dipasang untuk semua game di Lobi (butuh Shizuku), dan Mode X memberi tahu izin apa yang belum aktif. Sheet profil game menampilkan semua sakelar menyala dan terkunci selama Mode X aktif.
+- Perbaikan: selesai bermain tidak lagi mematikan DND, refresh rate, atau Mode Game yang masih dipegang Mode X.
+
+## Sebelumnya di 2.2.0 (ROG lebih dalam)
 - **Efek Aura**: garis cahaya RGB mengalir di tepi atas dan bawah layar. Cyan saat dingin, kuning saat hangat, merah saat panas atau RAM hampir penuh, putih cepat saat OPTIMEZ berjalan. Halo tombol OPTIMEZ dan tepi kartu ikut berubah warna. Bisa dimatikan di Game-Labs.
 - **Mode X**: tombol besar di Lobi. Menyalakan OPTIMEZ penuh, Jangan Ganggu, refresh rate maksimal, dan layar tetap menyala (sesuai izin yang ada). Seluruh antarmuka berubah merah menyala dengan vinyet berdenyut. Saat game dibuka, Mode Game, overlay, dan DND ikut aktif. Matikan untuk mengembalikan semuanya.
-- **Animasi pembuka** bergaya boot ROG: logo equalizer, teks glitch merah-cyan, garis pindai, dan bilah muat. Ketuk untuk melewati, atau matikan di Game-Labs.
+- **Animasi pembuka** bergaya boot ROG: logo equalizer, teks glitch merah-cyan, garis pindai, dan bilah muat. Ketuk untuk melewati.
 - **Skin Overlay**: Minimal, HUD (panel vertikal berlabel), dan Bar (strip tipis selebar layar). Warna tepi overlay ikut suhu seperti Aura. Pilih di Game-Labs.
 
 ## Sebelumnya di 2.1.0

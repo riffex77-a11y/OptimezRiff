@@ -3,6 +3,9 @@ package com.optimezriff.app;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.NotificationManager;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
+import android.media.AudioTrack;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -82,6 +85,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() {
         super.onPause();
+        stopBoot();
         web.onPause();
         web.pauseTimers();
     }
@@ -91,6 +95,97 @@ public class MainActivity extends Activity {
         web.resumeTimers();
         web.onResume();
         web.evaluateJavascript("if(window.back)back()", null);
+    }
+
+    @Override protected void onDestroy() {
+        stopBoot();
+        super.onDestroy();
+    }
+
+    // ===== Suara pembuka bergaya ROG (disintesis, tanpa file audio) =====
+    AudioTrack bootTrack;
+
+    synchronized void stopBoot() {
+        if (bootTrack == null) return;
+        try { bootTrack.setVolume(0f); bootTrack.stop(); } catch (Throwable e) { }
+        try { bootTrack.release(); } catch (Throwable e) { }
+        bootTrack = null;
+    }
+
+    static short[] synthBoot(int sr) {
+        final double TAU = Math.PI * 2, T = 1.85;          // T = momen "hantaman" saat bilah muat penuh
+        int n = (int) (sr * 3.0);
+        float[] o = new float[n];
+        java.util.Random rnd = new java.util.Random(7);
+        double pSub = 0, pSw = 0, lp = 0;
+        double[] bf = {392, 466, 587, 698, 880};            // nada tiap bilah equalizer
+        double[] cf = {220, 330, 440, 660};                 // akor penutup
+        double[] cp = new double[cf.length];
+        float glitch = 0; int gl = 0;
+        for (int i = 0; i < n; i++) {
+            double t = i / (double) sr, v = 0;
+            if (t < T) {
+                double u = t / T;
+                // dengung rendah yang naik
+                pSub += TAU * (38 + 62 * u) / sr;
+                v += 0.34 * Math.pow(u, 1.4) * Math.sin(pSub);
+                // desir angin yang makin terang
+                if (t > 0.25) {
+                    double a = 0.015 + 0.55 * u * u;
+                    lp += a * ((rnd.nextDouble() * 2 - 1) - lp);
+                    v += 0.9 * Math.pow((t - 0.25) / (T - 0.25), 2) * lp;
+                }
+                // sapuan naik (riser)
+                if (t > 0.5) {
+                    double f = 170 * Math.pow(10, (t - 0.5) / 1.35 * 1.0);
+                    pSw += TAU * Math.min(f, 2400) / sr;
+                    double ph = (pSw / TAU) % 1.0;
+                    double saw = 2 * ph - 1;
+                    double e = (t - 0.5) / (T - 0.5);
+                    v += 0.10 * e * (0.6 * saw + 0.4 * Math.sin(pSw));
+                }
+                // bilah equalizer: lima bunyi "tung" naik
+                for (int k = 0; k < 5; k++) {
+                    double st = 0.10 + 0.10 * k, d = t - st;
+                    if (d >= 0 && d < 0.14) {
+                        double env = Math.exp(-d * 24);
+                        double sq = Math.sin(TAU * bf[k] * d) > 0 ? 1 : -1;
+                        v += 0.11 * env * (0.55 * sq + 0.45 * Math.sin(TAU * bf[k] * 2 * d));
+                    }
+                }
+                // glitch: retakan derau pendek mengikuti teks merah-cyan
+                if (t > 0.18 && t < 1.2) {
+                    if (gl <= 0) {
+                        gl = (int) (sr * (0.012 + rnd.nextDouble() * 0.02));
+                        glitch = rnd.nextInt(5) == 0 ? 0.16f : 0f;
+                        if (rnd.nextInt(9) == 0) gl += (int) (sr * 0.06);
+                    }
+                    gl--;
+                    if (glitch > 0) v += glitch * (Math.round((rnd.nextDouble() * 2 - 1) * 3) / 3.0);
+                }
+            } else {
+                double d = t - T;
+                // hantaman: boom rendah + klik + akor + denting tinggi
+                double fb = 34 + 46 * Math.exp(-d * 9);
+                v += 0.85 * Math.exp(-d * 3.2) * Math.sin(TAU * fb * d);
+                if (d < 0.03) v += 0.35 * (1 - d / 0.03) * (rnd.nextDouble() * 2 - 1);
+                for (int k = 0; k < cf.length; k++) {
+                    cp[k] += TAU * cf[k] / sr;
+                    double saw = 2 * ((cp[k] / TAU) % 1.0) - 1;
+                    v += 0.07 * Math.exp(-d * 2.4) * (0.5 * Math.sin(cp[k]) + 0.5 * saw * Math.exp(-d * 3));
+                }
+                v += 0.10 * Math.exp(-d * 4.5) * Math.sin(TAU * 1760 * d);
+                v += 0.05 * Math.exp(-d * 3.5) * Math.sin(TAU * 2637 * d);
+            }
+            o[i] = (float) Math.tanh(v * 1.25);
+        }
+        short[] out = new short[n];
+        int fade = sr / 10;
+        for (int i = 0; i < n; i++) {
+            float g = i > n - fade ? (n - i) / (float) fade : 1f;
+            out[i] = (short) (o[i] * g * 0.82f * 32767);
+        }
+        return out;
     }
 
     void js(String code) { runOnUiThread(() -> web.evaluateJavascript(code, null)); }
@@ -403,6 +498,30 @@ public class MainActivity extends Activity {
                 } else run("cmd game reset " + pkg);
             }).start();
         }
+
+        @JavascriptInterface public void bootSound() {
+            new Thread(() -> {
+                try {
+                    final int sr = 22050;
+                    short[] pcm = synthBoot(sr);
+                    AudioTrack tr = new AudioTrack(
+                        new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
+                        new AudioFormat.Builder().setSampleRate(sr).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build(),
+                        pcm.length * 2, AudioTrack.MODE_STATIC, android.media.AudioManager.AUDIO_SESSION_ID_GENERATE);
+                    tr.write(pcm, 0, pcm.length);
+                    synchronized (MainActivity.this) {
+                        if (isFinishing() || isDestroyed()) { tr.release(); return; }
+                        stopBoot();
+                        bootTrack = tr;
+                        tr.play();
+                    }
+                } catch (Throwable e) { }
+            }).start();
+        }
+
+        @JavascriptInterface public void bootStop() { stopBoot(); }
 
         @JavascriptInterface public void tick() {
             runOnUiThread(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY));
