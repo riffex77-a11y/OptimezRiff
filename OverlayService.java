@@ -25,6 +25,8 @@ public class OverlayService extends Service {
     volatile long ping = -1;
     boolean alive = true;
     int breakMin = 0;
+    int pos = 0;
+    WindowManager.LayoutParams lp;
     long start = System.currentTimeMillis();
     Runnable tick = new Runnable() {
         public void run() {
@@ -38,6 +40,8 @@ public class OverlayService extends Service {
     @Override public IBinder onBind(Intent i) { return null; }
     @Override public int onStartCommand(Intent i, int f, int id) {
         breakMin = i != null ? i.getIntExtra("brk", 0) : 0;
+        pos = i != null ? i.getIntExtra("pos", 0) : 0;
+        applyPos();
         start = System.currentTimeMillis();
         return START_NOT_STICKY;
     }
@@ -55,7 +59,7 @@ public class OverlayService extends Service {
         bg.setCornerRadius(30);
         bg.setStroke(2, 0x887C5CFF);
         tv.setBackground(bg);
-        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+        lp = new WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
@@ -65,6 +69,14 @@ public class OverlayService extends Service {
         lp.x = 24; lp.y = 60;
         try { wm.addView(tv, lp); } catch (Exception e) { stopSelf(); return; }
         h.post(tick);
+    }
+
+    void applyPos() {
+        if (lp == null || tv == null) return;
+        lp.gravity = pos == 1 ? (Gravity.TOP | Gravity.END) : pos == 2 ? (Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL) : (Gravity.TOP | Gravity.START);
+        lp.x = pos == 2 ? 0 : 24;
+        lp.y = pos == 2 ? 48 : 60;
+        try { wm.updateViewLayout(tv, lp); } catch (Exception e) { }
     }
 
     void update() {
@@ -79,9 +91,10 @@ public class OverlayService extends Service {
             t = b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f;
         }
         boolean rest = breakMin > 0 && (System.currentTimeMillis() - start) / 60000 >= breakMin;
-        tv.setTextColor(rest ? 0xFFFFB02E : 0xFFE8ECF6);
-        tv.setText(String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%",
-            ping > 0 ? ping + "ms" : "-", mi.availMem / 1073741824f, t, pct) + (rest ? "   ISTIRAHAT DULU" : ""));
+        long mins = (System.currentTimeMillis() - start) / 60000;
+        tv.setTextColor(rest ? 0xFFFFB02E : t >= 42 ? 0xFFFF7A8A : 0xFFE8ECF6);
+        tv.setText(String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%   %dm",
+            ping > 0 ? ping + "ms" : "-", mi.availMem / 1073741824f, t, pct, mins) + (rest ? "   ISTIRAHAT DULU" : ""));
     }
 
     void probe() {

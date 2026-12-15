@@ -15,7 +15,14 @@ import android.view.Display;
 import java.util.ArrayList;
 import java.util.List;
 import android.content.IntentFilter;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.os.PowerManager;
 import android.os.BatteryManager;
 import android.provider.Settings;
 import android.content.pm.ApplicationInfo;
@@ -449,16 +456,107 @@ public class MainActivity extends Activity {
                 o.put("pct", b.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / b.getIntExtra(BatteryManager.EXTRA_SCALE, 100));
                 o.put("temp", b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0);
                 o.put("chg", b.getIntExtra(BatteryManager.EXTRA_STATUS, -1) == BatteryManager.BATTERY_STATUS_CHARGING);
+                o.put("v", b.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0));
+                o.put("hl", b.getIntExtra(BatteryManager.EXTRA_HEALTH, 0));
+                try {
+                    BatteryManager bm = (BatteryManager) getSystemService(BATTERY_SERVICE);
+                    int ua = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
+                    if (ua != Integer.MIN_VALUE) {
+                        int a = Math.abs(ua);
+                        o.put("ma", a > 20000 ? a / 1000 : a);
+                    }
+                } catch (Throwable e) { }
+                int th = -1;
+                if (Build.VERSION.SDK_INT >= 29) {
+                    try { th = ((PowerManager) getSystemService(POWER_SERVICE)).getCurrentThermalStatus(); } catch (Throwable e) { }
+                }
+                o.put("th", th);
                 return o.toString();
             } catch (Exception e) { return "{}"; }
+        }
+
+        // ===== v2.0: jaringan, clipboard =====
+        @JavascriptInterface public String netInfo() {
+            JSONObject o = new JSONObject();
+            try {
+                ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
+                String t = "none";
+                if (nc != null) {
+                    if (nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) t = "wifi";
+                    else if (nc.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) t = "cell";
+                    else if (nc.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) t = "eth";
+                    else t = "other";
+                }
+                o.put("t", t);
+                if (t.equals("wifi")) {
+                    WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                    WifiInfo wi = wm.getConnectionInfo();
+                    if (wi != null) { o.put("rssi", wi.getRssi()); o.put("link", wi.getLinkSpeed()); }
+                }
+            } catch (Throwable e) { }
+            return o.toString();
+        }
+
+        @JavascriptInterface public void pingTest(String host, int port, int count) {
+            final String h = host == null ? "" : host;
+            final int pt = port > 0 && port < 65536 ? port : 53;
+            final int n = Math.max(1, Math.min(count, 30));
+            if (!h.matches("[A-Za-z0-9.\\-]+")) { js("onPingTest(null)"); return; }
+            new Thread(() -> {
+                long min = Long.MAX_VALUE, max = 0, sum = 0, prev = -1, jsum = 0;
+                int ok = 0, jn = 0;
+                for (int k = 0; k < n; k++) {
+                    try (Socket s = new Socket()) {
+                        long t = System.nanoTime();
+                        s.connect(new InetSocketAddress(h, pt), 1500);
+                        long ms = (System.nanoTime() - t) / 1000000;
+                        ok++; sum += ms; min = Math.min(min, ms); max = Math.max(max, ms);
+                        if (prev >= 0) { jsum += Math.abs(ms - prev); jn++; }
+                        prev = ms;
+                    } catch (Exception e) { }
+                    try { Thread.sleep(150); } catch (InterruptedException e) { }
+                }
+                try {
+                    JSONObject o = new JSONObject();
+                    o.put("n", n); o.put("ok", ok);
+                    o.put("avg", ok > 0 ? sum / ok : -1);
+                    o.put("min", ok > 0 ? min : -1);
+                    o.put("max", ok > 0 ? max : -1);
+                    o.put("jit", jn > 0 ? jsum / jn : 0);
+                    o.put("loss", (n - ok) * 100 / n);
+                    js("onPingTest(" + o + ")");
+                } catch (Exception e) { js("onPingTest(null)"); }
+            }).start();
+        }
+
+        @JavascriptInterface public void copy(String text) {
+            runOnUiThread(() -> {
+                try {
+                    ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(ClipData.newPlainText("OptimezRiff", text));
+                } catch (Exception e) { }
+            });
+        }
+
+        @JavascriptInterface public String paste() {
+            try {
+                ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                ClipData d = cm.getPrimaryClip();
+                if (d != null && d.getItemCount() > 0) {
+                    CharSequence c = d.getItemAt(0).coerceToText(MainActivity.this);
+                    return c == null ? "" : c.toString();
+                }
+            } catch (Exception e) { }
+            return "";
         }
 
         @JavascriptInterface public boolean canOverlay() { return Settings.canDrawOverlays(MainActivity.this); }
         @JavascriptInterface public void askOverlay() {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
-        @JavascriptInterface public void overlay(boolean on, int brk) {
-            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("brk", brk);
+        @JavascriptInterface public void overlay(boolean on, int brk, int pos) {
+            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("brk", brk).putExtra("pos", pos);
             if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
             else stopService(i);
         }
@@ -533,6 +631,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void shortcuts(String json) {
+            if (Build.VERSION.SDK_INT < 25) return;
             try {
                 ShortcutManager sm = getSystemService(ShortcutManager.class);
                 JSONArray a = new JSONArray(json);

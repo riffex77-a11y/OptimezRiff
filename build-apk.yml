@@ -13,6 +13,8 @@ jobs:
           mkdir -p app/src/main/java/com/optimezriff/app app/src/main/assets app/src/main/res/drawable
           [ -f MainActivity.java ] && mv MainActivity.java app/src/main/java/com/optimezriff/app/
           [ -f OverlayService.java ] && mv OverlayService.java app/src/main/java/com/optimezriff/app/
+          [ -f OptimezTile.java ] && mv OptimezTile.java app/src/main/java/com/optimezriff/app/
+          [ -f ic_tile.xml ] && mv ic_tile.xml app/src/main/res/drawable/
           [ -f AndroidManifest.xml ] && mv AndroidManifest.xml app/src/main/
           [ -f ic_launcher.xml ] && mv ic_launcher.xml app/src/main/res/drawable/
           [ -f index.html ] && cp index.html app/src/main/assets/index.html

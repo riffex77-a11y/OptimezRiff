@@ -1,5 +1,33 @@
-# OptimezRiff v1.8.0
+# OptimezRiff v2.0.0
 Game lobby dan monitor performa untuk Android.
+
+## Baru di 2.0.0
+**Ubin Quick Settings OPTIMEZ**
+- Tambahkan ubin "OPTIMEZ" dari panel notifikasi (ikon pensil, Edit). Satu ketuk: tutup aplikasi latar, hapus cache, lalu tampilkan RAM yang berhasil dibebaskan, tanpa membuka aplikasi.
+
+**Lobi**
+- Kartu **Target Hari Ini**: jam main hari ini, target harian, dan streak hari beruntun. Muncul toast saat target tercapai.
+- Pencarian game, urutan (Terakhir / Nama / Jam main), dan **favorit** (bintang). Game favorit selalu di atas dan jadi prioritas shortcut ikon aplikasi.
+- Tiap kartu game menampilkan kapan terakhir dimainkan.
+
+**Profil**
+- **10 pencapaian** (Maraton, Seminggu Penuh, Ping Emas, dst).
+- **Riwayat sesi** dan **riwayat OPTIMEZ** (RAM yang dibebaskan tiap run).
+- **Cadangan data**: salin ke clipboard, pulihkan setelah instal ulang atau di HP lain.
+
+**Game-Labs**
+- **Uji Jaringan**: 12 sampel ping, jitter, packet loss, nilai kualitas, plus jenis jaringan, kekuatan sinyal Wi-Fi, dan kecepatan link.
+- **Baterai & Suhu**: arus (mA), tegangan, kesehatan baterai, dan status termal sistem (Android 10+).
+- **Preset untuk semua game**: Performa, Seimbang, Hemat, satu ketuk.
+- **Pengaturan lanjutan**: interval istirahat (30/45/60/90 mnt), target harian, posisi overlay (kiri atas, kanan atas, bawah), dan server uji ping (Google, Cloudflare, Quad9).
+
+**Overlay**
+- Menampilkan lama bermain, teks berubah merah saat suhu 42°C ke atas, dan posisinya bisa dipilih.
+
+**Perbaikan**
+- Shortcut ikon aplikasi tidak lagi berisiko crash di Android 7.0.
+- Izin baru: ACCESS_NETWORK_STATE dan ACCESS_WIFI_STATE (untuk info jaringan).
+
 
 ## Baru di 1.8.0
 - Panel real-time (CPU, RAM, Disk, Ping, Baterai, Suhu) menyatu di kartu OPTIMEZ: tombol di kiri, metrik di kanan. Daftar game jadi lebih terlihat.
@@ -36,6 +64,6 @@ Game lobby dan monitor performa untuk Android.
 Hapus sampah (cache aplikasi sendiri dan trik sistem Android 8+) dan tutup aplikasi latar tetap jalan. Animasi, log, dan Mode Game butuh Shizuku.
 
 ## Build
-Upload semua file ke root repo, boleh rata, workflow merapikan strukturnya otomatis.
+Upload semua file ke root repo (termasuk OptimezTile.java dan ic_tile.xml), boleh rata, workflow merapikan strukturnya otomatis.
 Tab Actions > Build OptimezRiff APK > Run workflow > unduh APK dari Artifacts.
 Build memerlukan internet untuk mengunduh library Shizuku (dev.rikka.shizuku:api dan provider 13.1.5).
