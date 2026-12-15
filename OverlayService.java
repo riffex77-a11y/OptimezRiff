@@ -48,7 +48,7 @@ public class OverlayService extends Service {
         tv = new TextView(this);
         tv.setTextColor(0xFFE8ECF6);
         tv.setTextSize(11);
-        try { tv.setTypeface(Typeface.createFromAsset(getAssets(), "fonts/PlusJakartaSans-ExtraBold.ttf")); } catch (Exception e) { }
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
         tv.setPadding(22, 10, 22, 10);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xCC07090F);

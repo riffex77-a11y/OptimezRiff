@@ -53,10 +53,11 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         pending = getIntent().getStringExtra("pkg");
-        getWindow().setStatusBarColor(0xFF07090F);
-        getWindow().setNavigationBarColor(0xFF07090F);
+        getWindow().setStatusBarColor(0xFF070912);
+        getWindow().setNavigationBarColor(0xFF070912);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF07090F);
+        web.setBackgroundColor(0xFF070912);
+        web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
         setContentView(web);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -300,7 +301,9 @@ public class MainActivity extends Activity {
         JSONObject bg() throws Exception {
             int n = killBg();
             if (shzState() == 2) run("am kill-all");
-            return st("opBg", true, n + " aplikasi latar ditutup");
+            JSONObject o = st("opBg", true, n + " aplikasi latar ditutup");
+            o.put("n", n);
+            return o;
         }
 
         String[] ANIM = {Settings.Global.WINDOW_ANIMATION_SCALE, Settings.Global.TRANSITION_ANIMATION_SCALE, Settings.Global.ANIMATOR_DURATION_SCALE};
@@ -390,6 +393,10 @@ public class MainActivity extends Activity {
                     if (r.rc != 0 || r.out.toLowerCase(Locale.US).contains("unknown")) run("cmd game mode performance " + pkg);
                 } else run("cmd game reset " + pkg);
             }).start();
+        }
+
+        @JavascriptInterface public void tick() {
+            runOnUiThread(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY));
         }
 
         @JavascriptInterface public void ping() {

@@ -16,11 +16,6 @@ jobs:
           [ -f AndroidManifest.xml ] && mv AndroidManifest.xml app/src/main/
           [ -f ic_launcher.xml ] && mv ic_launcher.xml app/src/main/res/drawable/
           [ -f index.html ] && cp index.html app/src/main/assets/index.html
-          mkdir -p app/src/main/assets/fonts
-          if [ -d fonts ]; then cp -r fonts/. app/src/main/assets/fonts/; fi
-          for f in *.ttf; do
-            if [ -f "$f" ]; then mv "$f" app/src/main/assets/fonts/; fi
-          done
           for f in build*.gradle; do
             if [ -f "$f" ] && grep -q "namespace" "$f"; then mv "$f" app/build.gradle; fi
           done
