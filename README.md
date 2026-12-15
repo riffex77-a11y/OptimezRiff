@@ -1,12 +1,20 @@
-# OptimezRiff v2.0.0
+# OptimezRiff v2.1.0
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 2.0.0
+## Baru di 2.1.0
+**Tema ROG**
+- Desain baru bergaya Republic of Gamers: hitam pekat, aksen merah, sudut bersudut miring, tombol jajargenjang, tombol game berbentuk heksagon, font kondensed, dan latar garis diagonal.
+- Tema aksen default sekarang **ROG Merah** (pilihan lain: Aura, Toxic, Amber, Samudra).
+- Overlay, ikon aplikasi, dan warna bilah sistem disesuaikan dengan tema.
+
+**Dihapus**
+- Kartu Target Hari Ini, Pengaturan Lanjutan, Preset untuk semua game, dan tombol "Lanjutkan" di Lobi.
+
+## Sebelumnya di 2.0.0
 **Ubin Quick Settings OPTIMEZ**
 - Tambahkan ubin "OPTIMEZ" dari panel notifikasi (ikon pensil, Edit). Satu ketuk: tutup aplikasi latar, hapus cache, lalu tampilkan RAM yang berhasil dibebaskan, tanpa membuka aplikasi.
 
 **Lobi**
-- Kartu **Target Hari Ini**: jam main hari ini, target harian, dan streak hari beruntun. Muncul toast saat target tercapai.
 - Pencarian game, urutan (Terakhir / Nama / Jam main), dan **favorit** (bintang). Game favorit selalu di atas dan jadi prioritas shortcut ikon aplikasi.
 - Tiap kartu game menampilkan kapan terakhir dimainkan.
 
@@ -18,8 +26,6 @@ Game lobby dan monitor performa untuk Android.
 **Game-Labs**
 - **Uji Jaringan**: 12 sampel ping, jitter, packet loss, nilai kualitas, plus jenis jaringan, kekuatan sinyal Wi-Fi, dan kecepatan link.
 - **Baterai & Suhu**: arus (mA), tegangan, kesehatan baterai, dan status termal sistem (Android 10+).
-- **Preset untuk semua game**: Performa, Seimbang, Hemat, satu ketuk.
-- **Pengaturan lanjutan**: interval istirahat (30/45/60/90 mnt), target harian, posisi overlay (kiri atas, kanan atas, bawah), dan server uji ping (Google, Cloudflare, Quad9).
 
 **Overlay**
 - Menampilkan lama bermain, teks berubah merah saat suhu 42°C ke atas, dan posisinya bisa dipilih.

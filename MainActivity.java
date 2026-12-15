@@ -60,10 +60,10 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         pending = getIntent().getStringExtra("pkg");
-        getWindow().setStatusBarColor(0xFF070912);
-        getWindow().setNavigationBarColor(0xFF070912);
+        getWindow().setStatusBarColor(0xFF050507);
+        getWindow().setNavigationBarColor(0xFF050507);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF070912);
+        web.setBackgroundColor(0xFF050507);
         web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
         setContentView(web);
         WebSettings s = web.getSettings();

@@ -70,9 +70,9 @@ public class OverlayService extends Service {
         tv.setTypeface(Typeface.DEFAULT_BOLD);
         tv.setPadding(22, 10, 22, 10);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xCC07090F);
-        bg.setCornerRadius(30);
-        bg.setStroke(2, 0x887C5CFF);
+        bg.setColor(0xE6050507);
+        bg.setCornerRadius(8);
+        bg.setStroke(2, 0xCCFF0A3C);
         tv.setBackground(bg);
         lp = new WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
