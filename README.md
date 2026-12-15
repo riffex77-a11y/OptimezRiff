@@ -1,7 +1,14 @@
-# OptimezRiff v2.4.2
+# OptimezRiff v2.5.0
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 2.4.2
+## Baru di 2.5.0
+- **Perbaikan tema aksen saat Mode X aktif**: Mode X tidak lagi memaksa warna merah. Tombol, bingkai, vinyet denyut, garis Aura, dan banner Mode X semuanya mengikuti tema aksen yang dipilih (sebelumnya hanya cincin Skor Perangkat yang berubah). Warna bawaan ROG Merah tetap tampil merah seperti biasa.
+- **Overlay hilang lebih cepat saat keluar game**: pemantauan tiap 0,4 detik (sebelumnya 1,5 detik) dan disembunyikan setelah sekitar 0,8 detik (sebelumnya ±3 detik).
+- **Posisi Overlay** bisa dipilih di Game-Labs: kiri atas, kanan atas, atau bawah tengah.
+- **Coba Overlay**: tombol di Game-Labs untuk melihat skin dan posisi overlay selama 6 detik tanpa membuka game.
+- **3 tema aksen baru**: Magenta, Zamrud, dan Violet.
+
+## Sebelumnya di 2.4.2
 - **Perizinan tidak muncul lagi bila sudah lengkap**: layar "Siapkan OptimezRiff" dilewati kalau izin Overlay, Jangan Ganggu, Ubah Setelan, dan Akses Penggunaan sudah aktif. Kalau layar itu muncul otomatis dan semua izin baru saja lengkap, layar menutup sendiri. Tombol "Periksa Izin Aplikasi" di Profil tetap bisa dipakai kapan saja.
 - **Notifikasi ROG**: banner miring dengan ikon heksagon, efek kilau, teks glitch, dan garis hitung mundur, menggantikan toast untuk Kembalikan Normal dan Mode X. Cyan untuk normal, merah untuk Mode X, kuning bila ada yang belum berhasil. Dilengkapi suara blip logam singkat.
 - Pesan "skala animasi, buffer log" saat mengembalikan normal dihapus, diganti banner singkat.

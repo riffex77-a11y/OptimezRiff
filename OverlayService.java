@@ -61,8 +61,9 @@ public class OverlayService extends Service {
         public void run() {
             if (!alive) return;
             watch();
-            if (shown && (n++ % 2) == 0) { update(); probe(); }
-            h.postDelayed(this, 1500);
+            if (shown && (n++ % 7) == 0) { update(); probe(); }
+            boolean idle = !shown && awaySince > 0 && System.currentTimeMillis() - awaySince > 30000;
+            h.postDelayed(this, idle ? 1500 : 400);
         }
     };
 
@@ -187,6 +188,10 @@ public class OverlayService extends Service {
 
     // Pantau aplikasi di layar: overlay disembunyikan begitu game ditinggalkan, dan dihentikan bila terlalu lama pergi
     void watch() {
+        if (game.equals("__test__")) {   // pratinjau dari Game-Labs: berhenti sendiri setelah 6 detik
+            if (System.currentTimeMillis() - start > 6000) stopSelf();
+            return;
+        }
         if (game.isEmpty() || !hasUsage()) return;
         try {
             UsageStatsManager u = (UsageStatsManager) getSystemService(USAGE_STATS_SERVICE);
@@ -200,7 +205,7 @@ public class OverlayService extends Service {
                 if (ty == UsageEvents.Event.MOVE_TO_FOREGROUND) fg = pk;
                 else if (ty == UsageEvents.Event.MOVE_TO_BACKGROUND && pk != null && pk.equals(fg)) fg = "";
             }
-            usageFrom = now - 2000;
+            usageFrom = now - 1500;
             if (game.equals(fg)) {
                 seen = true; miss = 0; awaySince = 0;
                 if (!shown) { setShown(true); update(); }

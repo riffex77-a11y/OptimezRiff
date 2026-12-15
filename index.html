@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8"><title>OptimezRiff</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#050507;--p:rgba(255,255,255,.055);--ln:rgba(255,255,255,.085);--tx:#f5f7fd;--mu:#9ea7bf;--a:#ff0a3c;--b:#ff5a36;--ag:rgba(255,10,60,.38);--as:rgba(255,10,60,.14);--g:linear-gradient(135deg,#ff0a3c,#ff5a36);--fh:"Bahnschrift","Rajdhani",sans-serif-condensed,"Roboto Condensed",system-ui,sans-serif;--ok:#34d399;--bad:#ff7a8a;--f:system-ui,-apple-system,Roboto,"Segoe UI","Noto Sans",sans-serif;--r:24px;--ease:cubic-bezier(.22,.9,.28,1);--spring:cubic-bezier(.34,1.45,.5,1);color-scheme:dark}
+:root{--ah:rgba(255,10,60,.12);--al:rgba(255,10,60,.45);--ax:rgba(255,10,60,.55);--ay:rgba(255,10,60,.22);--az:rgba(255,10,60,.3);--ai:rgba(255,10,60,.38);--bg:#050507;--p:rgba(255,255,255,.055);--ln:rgba(255,255,255,.085);--tx:#f5f7fd;--mu:#9ea7bf;--a:#ff0a3c;--b:#ff5a36;--ag:rgba(255,10,60,.38);--as:rgba(255,10,60,.14);--g:linear-gradient(135deg,#ff0a3c,#ff5a36);--fh:"Bahnschrift","Rajdhani",sans-serif-condensed,"Roboto Condensed",system-ui,sans-serif;--ok:#34d399;--bad:#ff7a8a;--f:system-ui,-apple-system,Roboto,"Segoe UI","Noto Sans",sans-serif;--r:24px;--ease:cubic-bezier(.22,.9,.28,1);--spring:cubic-bezier(.34,1.45,.5,1);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.5 var(--f);-webkit-font-smoothing:antialiased}
 button,input{font-family:inherit}
@@ -122,7 +122,7 @@ code{font-size:11.5px;color:var(--b);word-break:break-all;display:block;margin-t
 .goal{display:flex;justify-content:space-between;align-items:baseline}
 
 /* ===== ROG THEME ===== */
-body::before{background:radial-gradient(50% 50% at 14% 8%,var(--ag),transparent 70%),radial-gradient(38% 40% at 96% 4%,rgba(255,10,60,.12),transparent 70%)}
+body::before{background:radial-gradient(50% 50% at 14% 8%,var(--ag),transparent 70%),radial-gradient(38% 40% at 96% 4%,var(--ah),transparent 70%)}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.022) 46px 48px)}
 body.oled::after{display:none}
 h1,.lbl,.sec,.big,.lvv,.pill,nav button,.btn,.fc,.sg,.shz,.tg,.kv b{font-family:var(--fh)}
@@ -149,7 +149,7 @@ header h1::before{content:"";display:inline-block;width:7px;height:.78em;backgro
 .ap .ico{border-radius:0}
 .go,.gear{border-radius:0;box-shadow:none;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
 .go{width:46px;height:46px}.gear{width:40px;height:40px;background:rgba(255,255,255,.09)}.fav{width:26px}.game{gap:10px}
-.trk{border:1.5px dashed rgba(255,10,60,.45)}
+.trk{border:1.5px dashed var(--al)}
 nav{border-radius:0;background:rgba(10,10,14,.92);padding:6px 10px;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);box-shadow:none;border:0}
 nav button{border-radius:0;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);text-transform:uppercase;letter-spacing:.8px}
 nav button.on{background:var(--g);color:#fff}
@@ -177,14 +177,14 @@ body.aura .game,body.aura .card{transition:border-color .9s}
 .xg{flex:none;width:52px;height:52px;display:grid;place-items:center;background:rgba(255,255,255,.07);clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);font:italic 900 32px var(--fh);color:var(--a);transition:all .3s}
 .xt{flex:1;min-width:0}.xt b{display:block;font:italic 800 19px var(--fh);letter-spacing:2px}.xt small{display:block;color:var(--mu);font:500 12px/1.35 system-ui,sans-serif}
 .xst{flex:none;font:800 13px var(--fh);letter-spacing:1.5px;padding:6px 14px;background:rgba(255,255,255,.09);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);color:var(--mu)}
-.xbtn.on{background:linear-gradient(135deg,#ff0a3c,#ff3b1f);box-shadow:inset 3px 0 0 #fff;animation:xbp 1.6s ease-in-out infinite alternate}
-.xbtn.on .xg{background:#fff;color:#ff0a3c}.xbtn.on .xt small{color:rgba(255,255,255,.85)}.xbtn.on .xst{background:#fff;color:#ff0a3c}
+.xbtn.on{background:linear-gradient(135deg,var(--a),var(--b));box-shadow:inset 3px 0 0 #fff;animation:xbp 1.6s ease-in-out infinite alternate}
+.xbtn.on .xg{background:#fff;color:var(--a)}.xbtn.on .xt small{color:rgba(255,255,255,.85)}.xbtn.on .xst{background:#fff;color:var(--a)}
 @keyframes xbp{to{filter:brightness(1.22) saturate(1.1)}}
-body.xmode{--a:#ff0a3c;--b:#ff2d2d;--ag:rgba(255,10,60,.55);--as:rgba(255,10,60,.22);--g:linear-gradient(135deg,#ff0a3c,#ff3b1f);--ln:rgba(255,10,60,.3)}
-#xv{position:fixed;inset:0;z-index:4;pointer-events:none;display:none;box-shadow:inset 0 0 70px rgba(255,10,60,.38);background:repeating-linear-gradient(0deg,rgba(255,10,60,.05) 0 1px,transparent 1px 4px);animation:xp 2.4s ease-in-out infinite alternate}
+body.xmode{--ag:var(--ax);--as:var(--ay);--ln:var(--az)}
+#xv{position:fixed;inset:0;z-index:4;pointer-events:none;display:none;box-shadow:inset 0 0 70px var(--ai);background:repeating-linear-gradient(0deg,var(--ah) 0 1px,transparent 1px 4px);animation:xp 2.4s ease-in-out infinite alternate}
 body.xmode #xv{display:block}
-@keyframes xp{to{box-shadow:inset 0 0 120px rgba(255,10,60,.62)}}
-body.xmode .hero{border-top-color:#ff0a3c}
+@keyframes xp{to{box-shadow:inset 0 0 120px var(--ax)}}
+body.xmode .hero{border-top-color:var(--a)}
 /* Boot */
 #boot{position:fixed;inset:0;z-index:100;background:#050507;display:grid;place-items:center;overflow:hidden;transition:opacity .5s,transform .5s}
 #boot.out{opacity:0;transform:scale(1.04);pointer-events:none}
@@ -251,7 +251,7 @@ body.xmode .hero{border-top-color:#ff0a3c}
 <div class="rn" id="rn"><span class="rng" id="rng"></span><div class="rnt"><b id="rnT"></b><small id="rnS"></small></div><i class="rnl"></i></div>
 
 <section class="pg" id="me">
- <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v2.4.2</div></header>
+ <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v2.5.0</div></header>
  <div class="card"><div class="lbl">ID PERANGKAT</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
   <div class="sub" id="spec" style="margin-top:6px"></div>
@@ -259,7 +259,7 @@ body.xmode .hero{border-top-color:#ff0a3c}
  <div class="card" style="display:flex;align-items:center;gap:18px">
   <div class="ring" style="margin:0;flex:none;width:96px;height:96px"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="scr" cx="48" cy="48" r="40" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/></svg><div style="font-size:26px" id="sc">–</div></div>
   <div><div class="lbl">Skor Perangkat</div><div style="font-size:22px;font-weight:700;margin-top:2px" id="scl">Mengukur…</div><div class="sub">Dihitung dari RAM, penyimpanan, dan ping saat ini</div></div></div>
- <div class="card"><div class="lbl">Tema Aksen</div><div id="pal" style="display:flex;gap:12px;margin-top:12px"></div></div>
+ <div class="card"><div class="lbl">Tema Aksen</div><div id="pal" style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap"></div></div>
  <button class="btn s" id="permBtn" style="width:100%;margin-bottom:4px">Periksa Izin Aplikasi</button>
  <div class="sec">Statistik Bermain</div>
  <div class="card"><div class="lbl">Jam Main 7 Hari</div><div class="wk" id="wk"></div></div>
@@ -310,7 +310,7 @@ body.xmode .hero{border-top-color:#ff0a3c}
  <div class="card cfgc" id="dnsc"><div class="lbl">PENGATUR DNS &amp; LATENSI</div><div class="sub" id="dnss" style="margin:6px 0 4px"></div><div id="dnsl"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="dnst">Tes DNS</button><button class="btn s" id="dnsr">Kembali Otomatis</button></div></div>
  <div class="card cfgc" id="netc"><div class="lbl">UJI JARINGAN</div><div class="sub" id="nets" style="margin:6px 0 0">Ukur ping, jitter, dan packet loss ke server terpilih.</div><div class="kv" id="netk" hidden></div><div class="sub" id="netg" style="margin-top:10px"></div><button class="btn" id="nett" style="margin-top:12px">Mulai Tes</button></div>
  <div class="card cfgc" id="pwc"><div class="lbl">BATERAI &amp; SUHU</div><div class="kv" id="pwk"></div><button class="btn s" id="pwr" style="margin-top:12px;padding:9px 16px">Segarkan</button></div>
- <div class="card cfgc" id="skc"><div class="lbl">SKIN OVERLAY</div><div class="sub" style="margin:6px 0 0">Tampilan monitor di atas game. Warna tepinya ikut kondisi HP: cyan (dingin), kuning (hangat), merah (panas).</div><div class="skins" id="skins"></div></div>
+ <div class="card cfgc" id="skc"><div class="lbl">SKIN OVERLAY</div><div class="sub" style="margin:6px 0 0">Tampilan monitor di atas game. Warna tepinya ikut kondisi HP: cyan (dingin), kuning (hangat), merah (panas).</div><div class="skins" id="skins"></div><div class="lbl" style="margin-top:18px">POSISI OVERLAY</div><div class="seg" id="posb"></div><button class="btn s" id="ovt" style="margin-top:14px">Coba Overlay</button></div>
 </section>
 
 <nav>
@@ -505,9 +505,10 @@ $("dnsr").onclick=()=>{if(!N.hasSecure()){toast("Izin belum diberikan");return}t
 renderDns();
 Object.assign(MK2={cpu:()=>setTimeout(()=>onCpu(15+Math.floor(Math.random()*50)),150),tick:()=>{},pending:()=>"",shortcuts:()=>{},maxHz:()=>120,canWrite:()=>false,askWrite:()=>{},setHz:()=>true},{});
 for(const k in MK2)if(!N[k])N[k]=MK2[k];
-const PAL=[["ROG Merah","#ff0a3c","#ff5a36"],["Aura","#7c5cff","#22d3ee"],["Toxic","#8aff00","#00e676"],["Amber","#ff6a1a","#ffb02e"],["Samudra","#2563eb","#22d3ee"]];
+const PAL=[["ROG Merah","#ff0a3c","#ff5a36"],["Aura","#7c5cff","#22d3ee"],["Toxic","#8aff00","#00e676"],["Amber","#ff6a1a","#ffb02e"],["Samudra","#2563eb","#22d3ee"],["Magenta","#e11d9a","#ff5cc8"],["Zamrud","#059669","#34d399"],["Violet","#7c3aed","#c026d3"]];
 function applyAcc(){const c=PAL[(S.acc??0)],st=document.documentElement.style;
  st.setProperty("--a",c[1]);st.setProperty("--b",c[2]);st.setProperty("--ag",rg(c[1],.35));st.setProperty("--as",rg(c[1],.14));st.setProperty("--g",`linear-gradient(135deg,${c[1]},${c[2]})`);
+ [["--ah",.12],["--al",.45],["--ax",.55],["--ay",.22],["--az",.3],["--ai",.38]].forEach(x=>st.setProperty(x[0],rg(c[1],x[1])));
  document.querySelectorAll("#gr stop").forEach((s,i)=>s.setAttribute("stop-color",c[i+1]));
  $("pal").innerHTML=PAL.map((x,i)=>`<button aria-label="${x[0]}" data-i="${i}" style="width:40px;height:40px;border-radius:50%;border:3px solid ${i===((S.acc??0))?"#fff":"transparent"};background:linear-gradient(135deg,${x[1]},${x[2]})"></button>`).join("");
  $("pal").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.acc=+b.dataset.i;sv();applyAcc()})}
@@ -609,7 +610,7 @@ FEATS.push({k:"aura",c:"vis",n:"Efek Aura",d:"Cahaya RGB di tepi layar: cyan saa
 // --- Aura ---
 const AUC=[["#22d3ee","#7c5cff"],["#ffb02e","#ff6a1a"],["#ff0a3c","#ff2d55"]];
 function auraState(){const tp=window.TEMP||0,rp=ST.ramT?Math.round((1-ST.ramA/ST.ramT)*100):0;return tp>=42||rp>=80?2:tp>=38||rp>=60?1:0}
-function auraUpdate(){const b=document.body,run=$("orb").classList.contains("run"),st=S.x?2:auraState(),c=AUC[st],r=document.documentElement.style;
+function auraUpdate(){const b=document.body,run=$("orb").classList.contains("run"),st=S.x?2:auraState(),c=S.x?PAL[S.acc??0].slice(1,3):AUC[st],r=document.documentElement.style;
  b.classList.toggle("aura",S.lab.aura!==false);
  r.setProperty("--au1",run?"#ffffff":c[0]);r.setProperty("--au2",run?"#ff0a3c":c[1]);
  r.setProperty("--aus",(run?.8:S.x?1.6:st===2?2.5:st===1?4:7)+"s")}
@@ -620,7 +621,7 @@ const _r4=renderExtra;renderExtra=function(){_r4();auraUpdate()};
 function xUI(){const on=!!S.x;document.body.classList.toggle("xmode",on);$("xbtn").classList.toggle("on",on);$("xst").textContent=on?"ON":"OFF";
  $("xs").textContent=on?"Aktif · semua pengaturan game menyala di setiap game. Ketuk untuk mematikan":"Satu ketuk: semua pengaturan game menyala otomatis (OPTIMEZ, Mode Game, DND, refresh rate, overlay)";auraUpdate()}
 const RNC={x:["#ff0a3c","X"],ok:["#22d3ee","\u21BA"],warn:["#ffb02e","!"]};
-function rogNotify(kind,title,sub,ms,snd){const e=$("rn"),c=RNC[kind]||RNC.ok;ms=ms||2800;clearTimeout(rogNotify.t);
+function rogNotify(kind,title,sub,ms,snd){const e=$("rn"),c=(RNC[kind]||RNC.ok).slice();if(kind==="x")c[0]=PAL[S.acc??0][1];ms=ms||2800;clearTimeout(rogNotify.t);
  e.className="rn";const l=e.querySelector(".rnl");l.style.animation="none";void e.offsetWidth;l.style.animation="";
  e.style.setProperty("--rc",c[0]);e.style.setProperty("--rd",ms+"ms");$("rng").textContent=c[1];
  $("rnT").textContent=title;$("rnT").dataset.t=title;$("rnS").textContent=sub||"";
@@ -650,6 +651,14 @@ function renderSkins(){const b=$("skins");b.innerHTML="";SKINS.forEach((k,i)=>{c
  e.innerHTML='<div class="skt"><b></b><small></small></div>'+k[2];e.querySelector("b").textContent=k[0];e.querySelector("small").textContent=k[1];
  e.onclick=()=>{S.set.skin=i;sv();renderSkins();tick()};b.appendChild(e)})}
 renderSkins();
+const POSN=["Kiri atas","Kanan atas","Bawah tengah"];
+function renderPos(){const b=$("posb");b.innerHTML="";POSN.forEach((n,i)=>{const e=document.createElement("button");e.className="sg"+((S.set.pos||0)===i?" on":"");e.textContent=n;e.onclick=()=>{S.set.pos=i;sv();renderPos();tick()};b.appendChild(e)})}
+renderPos();
+let ovT=0;
+$("ovt").onclick=()=>{if(S.play){toast("Overlay sedang dipakai game");return}
+ if(!N.canOverlay()){try{N.askOverlay()}catch(e){}toast("Izinkan tampil di atas aplikasi, lalu coba lagi");return}
+ clearTimeout(ovT);N.overlay(true,S.set.pos||0,S.set.skin||0,"__test__");$("ovt").textContent="Tampil 6 detik…";
+ ovT=setTimeout(()=>{$("ovt").textContent="Coba Overlay"},6000)};
 // --- Boot ---
 {const bt=$("boot");try{N.bootSound()}catch(e){}const done=()=>{try{N.bootStop()}catch(e){}bt.classList.add("out");setTimeout(()=>bt.remove(),500)};let _bd=0;const fin=sk=>{if(_bd)return;_bd=1;if(sk)done();else{bt.classList.add("out");setTimeout(()=>bt.remove(),500)}};bt.onclick=()=>fin(1);setTimeout(()=>fin(0),2700)}
 $("uid").textContent=S.id;$("uid2").textContent=S.id;sv();apply();renderFeat();renderList();readStats();applyAcc();opInfo();renderShz();xUI();if(!S.onb){if(permsOk()){S.onb=true;sv()}else showOnb(true)}
