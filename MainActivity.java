@@ -866,7 +866,7 @@ public class MainActivity extends Activity {
             try { if (hex != null && hex.startsWith("#")) acc = android.graphics.Color.parseColor(hex); } catch (Exception e) { }
             pr().edit().putInt("ov_acc", acc).putBoolean("ov_xm", xmode).apply();
             Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("skin", skin).putExtra("pkg", pkg == null ? "" : pkg)
-                .putExtra("size", size).putExtra("alpha", alpha).putExtra("accent", acc).putBoolean("xmode", xmode);
+                .putExtra("size", size).putExtra("alpha", alpha).putExtra("accent", acc).putExtra("xmode", xmode);
             if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
             else stopService(i);
         }
