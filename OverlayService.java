@@ -51,6 +51,11 @@ public class OverlayService extends Service {
     WindowManager.LayoutParams lp;
     Handler h = new Handler(Looper.getMainLooper());
     volatile long ping = -1;
+    volatile int fps = -1;
+    boolean showFps = false, fpsBusy = false;
+    String layer = null;
+    long layerTry = 0;
+    int fn = 0;
     boolean alive = true;
     String game = "";
     String fg = "";
@@ -67,6 +72,7 @@ public class OverlayService extends Service {
             if (!alive) return;
             watch();
             if (shown && (n++ % 7) == 0) { update(); probe(); }
+            if (shown && showFps && (fn++ % 3) == 0) sampleFps();
             boolean idle = !shown && awaySince > 0 && System.currentTimeMillis() - awaySince > 30000;
             h.postDelayed(this, idle ? 1500 : 400);
         }
@@ -80,6 +86,8 @@ public class OverlayService extends Service {
         size = i != null ? i.getIntExtra("size", 1) : 1;
         alpha = i != null ? Math.max(30, Math.min(100, i.getIntExtra("alpha", 100))) : 100;
         start = System.currentTimeMillis();
+        showFps = pr().getBoolean("ovfps", false);
+        fps = -1; layer = null; layerTry = 0;
         usageFrom = start - 5000; fg = ""; seen = false; miss = 0; awaySince = 0;
         setShown(true);
         applyStyle();
@@ -206,8 +214,11 @@ public class OverlayService extends Service {
         int state = t >= 42 ? RED : t >= 38 ? AMBER : CYAN;   // warna tepi ikut kondisi (Aura)
         bg.setStroke(2, state);
         String pg = ping > 0 ? ping + "ms" : "-";
+        String fs = fps >= 0 ? String.valueOf(fps) : "--";
+        int fc = fps < 0 ? WHITE : fps < 30 ? RED : fps < 50 ? AMBER : WHITE;
         if (skin == 1) {
             SpannableStringBuilder sb = new SpannableStringBuilder();
+            if (showFps) add(sb, "FPS  ", fs, fc, true);
             add(sb, "PING ", ping > 0 ? ping + " ms" : "--", ping >= 100 ? RED : ping >= 50 ? AMBER : WHITE, true);
             add(sb, "RAM  ", String.format(Locale.US, "%.1f GB", gb), WHITE, true);
             add(sb, "SUHU ", String.format(Locale.US, "%.0f\u00B0C", t), t >= 42 ? RED : t >= 38 ? AMBER : WHITE, true);
@@ -217,10 +228,10 @@ public class OverlayService extends Service {
             tv.setText(sb);
         } else if (skin == 2) {
             tv.setTextColor(WHITE);
-            tv.setText(String.format(Locale.US, "PING %s  |  RAM %.1fG  |  %.0f\u00B0C  |  %d%%  |  %dm", pg, gb, t, pct, mins));
+            tv.setText((showFps ? "FPS " + fs + "  |  " : "") + String.format(Locale.US, "PING %s  |  RAM %.1fG  |  %.0f\u00B0C  |  %d%%  |  %dm", pg, gb, t, pct, mins));
         } else {
             tv.setTextColor(t >= 42 ? RED : WHITE);
-            tv.setText(String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%   %dm", pg, gb, t, pct, mins));
+            tv.setText((showFps ? "FPS " + fs + "   " : "") + String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%   %dm", pg, gb, t, pct, mins));
         }
     }
 
@@ -269,6 +280,74 @@ public class OverlayService extends Service {
                 }
             }
         } catch (Throwable e) { }
+    }
+
+    void setFps(boolean on) {
+        showFps = on;
+        if (!on) fps = -1;
+        if (shown) update();
+    }
+
+    // FPS game lewat SurfaceFlinger (butuh Shizuku). Upaya terbaik: tergantung versi Android dan jenis rendering game.
+    void sampleFps() {
+        if (fpsBusy) return;
+        if (game.isEmpty() || game.equals("__test__") || !Shell.ready()) {
+            if (fps != -1) { fps = -1; update(); }
+            return;
+        }
+        fpsBusy = true;
+        final String g = game;
+        new Thread(() -> {
+            int v = -1;
+            try {
+                long now = System.currentTimeMillis();
+                if (layer == null && now - layerTry > 4000) { layerTry = now; layer = findLayer(g); }
+                if (layer != null) {
+                    v = readFps(layer);
+                    if (v < 0) layer = null;   // layer berganti (mis. game dibuka ulang): cari lagi
+                }
+            } catch (Throwable e) { }
+            fps = v;
+            fpsBusy = false;
+            h.post(() -> { if (alive && shown) update(); });
+        }).start();
+    }
+
+    static String findLayer(String pkg) {
+        String[] ls = Shell.run("dumpsys SurfaceFlinger --list").out.split("\n");
+        String best = null; int bestScore = 0;
+        for (String raw : ls) {
+            String l = raw.trim();
+            if (!l.contains(pkg) || l.contains("'") || l.startsWith("Background for") || l.startsWith("Bounds for")) continue;
+            int score = 1;
+            if (l.contains("(BLAST)")) score += 1;
+            if (l.startsWith("SurfaceView")) score += 2;
+            if (score > bestScore) { bestScore = score; best = l; }
+        }
+        return best;
+    }
+
+    // Hitung FPS dari cap waktu "actualPresent" 1 detik terakhir. Mengembalikan -1 bila layer tak terbaca.
+    static int readFps(String layer) {
+        String[] ls = Shell.run("dumpsys SurfaceFlinger --latency '" + layer + "'").out.split("\n");
+        long[] ts = new long[ls.length];
+        int c = 0;
+        for (int i = 1; i < ls.length; i++) {
+            String[] p = ls[i].trim().split("\\s+");
+            if (p.length < 3) continue;
+            try {
+                long t = Long.parseLong(p[1]);
+                if (t > 0 && t != Long.MAX_VALUE) ts[c++] = t;
+            } catch (NumberFormatException e) { }
+        }
+        if (c == 0) return -1;
+        long max = 0;
+        for (int i = 0; i < c; i++) max = Math.max(max, ts[i]);
+        if (System.nanoTime() - max > 2_000_000_000L) return 0;   // tidak ada frame baru
+        long min = max; int n = 0;
+        for (int i = 0; i < c; i++) if (ts[i] >= max - 1_000_000_000L) { n++; min = Math.min(min, ts[i]); }
+        if (n < 2 || max == min) return 0;
+        return (int) Math.min(240, Math.round((n - 1) * 1e9 / (max - min)));
     }
 
     void probe() {

@@ -14,21 +14,6 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Rapikan struktur proyek
-        run: |
-          mkdir -p app/src/main/java/com/optimezriff/app app/src/main/assets app/src/main/res/drawable
-          [ -f MainActivity.java ] && mv MainActivity.java app/src/main/java/com/optimezriff/app/
-          [ -f OverlayService.java ] && mv OverlayService.java app/src/main/java/com/optimezriff/app/
-          [ -f AndroidManifest.xml ] && mv AndroidManifest.xml app/src/main/
-          [ -f ic_launcher.xml ] && mv ic_launcher.xml app/src/main/res/drawable/
-          [ -f index.html ] && cp index.html app/src/main/assets/index.html
-          for f in build*.gradle; do
-            if [ -f "$f" ] && grep -q "namespace" "$f"; then mv "$f" app/build.gradle; fi
-          done
-          if [ ! -f build.gradle ]; then
-            for f in build*.gradle; do [ -f "$f" ] && mv "$f" build.gradle; done
-          fi
-          find . -path ./.git -prune -o -type f -name "*.gradle" -print
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,11 +21,30 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
+      - name: Siapkan tanda tangan APK
+        id: sign
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "task=assembleRelease" >> "$GITHUB_OUTPUT"
+            echo "apk=app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Secret KEYSTORE_BASE64 belum diisi. APK debug dengan tanda tangan acak dibuat, jadi tidak bisa menimpa versi lama (lihat README)."
+            echo "task=assembleDebug" >> "$GITHUB_OUTPUT"
+            echo "apk=app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build APK
-        run: gradle assembleDebug --no-daemon
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle ${{ steps.sign.outputs.task }} --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: OptimezRiff-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ steps.sign.outputs.apk }}
           if-no-files-found: error
           retention-days: 30

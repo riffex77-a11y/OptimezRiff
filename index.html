@@ -286,7 +286,7 @@ body .edit .game{border-left-color:#ff3b5c;background:repeating-linear-gradient(
 <div class="ub" id="ub"><span class="rng"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/></svg></span><div class="rnt"><b id="ubT"></b><small id="ubS"></small></div><button class="btn" id="ubB">Batalkan</button><i class="rnl"></i></div>
 
 <section class="pg" id="me">
- <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v2.7.1</div></header>
+ <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v2.9.0</div></header>
  <div class="card"><div class="lbl">ID PERANGKAT</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
   <div class="sub" id="spec" style="margin-top:6px"></div>
@@ -368,7 +368,7 @@ body .edit .game{border-left-color:#ff3b5c;background:repeating-linear-gradient(
  <div class="sub" style="margin:12px 2px;line-height:1.5">Cara termudah: hidupkan <b>Shizuku</b> lalu tekan <b>Izinkan Semua</b>, semua izin diberikan otomatis. Tanpa Shizuku, beri izin satu per satu. Kalau ditolak sistem (Android 13+), buka Info Aplikasi, titik tiga kanan atas, pilih <b>Izinkan setelan terbatas</b>.</div>
  <button class="btn" id="permAll" style="width:100%;margin-top:14px">Izinkan Semua</button>
  <button class="btn s" id="permGo" style="width:100%;margin-top:10px">Masuk ke Aplikasi</button></div></div>
-<div class="modal" id="pf"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px" id="pft"></b><button class="btn s" id="pfc" style="padding:8px 14px">Tutup</button></div><div class="sub" style="margin-top:4px" id="pfs">Profil ini otomatis aktif saat tombol › ditekan</div><div id="pfr"></div><button class="btn s" id="pfdel" style="margin-top:12px;color:#ff7a8a">Hapus dari Lobi</button></div></div>
+<div class="modal" id="pf"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px" id="pft"></b><button class="btn s" id="pfc" style="padding:8px 14px">Tutup</button></div><div class="sub" style="margin-top:4px" id="pfs">Profil ini otomatis aktif saat tombol › ditekan</div><div id="pfr"></div><div id="pfo"></div><button class="btn s" id="pfdel" style="margin-top:12px;color:#ff7a8a">Hapus dari Lobi</button></div></div>
 <script>
 const $=i=>document.getElementById(i);
 const N=window.Native||{ // pratinjau di browser
@@ -388,6 +388,7 @@ const FEATS=[
  {k:"lat",c:"cfg",n:"Pemantau Latensi",d:"Tampilkan grafik ping dan jitter di panel Real-time Lobi"},
  {k:"mon",c:"cfg",n:"Monitor Sesi",d:"Catat durasi, RAM, dan ping setiap kali selesai bermain"},
  {k:"clean",c:"cfg",n:"Pembersih RAM Otomatis",d:"Tutup aplikasi latar belakang sebelum game dibuka"},
+ {k:"fps",c:"cfg",n:"FPS di Overlay",d:"Tampilkan FPS game di overlay monitor (butuh Shizuku)"},
  {k:"live",c:"vis",n:"Panel Real-time",d:"Tampilkan CPU, RAM, ping, baterai, dan suhu di Lobi"},
  {k:"hap",c:"vis",n:"Getaran Halus",d:"Getar singkat saat OPTIMEZ ditekan dan selesai"},
  {k:"awake",c:"vis",n:"Layar Selalu Menyala",d:"Cegah layar mati saat OptimezRiff terbuka"},
@@ -471,6 +472,10 @@ function renderApps(){const q=$("q").value.toLowerCase(),l=$("apps");
  a.forEach(x=>{const b=document.createElement("button");b.className="ap";b.innerHTML=`<div class="ico">${x.i?`<img src="${x.i}">`:""}</div><span></span>`;b.lastChild.textContent=x.n;
   b.onclick=()=>{S.games.push({p:x.p,n:x.n,m:0});sv();$("modal").classList.remove("on");window._hl=x.p;window._le=1;renderList();setTimeout(()=>window._hl=null,1500);tick();try{N.notifSound(false)}catch(e){}toast(x.n+" ditambahkan")};l.appendChild(b)})}
 const XALL={clean:true,opz:true,gm:true,dnd:true,ovl:true,hz:true};
+// Pengaturan overlay efektif per game: pilihan di profil game menimpa Game-Labs; kosong = ikut global.
+function ovFor(g){const o=g&&g.ov&&typeof g.ov==="object"?g.ov:{},gs=S.set||{};
+ const pick=(v,ok,d)=>ok.includes(v)?v:d;
+ return{skin:pick(o.skin,[0,1,2],gs.skin||0),size:pick(o.size,[0,1,2],gs.osz??1),alpha:pick(o.alpha,ALN,gs.oal||100),fps:typeof o.fps==="boolean"?o.fps:!!S.lab.fps}}
 function effPf(g){return Object.assign({clean:false,opz:false,gm:false,dnd:false,ovl:false,hz:false},g.pf||{},S.x?XALL:{})}
 function launch(g,skip){
  if(effPf(g).opz&&!skip){PL=g;toast("OPTIMEZ berjalan…");runOpz();return}
@@ -479,7 +484,7 @@ function launch(g,skip){
  if(p.gm&&shzS()===2){N.gameMode(g.p,true);ap.gm=g.p}
  if(p.dnd&&N.hasDnd()){N.dnd(true);ap.dnd=true}
  if(p.hz&&N.canWrite()){const m=N.maxHz();N.setHz(m,m);ap.hz=true}
- if(p.ovl&&N.canOverlay()){N.overlay(true,S.set.skin||0,g.p,S.set.osz??1,S.set.oal||100);ap.ovl=true;if(!N.hasUsage())setTimeout(()=>toast("Beri Akses Penggunaan agar overlay hilang otomatis saat keluar game",4200),1500)}
+ if(p.ovl&&N.canOverlay()){const ov=ovFor(g);try{N.ovFps(ov.fps)}catch(e){}N.overlay(true,ov.skin,g.p,ov.size,ov.alpha);ap.ovl=true;if(!N.hasUsage())setTimeout(()=>toast("Beri Akses Penggunaan agar overlay hilang otomatis saat keluar game",4200),1500)}
  if(!N.launch(g.p)){toast("Tidak bisa membuka "+g.n);undo(ap);return}
  g.lt=Date.now();S.lastG=g.p;S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv()}
 function undo(ap){if(ap.gm&&!S.x)try{N.gameMode(ap.gm,false)}catch(e){}if(ap.ovl)N.overlay(false,0,"",1,100);if(ap.dnd&&!S.x)N.dnd(false);
@@ -539,7 +544,7 @@ window.onShz=o=>{const ok=o.r.filter(x=>x.ok).length;$("permAll").disabled=false
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(renderShz,300)});
 $("copy").onclick=()=>{try{navigator.clipboard.writeText(S.id).then(()=>toast("ID disalin"),()=>toast(S.id))}catch(e){toast(S.id)}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)back()});addEventListener("focus",back);
-const MK={shz:()=>1,shzAsk:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan",freed:192937984},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup",n:12},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5,"ma":820,"v":4120,"hl":2,"th":0}',canOverlay:()=>false,ovReset:()=>{},hasUsage:()=>false,askUsage:()=>{},askOverlay:()=>{},overlay:()=>{},hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
+const MK={shz:()=>1,shzAsk:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan",freed:192937984},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup",n:12},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5,"ma":820,"v":4120,"hl":2,"th":0}',canOverlay:()=>false,ovReset:()=>{},ovFps:()=>{},hasUsage:()=>false,askUsage:()=>{},askOverlay:()=>{},overlay:()=>{},hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
 for(const k in MK)if(!N[k])N[k]=MK[k];
 function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  $("bp").innerHTML=(b.chg?"⚡":"")+(b.pct??"–")+"<small>%</small>";$("bbar").style.width=(b.pct||0)+"%";
@@ -559,7 +564,16 @@ function openPf(g,i){const p=g.pf=Object.assign({clean:false,opz:false,gm:false,
    if(p[k]&&k==="ovl"&&!N.canOverlay()){N.askOverlay();toast("Izinkan tampil di atas aplikasi lain, lalu kembali")}
    if(p[k]&&k==="hz"&&!N.canWrite()){N.askWrite();toast("Izinkan ubah setelan sistem, lalu kembali")}
    sv()};box.appendChild(r)});
+ renderPfOv(g);
  $("pfdel").onclick=()=>{$("pf").classList.remove("on");delOne(g,null)};$("pf").classList.add("on")}
+function renderPfOv(g){const box=$("pfo");box.innerHTML="";const o=g.ov=g.ov&&typeof g.ov==="object"?g.ov:{};
+ const lb=document.createElement("div");lb.className="lbl";lb.style.marginTop="18px";lb.textContent="OVERLAY GAME INI";box.appendChild(lb);
+ const hn=document.createElement("div");hn.className="sub";hn.style.margin="4px 0 0";hn.textContent="Pilih Global agar mengikuti pengaturan di Game-Labs.";box.appendChild(hn);
+ [["skin","Skin",[0,1,2],v=>SKINS[v][0]],["size","Ukuran",[0,1,2],v=>SZN[v]],["alpha","Transparansi",ALN,v=>v+"%"],["fps","FPS",[true,false],v=>v?"Nyala":"Mati"]].forEach(([k,n,arr,lab])=>{
+  const t=document.createElement("div");t.className="sub";t.style.cssText="margin:12px 0 0;font-weight:600";t.textContent=n;box.appendChild(t);
+  const sg=document.createElement("div");sg.className="seg";box.appendChild(sg);
+  [undefined,...arr].forEach(v=>{const e=document.createElement("button");e.className="sg"+(o[k]===v?" on":"");e.textContent=v===undefined?"Global":lab(v);
+   e.onclick=()=>{if(v===undefined)delete o[k];else o[k]=v;sv();renderPfOv(g);tick()};sg.appendChild(e)})})}
 $("pfc").onclick=()=>$("pf").classList.remove("on");
 let DNSR=[];
 window.onDns=a=>{DNSR=a.sort((x,y)=>(x.ms<0?1e9:x.ms)-(y.ms<0?1e9:y.ms));$("dnst").disabled=false;$("dnst").textContent="Tes DNS";renderDns()};
@@ -721,7 +735,7 @@ function renderSkins(){const b=$("skins");b.innerHTML="";SKINS.forEach((k,i)=>{c
  e.onclick=()=>{S.set.skin=i;sv();renderSkins();tick()};b.appendChild(e)})}
 renderSkins();
 const SZN=["Kecil","Sedang","Besar"],ALN=[100,80,60,40];
-function ovStart(){N.overlay(true,S.set.skin||0,"__test__",S.set.osz??1,S.set.oal||100)}
+function ovStart(){try{N.ovFps(!!S.lab.fps)}catch(e){}N.overlay(true,S.set.skin||0,"__test__",S.set.osz??1,S.set.oal||100)}
 let ovT=0,ovRun=false;
 function renderOv(){
  const mk=(id,arr,get,set,lab)=>{const b=$(id);b.innerHTML="";arr.forEach((v,i)=>{const e=document.createElement("button");e.className="sg"+(get()===v||(get()===undefined&&i===1)?" on":"");e.textContent=lab(v,i);

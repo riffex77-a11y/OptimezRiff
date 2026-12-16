@@ -495,25 +495,9 @@ public class MainActivity extends Activity {
 
         // Jalankan perintah shell: lewat Shizuku bila siap, kalau tidak sebagai aplikasi biasa
         Sh run(String line) {
+            Shell.R x = Shell.run(line);
             Sh r = new Sh();
-            try {
-                Process p;
-                if (shzState() == 2) {
-                    java.lang.reflect.Method m = Shizuku.class.getDeclaredMethod("newProcess", String[].class, String[].class, String.class);
-                    m.setAccessible(true);
-                    p = (Process) m.invoke(null, new Object[]{new String[]{"sh", "-c", line + " 2>&1"}, null, null});
-                } else {
-                    p = new ProcessBuilder("sh", "-c", line + " 2>&1").start();
-                }
-                StringBuilder sb = new StringBuilder();
-                try (InputStream in = p.getInputStream()) {
-                    byte[] b = new byte[512]; int k;
-                    while ((k = in.read(b)) > 0) sb.append(new String(b, 0, k));
-                }
-                r.rc = p.waitFor();
-                r.out = sb.toString();
-                p.destroy();
-            } catch (Throwable e) { r.out = String.valueOf(e.getMessage()); }
+            r.rc = x.rc; r.out = x.out;
             return r;
         }
 
@@ -886,6 +870,13 @@ public class MainActivity extends Activity {
                 .putExtra("size", Math.max(0, Math.min(2, size))).putExtra("alpha", Math.max(30, Math.min(100, alpha)));
             if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
             else stopService(i);
+        }
+
+        // FPS di overlay (butuh Shizuku). Disimpan agar dipakai overlay yang dimulai berikutnya.
+        @JavascriptInterface public void ovFps(boolean on) {
+            pr().edit().putBoolean("ovfps", on).apply();
+            final OverlayService o = OverlayService.inst;
+            if (o != null) o.h.post(() -> o.setFps(on));
         }
 
         @JavascriptInterface public void ovReset() {

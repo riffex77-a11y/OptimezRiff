@@ -1,7 +1,12 @@
-# OptimezRiff v2.8.0
+# OptimezRiff v2.9.0
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 2.8.0
+## Baru di 2.9.0
+- **Overlay per game**: di profil game (⚙) ada bagian **Overlay game ini** untuk memilih Skin, Ukuran, Transparansi, dan FPS khusus game tersebut. Pilihan **Global** (bawaan) tetap mengikuti Game-Labs, jadi game yang tidak diatur berperilaku seperti sebelumnya.
+- Pilihan per game ikut tersimpan di Cadangan data dan ikut kembali saat Batalkan (Undo) hapus. Nilai yang tidak valid dari cadangan diabaikan.
+
+
+## Sebelumnya di 2.8.0
 - **FPS di overlay**: sakelar **FPS di Overlay** di Game-Labs menambahkan angka FPS game di ketiga skin (kuning di bawah 50, merah di bawah 30). Dibaca lewat SurfaceFlinger, jadi **butuh Shizuku**; tanpa Shizuku tampil `--`. Ini upaya terbaik: hasilnya bergantung versi Android dan cara game menggambar. Bila layar game tidak ditemukan, angka tetap `--`.
 - **Update menimpa versi lama**: APK kini bisa ditandatangani dengan keystore tetap lewat GitHub Secrets (lihat bagian Build). Tanpa itu build tetap jalan dengan APK debug seperti sebelumnya.
 - **Struktur proyek standar** (`app/src/main/...`), bisa dibuka langsung di Android Studio. Workflow tidak lagi memindah-mindahkan file.

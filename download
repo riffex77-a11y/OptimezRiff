@@ -1,0 +1,8 @@
+*.jks
+*.keystore
+keystore-rahasia.txt
+local.properties
+.gradle/
+build/
+.idea/
+*.iml
