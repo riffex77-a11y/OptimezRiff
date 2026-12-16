@@ -1,5 +1,14 @@
-# OptimezRiff v2.13.0
+# OptimezRiff v2.14.0
 Game lobby dan monitor performa untuk Android.
+
+## Baru di 2.14.0 (Game Space)
+- **Game Space**: overlay di dalam game. Satu **tombol kecil di tepi layar** (bisa digeser, otomatis menempel ke kiri/kanan). **Ketuk** untuk membuka panel **GAME CORNER**, ketuk di luar panel atau tombol ✕ untuk menutup. **Tahan 1 detik** untuk menutup Game Space.
+- Isi panel: **Refresh Rate** (Auto, Maks terkunci, 60 Hz), **Monitor** (CPU, RAM, ping, suhu, baterai di atas layar), **Tuner DNS** (Otomatis, Google, Cloudflare, AdGuard), **Crosshair** (titik, plus, cincin), **Boost Cepat**, **Kunci Rotasi**, **Jangan Ganggu**, **Kunci Kecerahan**, **Respons Sentuh**, **Tangkapan Layar**, **Tampilan Ketukan**, dan **X-MODE** (DND + refresh rate maksimal + boost). Statistik CPU/RAM/ping/suhu/baterai tampil langsung di panel.
+- Overlay muncul otomatis saat game dibuka dari Lobi, dan ditutup saat kamu kembali ke OptimezRiff. Sakelar dan izin ada di **Game-Labs > Game Space**; tombol **Uji Overlay** menyalakannya tanpa game.
+- Izin baru: **Tampil di Atas Aplikasi** (`SYSTEM_ALERT_WINDOW`) plus layanan latar (`FOREGROUND_SERVICE`). Dengan Shizuku, izin ini ikut diberikan otomatis. File baru: `GameSpaceService.java` (unggah ulang seluruh isi zip).
+- Butuh izin: Refresh Rate, Kunci Rotasi, Kunci Kecerahan (Ubah Setelan Sistem); Jangan Ganggu (Akses DND); Tuner DNS dan Respons Sentuh (WRITE_SECURE_SETTINGS atau Shizuku); Tangkapan Layar dan Tampilan Ketukan (Shizuku). Tile yang izinnya belum ada akan membuka layar izin yang tepat.
+- Hasil tangkapan layar disimpan di `Pictures/GameSpace`.
+- Tanpa iklan dan tanpa pelacakan. Satu-satunya akses jaringan overlay adalah ping ke 8.8.8.8:53 untuk monitor.
 
 ## Baru di 2.13.0
 - **Mode Turbo diganti X**: bacaan **Turbo** di Armoury (Lobi) kini **X**, juga pada pencapaian (**X Pertama**). Perilakunya tetap Mode X: ketuk untuk menyalakan, ketuk lagi untuk mematikan.

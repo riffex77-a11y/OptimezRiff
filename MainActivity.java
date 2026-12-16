@@ -475,7 +475,8 @@ public class MainActivity extends Activity {
                         String[][] c = {
                             {"WRITE_SECURE_SETTINGS", "pm grant " + p + " android.permission.WRITE_SECURE_SETTINGS"},
                             {"WRITE_SETTINGS", "appops set " + p + " WRITE_SETTINGS allow"},
-                            {"DND", "cmd notification allow_dnd " + p}};
+                            {"DND", "cmd notification allow_dnd " + p},
+                            {"OVERLAY", "appops set " + p + " SYSTEM_ALERT_WINDOW allow"}};
                         for (String[] x : c) {
                             Sh s = run(x[1]);
                             r.put(st(x[0], s.rc == 0, s.out.trim()));
@@ -969,6 +970,26 @@ public class MainActivity extends Activity {
                 Settings.System.putFloat(getContentResolver(), "peak_refresh_rate", peak);
                 return true;
             } catch (Exception e) { return false; }
+        }
+
+        // ===== Game Space (overlay) =====
+        @JavascriptInterface public boolean gsCan() { return Settings.canDrawOverlays(MainActivity.this); }
+        @JavascriptInterface public void gsAsk() {
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+        @JavascriptInterface public boolean gsOn() { return GameSpaceService.running; }
+        @JavascriptInterface public boolean gsStart(String pkg, String accent) {
+            if (!Settings.canDrawOverlays(MainActivity.this)) return false;
+            try {
+                Intent i = new Intent(MainActivity.this, GameSpaceService.class)
+                    .putExtra("pkg", pkg != null && PKG_OK.matcher(pkg).matches() ? pkg : "")
+                    .putExtra("accent", accent == null ? "" : accent);
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+                return true;
+            } catch (Throwable t) { return false; }
+        }
+        @JavascriptInterface public void gsStop() {
+            try { stopService(new Intent(MainActivity.this, GameSpaceService.class)); } catch (Throwable t) { }
         }
 
         @JavascriptInterface public void awake(boolean on) {
