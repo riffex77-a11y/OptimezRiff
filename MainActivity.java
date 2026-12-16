@@ -5,6 +5,7 @@ import android.app.ActivityManager;
 import android.app.AppOpsManager;
 import android.app.NotificationManager;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.AudioFormat;
 import android.media.AudioTrack;
 import android.content.ContentResolver;
@@ -1069,6 +1070,8 @@ public class MainActivity extends Activity {
         final Tile[] T = new Tile[NT];
         TextView tvCpu, tvRam, tvPing, tvTemp, tvBat, xChip;
         Console console;
+        Slider sBr, sVol;
+        static final int S_BR = 0, S_VOL = 1;
         long startedAt = 0;
         SensorManager gyroSm;
         SensorEventListener gyroL;
@@ -1154,6 +1157,7 @@ public class MainActivity extends Activity {
             hidePanel();
             removeMon();
             removeCross();
+            restoreBrightnessMode();
             if (trig != null) {
                 try { wm.removeView(trig); } catch (Throwable e) { }
                 trig = null;
@@ -1342,6 +1346,8 @@ public class MainActivity extends Activity {
                 if (trig != null) trig.setAlpha(1f);
                 refreshTiles();
                 startTick();
+                h.removeCallbacks(clockR);
+                h.postDelayed(clockR, 1000);
             } catch (Throwable e) {
                 panelRoot = null;
                 toast("Gagal membuka panel");
@@ -1351,9 +1357,11 @@ public class MainActivity extends Activity {
         void hidePanel() {
             if (!panelOn) return;
             panelOn = false;
+            h.removeCallbacks(clockR);
             try { wm.removeView(panelRoot); } catch (Throwable e) { }
             panelRoot = null;
             console = null;
+            sBr = null; sVol = null;
             for (int i = 0; i < NT; i++) T[i] = null;
             fade();
         }
@@ -1435,6 +1443,15 @@ public class MainActivity extends Activity {
                 st.addView(c, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             card.addView(st, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+            // slider kecerahan + suara
+            LinearLayout sl = new LinearLayout(this);
+            sl.setOrientation(LinearLayout.HORIZONTAL);
+            sBr = new Slider(this, S_BR); sVol = new Slider(this, S_VOL);
+            sBr.v = getBrightness01(); sVol.v = getVolume01();
+            sl.addView(sBr, new LinearLayout.LayoutParams(0, dp(44), 1f));
+            sl.addView(sVol, new LinearLayout.LayoutParams(0, dp(44), 1f));
+            card.addView(sl, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
             // tile
             for (int i = 0; i < NT; i++) {
                 final int id = i;
@@ -1472,8 +1489,189 @@ public class MainActivity extends Activity {
             console.setTranslationY(ph * 0.6f);
             console.setAlpha(0f);
             console.animate().translationY(0f).alpha(1f).setDuration(220).start();
+
+            // slider kecerahan (kiri) dan suara (kanan), sejajar tepi atas konsol seperti di Game Corner
+            sBr = new Slider(this, S_BR); sVol = new Slider(this, S_VOL);
+            sBr.v = getBrightness01(); sVol.v = getVolume01();
+            int hdp = dp(17);
+            int trackW = Math.round(s[0] * 0.14f);
+            int sw = trackW + 2 * hdp, sh = dp(44);
+            int ty = Math.max(0, s[1] - ph - sh / 2);
+            FrameLayout.LayoutParams lb = new FrameLayout.LayoutParams(sw, sh, Gravity.TOP | Gravity.START);
+            lb.leftMargin = Math.round(s[0] * 0.18f) - hdp; lb.topMargin = ty;
+            FrameLayout.LayoutParams lv = new FrameLayout.LayoutParams(sw, sh, Gravity.TOP | Gravity.START);
+            lv.leftMargin = Math.round(s[0] * 0.68f) - hdp; lv.topMargin = ty;
+            root.addView(sBr, lb);
+            root.addView(sVol, lv);
+            sBr.setAlpha(0f); sVol.setAlpha(0f);
+            sBr.animate().alpha(1f).setStartDelay(120).setDuration(260).start();
+            sVol.animate().alpha(1f).setStartDelay(120).setDuration(260).start();
             paint();
             return root;
+        }
+
+
+        // ===== slider kecerahan & suara =====
+        final Runnable clockR = new Runnable() {
+            @Override public void run() {
+                if (!panelOn) return;
+                if (console != null) console.invalidate();
+                syncSliders();
+                h.postDelayed(this, 1000);
+            }
+        };
+
+        void syncSliders() {
+            if (sBr != null && !sBr.drag) { sBr.v = getBrightness01(); sBr.invalidate(); }
+            if (sVol != null && !sVol.drag) { sVol.v = getVolume01(); sVol.invalidate(); }
+        }
+
+        float getBrightness01() {
+            try {
+                int v = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 128);
+                return Math.max(0f, Math.min(1f, (v - 1) / 254f));
+            } catch (Throwable e) { return 0.5f; }
+        }
+
+        void setBrightness01(float f) {
+            if (!canWrite()) { askWrite(); return; }
+            try {
+                ContentResolver cr = getContentResolver();
+                int mode = Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, 0);
+                if (mode != 0) {
+                    // kecerahan otomatis diabaikan sistem saat kita ubah manual, jadi matikan sementara
+                    if (!prefs.contains("sbm")) prefs.edit().putInt("sbm", mode).apply();
+                    Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, 0);
+                }
+                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, 1 + Math.round(Math.max(0f, Math.min(1f, f)) * 254f));
+            } catch (Throwable e) { toast("Gagal mengubah kecerahan"); }
+        }
+
+        // Game Space ditutup: kembalikan kecerahan otomatis bila tadi dimatikan oleh slider
+        void restoreBrightnessMode() {
+            try {
+                if (prefs.contains("sbm") && !prefs.getBoolean("bl", false) && canWrite())
+                    Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, prefs.getInt("sbm", 1));
+                prefs.edit().remove("sbm").apply();
+            } catch (Throwable e) { }
+        }
+
+        float getVolume01() {
+            try {
+                AudioManager a = (AudioManager) getSystemService(AUDIO_SERVICE);
+                int mx = a.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                return mx > 0 ? a.getStreamVolume(AudioManager.STREAM_MUSIC) / (float) mx : 0f;
+            } catch (Throwable e) { return 0.5f; }
+        }
+
+        void setVolume01(float f) {
+            try {
+                AudioManager a = (AudioManager) getSystemService(AUDIO_SERVICE);
+                int mx = a.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                int v = Math.round(Math.max(0f, Math.min(1f, f)) * mx);
+                if (v != a.getStreamVolume(AudioManager.STREAM_MUSIC)) a.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0);
+            } catch (Throwable e) { }
+        }
+
+        /** Slider belah ketupat merah (ikon matahari = kecerahan, not = suara). */
+        class Slider extends View {
+            final int kind;
+            float v = 0.5f;
+            boolean drag = false;
+            final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            final Path path = new Path();
+            long lastApply = 0;
+
+            Slider(Context c, int kind) { super(c); this.kind = kind; setClickable(true); }
+
+            float hd() { return dp(15); }
+            float x0() { return hd() + dp(2); }
+            float x1() { return getWidth() - hd() - dp(2); }
+
+            @Override protected void onDraw(Canvas c) {
+                float cy = getHeight() / 2f, a = x0(), b = x1(), hd = hd();
+                float hx = a + v * (b - a);
+                p.setShader(null);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeCap(Paint.Cap.ROUND);
+                p.setStrokeWidth(dn * 2f);
+                p.setColor(0x55FFFFFF);
+                c.drawLine(a, cy, b, cy, p);
+                p.setStrokeWidth(dn * 2.6f);
+                p.setColor(accent);
+                c.drawLine(a, cy, hx, cy, p);
+                if (drag) {
+                    p.setStyle(Paint.Style.FILL);
+                    p.setColor((accent & 0x00FFFFFF) | 0x44000000);
+                    c.drawCircle(hx, cy, hd * 1.55f, p);
+                }
+                path.reset();
+                path.moveTo(hx, cy - hd); path.lineTo(hx + hd, cy); path.lineTo(hx, cy + hd); path.lineTo(hx - hd, cy);
+                path.close();
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(accent);
+                c.drawPath(path, p);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(dn * 1.3f);
+                p.setStrokeJoin(Paint.Join.MITER);
+                p.setColor(0xCCFFFFFF);
+                c.drawPath(path, p);
+                p.setColor(0xFFFFFFFF);
+                p.setStrokeWidth(dn * 1.4f);
+                if (kind == S_BR) {
+                    c.drawCircle(hx, cy, hd * 0.22f, p);
+                    for (int i = 0; i < 8; i++) {
+                        double an = Math.toRadians(i * 45);
+                        float cs = (float) Math.cos(an), sn = (float) Math.sin(an);
+                        c.drawLine(hx + hd * 0.36f * cs, cy + hd * 0.36f * sn, hx + hd * 0.52f * cs, cy + hd * 0.52f * sn, p);
+                    }
+                } else {
+                    p.setStyle(Paint.Style.FILL);
+                    c.drawCircle(hx - hd * 0.14f, cy + hd * 0.26f, hd * 0.2f, p);
+                    p.setStyle(Paint.Style.STROKE);
+                    c.drawLine(hx + hd * 0.05f, cy + hd * 0.26f, hx + hd * 0.05f, cy - hd * 0.42f, p);
+                    c.drawLine(hx + hd * 0.05f, cy - hd * 0.42f, hx + hd * 0.3f, cy - hd * 0.2f, p);
+                }
+                if (drag) {
+                    p.setStyle(Paint.Style.FILL);
+                    p.setTextAlign(Paint.Align.CENTER);
+                    p.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+                    p.setTextSize(dn * 11f);
+                    p.setColor(0xFFFFFFFF);
+                    c.drawText(Math.round(v * 100) + "%", hx, cy - hd - dn * 4, p);
+                }
+            }
+
+            void upd(float x) {
+                float a = x0(), b = x1();
+                v = Math.max(0f, Math.min(1f, (x - a) / (b - a)));
+                long now = System.currentTimeMillis();
+                if (kind == S_BR) {
+                    if (!canWrite()) { drag = false; askWrite(); return; }
+                    if (now - lastApply >= 30) { lastApply = now; setBrightness01(v); }
+                } else setVolume01(v);
+                invalidate();
+            }
+
+            @Override public boolean onTouchEvent(MotionEvent e) {
+                int a = e.getActionMasked();
+                if (a == MotionEvent.ACTION_DOWN) {
+                    drag = true;
+                    if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+                    performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                    upd(e.getX());
+                } else if (a == MotionEvent.ACTION_MOVE) {
+                    if (drag) upd(e.getX());
+                } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                    if (drag && a == MotionEvent.ACTION_UP) {
+                        drag = false;
+                        if (kind == S_BR) setBrightness01(v); else setVolume01(v);
+                    }
+                    drag = false;
+                    invalidate();
+                }
+                return true;
+            }
         }
 
         int mix(int a, int b, float t) {
@@ -1499,7 +1697,9 @@ public class MainActivity extends Activity {
                 {55, 171, 97, 171, 62, 206, 20, 206},
                 {62, 212, 2, 227, 17, 250, 62, 250, 45, 231},
                 {42, 257, 100, 257, 130, 292, 72, 292}};
-            final float[] TAB = {625, 2, 775, 2, 885, 46, 842, 88, 558, 88, 515, 46};
+            final float[] TAB = {628, 6, 772, 6, 890, 48, 846, 90, 554, 90, 510, 48};
+            final float[] TABI = {638, 13, 762, 13, 878, 50, 840, 83, 560, 83, 522, 50};
+            final Typeface tfB = Typeface.create("sans-serif", Typeface.BOLD), tfM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
             final float[] MID = {600, 104, 800, 104, 900, 300, 500, 300};
             int al(int col, int a) { return (col & 0x00FFFFFF) | (a << 24); }
             final SimpleDateFormat clock = new SimpleDateFormat("a hh:mm", Locale.US);
@@ -1544,7 +1744,7 @@ public class MainActivity extends Activity {
             void text(Canvas c, String t, float x, float y, float size, int col, boolean bold, float maxW) {
                 p.setShader(null);
                 p.setStyle(Paint.Style.FILL);
-                p.setTypeface(bold ? Typeface.create("sans-serif", Typeface.BOLD) : Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                p.setTypeface(bold ? tfB : tfM);
                 p.setTextAlign(Paint.Align.CENTER);
                 float ts = size * sc;
                 p.setTextSize(ts);
@@ -1615,17 +1815,67 @@ public class MainActivity extends Activity {
                 hexLogo(c, 555, 254);
                 gear(c, 846, 254);
 
-                // tombol MODE X (semi transparan, sudut bawah dipotong)
+                // tombol MODE X: gradasi tiga warna, bingkai dalam, kilau bergerak, halo berdenyut saat aktif
+                long now = System.currentTimeMillis();
+                float pulse = xon ? 0.5f + 0.5f * (float) Math.sin((now % 1600) / 1600.0 * 2 * Math.PI) : 0f;
+                if (xon) {
+                    line(c, TAB, al(accent, 0x28 + (int) (0x40 * pulse)), 10f);
+                    line(c, TAB, al(accent, 0x50 + (int) (0x40 * pulse)), 5f);
+                }
+                int topC = mix(accent, 0xFFFFFFFF, xon ? 0.22f : 0.10f);
+                int midC = xon ? accent : mix(accent, 0xFF000000, 0.15f);
+                int botC = mix(accent, 0xFF000000, xon ? 0.55f : 0.70f);
                 p.setStyle(Paint.Style.FILL);
-                p.setShader(new LinearGradient(0, 0, 0, 88 * sc, al(accent, 0xE8), al(xon ? accent : dark, 0xE8), Shader.TileMode.CLAMP));
+                p.setShader(new LinearGradient(0, 6 * sc, 0, 90 * sc, new int[]{al(topC, 0xF2), al(midC, 0xEE), al(botC, 0xF0)},
+                    new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
                 poly(c, TAB);
                 p.setShader(null);
-                if (xon) line(c, TAB, 0xFFFFFFFF, 2.4f);
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3f * sc); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(0xFFE9E5EA);
-                path.reset(); path.moveTo(686 * sc, 17 * sc); path.lineTo(700 * sc, 8 * sc); path.lineTo(714 * sc, 17 * sc);
+                // kilau diagonal yang menyapu tombol
+                if (xon) {
+                    path.reset();
+                    path.moveTo(TAB[0] * sc, TAB[1] * sc);
+                    for (int i = 2; i < TAB.length; i += 2) path.lineTo(TAB[i] * sc, TAB[i + 1] * sc);
+                    path.close();
+                    c.save();
+                    c.clipPath(path);
+                    float bx = 480 + ((now % 2200) / 2200f) * 480;
+                    p.setStyle(Paint.Style.FILL); p.setColor(0x38FFFFFF);
+                    path.reset();
+                    path.moveTo((bx + 18) * sc, 0); path.lineTo((bx + 46) * sc, 0); path.lineTo((bx + 8) * sc, 96 * sc); path.lineTo((bx - 20) * sc, 96 * sc);
+                    path.close();
+                    c.drawPath(path, p);
+                    c.restore();
+                }
+                line(c, TABI, 0x40FFFFFF, 1f);
+                line(c, TAB, xon ? 0xFFFFFFFF : mix(accent, 0xFFFFFFFF, 0.38f), xon ? 2.4f : 1.6f);
+                // garis bawah terang + penanda sudut
+                p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.BUTT);
+                p.setColor(mix(accent, 0xFFFFFFFF, 0.55f)); p.setStrokeWidth(2.6f * sc);
+                c.drawLine(560 * sc, 90 * sc, 840 * sc, 90 * sc, p);
+                p.setColor(0xCCFFFFFF); p.setStrokeWidth(2f * sc);
+                c.drawLine(510 * sc, 48 * sc, 526 * sc, 48 * sc, p); c.drawLine(874 * sc, 48 * sc, 890 * sc, 48 * sc, p);
+                // panah tutup (naik-turun halus saat aktif)
+                float bob = xon ? 1.6f * (float) Math.sin((now % 1600) / 1600.0 * 2 * Math.PI) : 0f;
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3f * sc); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(0xFFF2EEF2);
+                path.reset(); path.moveTo(686 * sc, (21 + bob) * sc); path.lineTo(700 * sc, (12 + bob) * sc); path.lineTo(714 * sc, (21 + bob) * sc);
                 c.drawPath(path, p);
-                text(c, "MODE X", 700, 66, 28, 0xFFFFFFFF, true, 170);
-                if (xon) text(c, "AKTIF", 700, 82, 12, 0xFFFFE0E4, true, 0);
+                text(c, "MODE X", 701.5f, 63.5f, 28, 0x88000000, true, 170);
+                text(c, "MODE X", 700, 62, 28, 0xFFFFFFFF, true, 170);
+                text(c, xon ? "● AKTIF" : "SIAGA", 700, 81, 12, xon ? 0xFFFFE0E4 : 0xCCF0C8CE, true, 0);
+                if (xon && isAttachedToWindow()) postInvalidateDelayed(90);
+
+                // baris statistik di bawah tombol MODE X (CPU, RAM, ping, lama bermain)
+                String[] sl = {"CPU", "RAM", "PING", "WAKTU"};
+                String[] sv = {sCpu >= 0 ? sCpu + "%" : "–", sRam + "%", sPing > 0 ? sPing + "ms" : "–", elapsed()};
+                int[] scol = {loadCol(sCpu, 60, 85), loadCol(sRam, 75, 90), loadCol(sPing, 50, 100), 0xFFFFFFFF};
+                float[] sx = {611, 664, 716, 784};
+                float[] sw = {46, 46, 46, 68};
+                for (int i = 0; i < 4; i++) {
+                    text(c, sl[i], sx[i], 133, 10, 0xAAB9BDC9, false, sw[i]);
+                    text(c, sv[i], sx[i], 150, 14, scol[i], true, sw[i]);
+                }
+                p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1f * sc); p.setColor(0x30FFFFFF);
+                for (float dx : new float[]{637, 690, 744}) c.drawLine(dx * sc, 122 * sc, dx * sc, 154 * sc, p);
                 if (pDown == 1) fill(c, TAB, 0x33FFFFFF);
                 if (pDown == 4) { p.setShader(null); p.setStyle(Paint.Style.FILL); p.setColor(0x33FFFFFF); c.drawCircle(846 * sc, 254 * sc, 24 * sc, p); }
 
@@ -1655,6 +1905,16 @@ public class MainActivity extends Activity {
                             text(c, T[id].sub, cx, ly + (ln.length - 1) * 18 + 24, 13, T[id].on ? mix(accent, 0xFFFFFFFF, 0.4f) : 0xFF8A93AB, false, 108);
                     }
                 }
+            }
+
+            int loadCol(int v, int warn, int bad) {
+                if (v < 0) return 0xFFFFFFFF;
+                return v >= bad ? 0xFFFF7A8A : v >= warn ? 0xFFFFC857 : 0xFFFFFFFF;
+            }
+
+            String elapsed() {
+                long t = Math.max(0, (System.currentTimeMillis() - startedAt) / 1000);
+                return String.format(Locale.US, "%02d:%02d:%02d", t / 3600, (t / 60) % 60, t % 60);
             }
 
             void gear(Canvas c, float cx, float cy) {
@@ -1692,7 +1952,7 @@ public class MainActivity extends Activity {
 
             void hitTest(float x, float y) {
                 hitType = 0; hitR = -1; hitK = -1;
-                if (x >= 515 && x <= 885 && y <= 90) { hitType = y < 26 ? 2 : 1; return; }
+                if (x >= 505 && x <= 895 && y <= 92) { hitType = y < 28 ? 2 : 1; return; }
                 if (Math.abs(x - 846) <= 30 && Math.abs(y - 254) <= 30) { hitType = 4; return; }
                 for (int r = 0; r < 2; r++) {
                     float top = r == 0 ? 62 : 168;
@@ -2037,9 +2297,9 @@ public class MainActivity extends Activity {
             try {
                 ContentResolver cr = getContentResolver();
                 if (!brLocked()) {
-                    int mode = Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, 1);
+                    int mode = prefs.contains("sbm") ? prefs.getInt("sbm", 1) : Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, 1);
                     int v = Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS, 128);
-                    prefs.edit().putBoolean("bl", true).putInt("bm", mode).apply();
+                    prefs.edit().putBoolean("bl", true).putInt("bm", mode).remove("sbm").apply();
                     Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, v);
                     Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, 0);
                 } else {

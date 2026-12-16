@@ -1,5 +1,13 @@
-# OptimezRiff v2.14.0
+# OptimezRiff v2.14.1
 Game lobby dan monitor performa untuk Android.
+
+## Baru di 2.14.1 (Game Space)
+- **Slider Kecerahan dan Suara** seperti Game Corner: dua belah ketupat merah di atas konsol (kiri = kecerahan dengan ikon matahari, kanan = suara dengan ikon not). Geser untuk mengubah, persen tampil saat digeser. Posisi ikut tersinkron bila volume atau kecerahan diubah dari tombol HP. Di layar potret, dua slider ada di bawah baris statistik.
+  - Kecerahan butuh izin **Ubah Setelan Sistem** (sudah dipakai tile Kunci Kecerahan). Bila kecerahan otomatis menyala, slider mematikannya sementara, lalu mengembalikannya saat Game Space ditutup (kecuali Kunci Kecerahan aktif).
+  - Suara mengatur volume **media** (tanpa izin tambahan).
+- **Tombol MODE X dibuat ulang**: gradasi tiga warna, bingkai dalam, garis bawah terang, penanda sudut. Saat aktif: halo berdenyut, kilau menyapu tombol, panah bergerak, dan label ● AKTIF (saat mati: SIAGA).
+- **Area kosong di bawah MODE X diisi** baris statistik: CPU, RAM, PING, dan WAKTU (lama bermain jj:mm:dd, berjalan tiap detik). Nilai menguning/memerah saat beban tinggi.
+- **Perbaikan**: jam di konsol kini bergerak tiap detik (sebelumnya hanya tiap 2 detik saat statistik diambil); objek Typeface tidak lagi dibuat ulang tiap frame (lebih hemat CPU di dalam game); area ketuk tombol MODE X disesuaikan dengan bentuk baru; Kunci Kecerahan memakai mode kecerahan asli, bukan mode yang diubah slider.
 
 ## Overlay Game Space OptimezRiff (lanskap)
 - Panel **OptimezRiff** di layar lanskap kini berupa konsol lebar di bawah layar: tombol **MODE X** di tengah atas (ketuk = MODE X, panah ︿ = tutup), jam dan baterai, judul OptimezRiff, pita CPU di kiri dan RAM di kanan, dan 12 tile (kiri: Refresh Rate, Information Monitor, Tuner DNS, Kunci Rotasi, Jangan Ganggu, Kunci Kecerahan; kanan: Crosshair, Boost Cepat, Kalibrasi Gyro, Akselerasi Sentuhan, Tangkapan Layar, Tampilan Ketukan). Tile aktif berlingkar merah.
