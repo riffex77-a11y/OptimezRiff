@@ -8,7 +8,11 @@ Game lobby dan monitor performa untuk Android.
 - **Skin Overlay dihapus**: HUD dan Bar dibuang, tampilan Minimal (satu baris) jadi satu-satunya tampilan. Kartu di Game-Labs berganti nama menjadi **Overlay Monitor** dan hanya berisi Ukuran dan Transparansi. FPS di overlay tetap berwarna (kuning di bawah 50, merah di bawah 30).
 - **Perpustakaan Game dipindah ke atas** di Lobi, tepat di bawah panel OPTIMEZ dan satu baris Armoury. Telemetri ada di bawah daftar game.
 - **Mode X digabung ke Armoury**: tombol Mode X besar dihapus karena sama dengan **Turbo**. Ketuk Turbo untuk menyalakan, ketuk lagi untuk mematikan. Tombol Shizuku dan Kembalikan Normal dijadikan satu baris.
-- **Perbaikan layar hitam saat scroll**: garis CRT digerakkan lewat transform (bukan `top`) dan diberi lapisan sendiri, blur pada bar navigasi dihapus, dan lapisan latar diberi `will-change`.
+- **Optimasi performa dan perbaikan layar hitam/teks hilang saat scroll**:
+  - Animasi halaman dan kartu tidak lagi memakai `fill-mode: both` (menahan seluruh halaman sebagai satu lapisan GPU raksasa); kini `backwards`.
+  - Mode X: vinyet layar penuh tidak lagi menganimasikan `box-shadow` (digambar ulang tiap frame) dan tidak lagi menumpuk garis pindai kedua.
+  - Garis CRT statis (sapuan bergerak dihapus), animasi latar `drift` dihapus, blur bar navigasi dihapus.
+  - Pekerjaan berulang tiap 2 detik dikurangi: grafik mingguan hanya digambar di tab Profil, pangkat dihitung tiap 15 detik, dan variabel warna Aura hanya ditulis bila berubah.
 - **Native**: bridge `overlay` dan `overlayX` digabung menjadi `overlay(on, pkg, size, alpha)`. Workflow build tidak berubah.
 - **Migrasi otomatis**: setelan lama (`skin`, `xh`, `xhc`, `xhs`, sakelar `snd` dan `crt`, serta pilihan skin/crosshair per game) dibersihkan saat aplikasi dibuka dan saat Pulihkan cadangan, jadi cadangan dari versi lama tetap bisa dipulihkan.
 

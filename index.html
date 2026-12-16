@@ -8,9 +8,8 @@ html,body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.5 var(--
 button,input{font-family:inherit}
 button{cursor:pointer}
 body{padding:18px 16px 130px;min-height:100vh;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:-10% -25% auto -25%;height:75vh;z-index:-1;pointer-events:none;background:radial-gradient(48% 52% at 28% 32%,var(--ag),transparent 70%),radial-gradient(40% 45% at 80% 16%,rgba(96,112,255,.2),transparent 70%);will-change:transform;animation:drift 16s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate3d(7%,9%,0) scale(1.12)}}
-.pg{display:none}.pg.on{display:block;animation:pgin .45s var(--ease) both}
+body::before{content:"";position:fixed;inset:-10% -25% auto -25%;height:75vh;z-index:-1;pointer-events:none;background:radial-gradient(48% 52% at 28% 32%,var(--ag),transparent 70%),radial-gradient(40% 45% at 80% 16%,rgba(96,112,255,.2),transparent 70%);}
+.pg{display:none}.pg.on{display:block;animation:pgin .45s var(--ease) backwards}
 @keyframes pgin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 header{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 20px}
 h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
@@ -77,7 +76,7 @@ h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
 .btn{border:0;padding:13px 24px;border-radius:999px;font:700 14.5px var(--f);color:#fff;background:var(--g);box-shadow:0 8px 20px var(--ag),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .25s var(--spring),filter .2s}
 .btn.s{background:rgba(255,255,255,.09);color:var(--tx);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}.btn:disabled{opacity:.5}.btn:active{transform:scale(.96);filter:brightness(.9)}
 .game{display:flex;align-items:center;gap:14px;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.035));border:1px solid var(--ln);border-radius:26px;padding:12px;margin-bottom:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 22px rgba(0,0,0,.2)}
-.game.enter{animation:rise .6s var(--spring) both;animation-delay:calc(var(--i)*70ms)}
+.game.enter{animation:rise .6s var(--spring) backwards;animation-delay:calc(var(--i)*70ms)}
 .ico{width:58px;height:58px;background:#171c2b;border-radius:19px;display:grid;place-items:center;font-weight:700;font-size:20px;overflow:hidden;flex:none}.ico img{width:100%;height:100%}
 .game .t{flex:1;min-width:0}.game b{font-size:17px;font-weight:650;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.game small{color:var(--mu);font-size:13px;font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .go,.gear{border:0;flex:none;border-radius:50%;transition:transform .25s var(--spring)}.go:active,.gear:active{transform:scale(.88)}
@@ -172,9 +171,8 @@ body.aura .game,body.aura .card{transition:border-color .9s}
 /* Mode X */
 @keyframes xbp{to{filter:brightness(1.22) saturate(1.1)}}
 body.xmode{--ag:var(--ax);--as:var(--ay);--ln:var(--az)}
-#xv{position:fixed;inset:0;z-index:4;pointer-events:none;display:none;box-shadow:inset 0 0 70px var(--ai);background:repeating-linear-gradient(0deg,var(--ah) 0 1px,transparent 1px 4px);animation:xp 2.4s ease-in-out infinite alternate}
+#xv{position:fixed;inset:0;z-index:4;pointer-events:none;display:none;box-shadow:inset 0 0 90px var(--ai)}
 body.xmode #xv{display:block}
-@keyframes xp{to{box-shadow:inset 0 0 120px var(--ax)}}
 body.xmode .hero{border-top-color:var(--a)}
 /* Boot */
 #boot{position:fixed;inset:0;z-index:100;background:#050507;display:grid;place-items:center;overflow:hidden;transition:opacity .5s,transform .5s}
@@ -313,9 +311,6 @@ body.au-rainbow #aura,body.au-rainbow #aura2{background:linear-gradient(90deg,#f
 body.au-rainbow #aura3,body.au-rainbow #aura4{background:linear-gradient(180deg,#ff0a3c,#ffb02e,#8aff00,#22d3ee,#7c5cff,#e11d9a,#ff0a3c);background-size:100% 300%;box-shadow:0 0 14px 1px rgba(255,255,255,.35)}
 /* CRT (selalu aktif) & kurangi animasi */
 #crt{position:fixed;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
-#crt{transform:translateZ(0);contain:strict}
-#crt::after{content:"";position:absolute;left:0;right:0;height:90px;top:0;transform:translate3d(0,-90px,0);will-change:transform;background:linear-gradient(180deg,transparent,rgba(255,255,255,.04),transparent);animation:crtb 7s linear infinite}
-@keyframes crtb{to{transform:translate3d(0,100vh,0)}}
 body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important}
 /* ROG Bench */
 .bsg{display:flex;gap:5px;margin-top:12px}
@@ -634,6 +629,7 @@ function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  $("bp").innerHTML=(b.chg?"⚡":"")+(b.pct??"–")+"<small>%</small>";$("bbar").style.width=(b.pct||0)+"%";
  window.TEMP=b.temp||0;$("bt").innerHTML=b.temp>0?Math.round(b.temp)+"<small>°C</small>":"–";$("tbar").style.width=(b.temp>0?clamp((b.temp-20)/30*100,0,100):0)+"%";
  $("bt").classList.toggle("bad",b.temp>=42);$("bt").classList.toggle("warn",b.temp>=38&&b.temp<42);$("bp").classList.toggle("bad",!b.chg&&b.pct>0&&b.pct<=15);
+ if(document.body.dataset.t!=="me")return;
  const d=[],L=["M","S","S","R","K","J","S"];for(let i=6;i>=0;i--){const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-i);d.push({s:+x,l:L[x.getDay()],m:0})}
  (S.sessions||[]).forEach(e=>{const k=d.find(x=>e.t>=x.s&&e.t<x.s+864e5);if(k)k.m+=e.m});
  const mx=Math.max(30,...d.map(x=>x.m));$("wk").innerHTML=d.map(x=>`<div><i style="height:${x.m/mx*70}px"></i>${x.l}</div>`).join("")}
@@ -796,19 +792,20 @@ const AUC=[["#22d3ee","#7c5cff"],["#ffb02e","#ff6a1a"],["#ff0a3c","#ff2d55"]];
 function auraState(){const tp=window.TEMP||0,rp=ST.ramT?Math.round((1-ST.ramA/ST.ramT)*100):0;return tp>=42||rp>=80?2:tp>=38||rp>=60?1:0}
 // Aura Sync: 0 Suhu (otomatis), 1 Statis, 2 Napas, 3 Pelangi, 4 Siklus Warna, 5 Strobo, 6 Mati
 const AUM=["Suhu (Otomatis)","Statis","Napas","Pelangi","Siklus Warna","Strobo","Mati"],AUP=["Lambat","Sedang","Cepat"],AUSEC=[9,5,2.2],AUCY=[2200,1100,450];
-let auCy=0,auH=0;
+let auCy=0,auH=0,AUSP={};
 function auraUpdate(){const b=document.body,m=+S.set.au||0,sp=+S.set.aup,pi=sp>=0&&sp<=2?sp:1,run=$("orb").classList.contains("run"),st=S.x?2:auraState(),acc=PAL[S.acc??0].slice(1,3),c=m===0?(S.x?acc:AUC[st]):acc,r=document.documentElement.style;
  b.classList.toggle("aura",m!==6);b.classList.toggle("aurafull",!!S.set.auf);
  [[1,"static"],[2,"breath"],[3,"rainbow"],[5,"strobe"]].forEach(x=>b.classList.toggle("au-"+x[1],m===x[0]));
- if(m===4&&!auCy)auCy=setInterval(()=>{if($("orb").classList.contains("run"))return;auH=(auH+47)%360;const q=document.documentElement.style;q.setProperty("--au1","hsl("+auH+" 100% 58%)");q.setProperty("--au2","hsl("+(auH+70)%360+" 100% 58%)")},AUCY[pi]);
+ if(m===4&&!auCy)auCy=setInterval(()=>{if($("orb").classList.contains("run"))return;auH=(auH+47)%360;const q=document.documentElement.style;q.setProperty("--au1","hsl("+auH+" 100% 58%)");q.setProperty("--au2","hsl("+(auH+70)%360+" 100% 58%)");AUSP={}},AUCY[pi]);
  else if(m!==4&&auCy){clearInterval(auCy);auCy=0}
  if(m===4&&auCy&&window._auPi!==pi){clearInterval(auCy);auCy=0;window._auPi=pi;return auraUpdate()}
  window._auPi=pi;
- if(m!==4||run){r.setProperty("--au1",run?"#ffffff":c[0]);r.setProperty("--au2",run?acc[0]:c[1])}
- r.setProperty("--aus",(run?.8:m===0?(S.x?1.6:st===2?2.5:st===1?4:7):AUSEC[pi])+"s")}
+ const sp2=(k,v)=>{if(AUSP[k]!==v){AUSP[k]=v;r.setProperty(k,v)}};
+ if(m!==4||run){sp2("--au1",run?"#ffffff":c[0]);sp2("--au2",run?acc[0]:c[1])}
+ sp2("--aus",(run?.8:m===0?(S.x?1.6:st===2?2.5:st===1?4:7):AUSEC[pi])+"s")}
 new MutationObserver(auraUpdate).observe($("orb"),{attributes:true,attributeFilter:["class"]});
 const _ap2=apply;apply=function(){_ap2();if(S.x)try{N.awake(true)}catch(e){}auraUpdate()};
-const _r4=renderExtra;renderExtra=function(){_r4();auraUpdate();renderRank()};
+const _r4=renderExtra;renderExtra=function(){_r4();auraUpdate();if(document.body.dataset.t==="me"||Date.now()-(window._rk||0)>15000){window._rk=Date.now();renderRank()}};
 // --- Mode X ---
 function xUI(){const on=!!S.x;document.body.classList.toggle("xmode",on);auraUpdate();renderArm()}
 const RNC={x:["#ff0a3c","X"],ok:["#22d3ee","\u21BA"],warn:["#ffb02e","!"],silent:["#22d3ee","S"],perf:["#ffb02e","P"],man:["#9ea7bf","M"]};
