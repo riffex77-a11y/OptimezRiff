@@ -1,7 +1,11 @@
-# OptimezRiff v2.10.0
+# OptimezRiff v2.10.1
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 2.10.0
+## Baru di 2.10.1
+- **FPS cadangan lewat gfxinfo**: bila layer SurfaceFlinger tidak terbaca, FPS dihitung dari selisih `Total frames rendered` (`dumpsys gfxinfo`). Hanya berlaku untuk game yang digambar lewat HWUI, jadi game OpenGL/Vulkan tetap mengandalkan jalur SurfaceFlinger.
+- Versi dinaikkan agar mudah dipastikan APK baru sudah terpasang: tab Profil harus menampilkan **v2.10.1**.
+
+## Sebelumnya di 2.10.0
 - **FPS di overlay lebih andal**: sebelumnya hanya satu layer yang dicoba, jadi sering tetap `--`. Sekarang beberapa kandidat layer game dicoba dan dipilih yang FPS-nya tertinggi (layer gambar game, bukan jendela UI). Bila kolom waktu `actualPresent` kosong, kolom lain dipakai sebagai cadangan. Layer dicari ulang otomatis saat game berpindah dari menu ke pertandingan. Deteksi "tidak ada frame baru" kini tidak bergantung pada jam sistem.
 - **Alasan tampil di overlay** menggantikan `--` bila FPS gagal dibaca: `Shizuku` (Shizuku belum siap atau belum diberi izin), `layer` (layer game tidak ditemukan), `data` (layer ada tapi tidak memberi cap waktu frame), `error`. Angka `--` hanya muncul sebentar saat pertama kali mencari atau saat pratinjau.
 - **Mode Hitam Pekat dihapus** dari Game-Labs.

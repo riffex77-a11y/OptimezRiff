@@ -57,7 +57,7 @@ public class OverlayService extends Service {
     volatile int fps = -1;
     boolean showFps = false, fpsBusy = false;
     String layer = null;
-    long layerTry = 0, lastScan = 0, lastMaxTs = 0, lastMaxChange = 0;
+    long layerTry = 0, lastScan = 0, lastMaxTs = 0, lastMaxChange = 0, lastGfx = 0, lastGfxTime = 0;
     volatile String fpsNote = "";
     int fn = 0;
     boolean alive = true;
@@ -91,7 +91,7 @@ public class OverlayService extends Service {
         alpha = i != null ? Math.max(30, Math.min(100, i.getIntExtra("alpha", 100))) : 100;
         start = System.currentTimeMillis();
         showFps = pr().getBoolean("ovfps", false);
-        fps = -1; fpsNote = ""; layer = null; layerTry = 0; lastScan = 0; lastMaxTs = 0; lastMaxChange = 0;
+        fps = -1; fpsNote = ""; layer = null; layerTry = 0; lastScan = 0; lastMaxTs = 0; lastMaxChange = 0; lastGfx = 0; lastGfxTime = 0;
         usageFrom = start - 5000; fg = ""; seen = false; miss = 0; awaySince = 0;
         setShown(true);
         applyStyle();
@@ -328,11 +328,28 @@ public class OverlayService extends Service {
                 } else {
                     note = fpsNote;   // menunggu jeda sebelum mencari layer lagi
                 }
+                if (layer == null) {   // cadangan: game yang digambar lewat HWUI terbaca di gfxinfo
+                    int g2 = gfxFps(g, now);
+                    if (g2 >= 0) { v = g2; note = ""; }
+                }
             } catch (Throwable e) { note = "error"; }
             final int fv = v; final String fn2 = note;
             fpsBusy = false;
             h.post(() -> { if (alive) setFpsState(fv, fn2); });
         }).start();
+    }
+
+    // Cadangan bila layer SurfaceFlinger tak terbaca: selisih "Total frames rendered" dari gfxinfo (hanya untuk aplikasi HWUI).
+    int gfxFps(String pkg, long now) {
+        String out = Shell.run("dumpsys gfxinfo " + pkg).out;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Total frames rendered:\\s*(\\d+)").matcher(out);
+        if (!m.find()) return -1;
+        long tot = Long.parseLong(m.group(1));
+        int r = -1;
+        if (lastGfxTime > 0 && tot > lastGfx && now - lastGfxTime >= 500)
+            r = (int) Math.min(240, Math.round((tot - lastGfx) * 1000.0 / (now - lastGfxTime)));
+        lastGfx = tot; lastGfxTime = now;
+        return r;
     }
 
     static final class Sample { long max, min; int n; }
