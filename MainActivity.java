@@ -43,7 +43,9 @@ import android.util.Base64;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -58,12 +60,15 @@ import rikka.shizuku.Shizuku;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
+    static final java.util.regex.Pattern PKG_OK = java.util.regex.Pattern.compile("[A-Za-z0-9_.]{1,255}");
+    static final java.util.regex.Pattern HOST_OK = java.util.regex.Pattern.compile("[A-Za-z0-9.\\-]{1,253}");
     WebView web;
     String pending;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        pending = getIntent().getStringExtra("pkg");
+        String pk0 = getIntent().getStringExtra("pkg");
+        pending = pk0 != null && PKG_OK.matcher(pk0).matches() ? pk0 : null;
         getWindow().setStatusBarColor(0xFF050507);
         getWindow().setNavigationBarColor(0xFF050507);
         web = new WebView(this);
@@ -73,6 +78,16 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        // Kunci WebView: hanya konten lokal aplikasi, tidak boleh membuka halaman luar yang bisa memakai jembatan Native
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                return !r.getUrl().toString().startsWith("file:///android_asset/");
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "Native");
         web.loadUrl("file:///android_asset/index.html");
     }
@@ -82,7 +97,7 @@ public class MainActivity extends Activity {
         setIntent(i);
         String p = i.getStringExtra("pkg");
         // pkg datang dari intent (Activity ini exported): hanya terima nama paket valid, cegah injeksi JS
-        if (p != null && p.matches("[A-Za-z0-9_.]{1,255}")) js("openGame('" + p + "')");
+        if (p != null && PKG_OK.matcher(p).matches()) js("openGame('" + p + "')");
     }
 
     @Override protected void onPause() {
@@ -101,6 +116,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         stopBoot();
+        try { web.removeJavascriptInterface("Native"); web.destroy(); } catch (Throwable e) { }
         super.onDestroy();
     }
 
@@ -339,7 +355,11 @@ public class MainActivity extends Activity {
         return out;
     }
 
-    void js(String code) { runOnUiThread(() -> web.evaluateJavascript(code, null)); }
+    // U+2028/U+2029 (mis. di nama aplikasi) memutus literal string JS di WebView lama, jadi di-escape
+    void js(String code) {
+        final String c = code.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
+        runOnUiThread(() -> { if (!isDestroyed()) { try { web.evaluateJavascript(c, null); } catch (Throwable e) { } } });
+    }
 
     class Bridge {
         @JavascriptInterface public String stats() {
@@ -403,6 +423,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public boolean launch(String pkg) {
+            if (pkg == null || !PKG_OK.matcher(pkg).matches()) return false;
             Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
             if (i == null) return false;
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -644,7 +665,7 @@ public class MainActivity extends Activity {
 
         // Game Mode (Android 12+), upaya terbaik lewat Shizuku
         @JavascriptInterface public void gameMode(String pkg, boolean on) {
-            if (shzState() != 2 || !pkg.matches("[A-Za-z0-9_.]+")) return;
+            if (shzState() != 2 || pkg == null || !PKG_OK.matcher(pkg).matches()) return;
             new Thread(() -> {
                 if (on) {
                     Sh r = run("cmd game set --mode performance " + pkg);
@@ -858,9 +879,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void askOverlay() {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
-        @JavascriptInterface public void overlay(boolean on, int skin, String pkg, int size, int alpha, int hudColor) {
-            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("skin", skin).putExtra("pkg", pkg == null ? "" : pkg)
-                .putExtra("size", size).putExtra("alpha", alpha).putExtra("hudColor", hudColor);
+        @JavascriptInterface public void overlay(boolean on, int skin, String pkg, int size, int alpha) {
+            String pk = pkg == null ? "" : pkg;
+            if (!pk.isEmpty() && !pk.equals("__test__") && !PKG_OK.matcher(pk).matches()) return;
+            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("skin", Math.max(0, Math.min(2, skin))).putExtra("pkg", pk)
+                .putExtra("size", Math.max(0, Math.min(2, size))).putExtra("alpha", Math.max(30, Math.min(100, alpha)));
             if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
             else stopService(i);
         }
@@ -902,13 +925,15 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public boolean setDns(String host) {
             try {
+                boolean ok;
                 if (host == null || host.isEmpty()) {
-                    Settings.Global.putString(getContentResolver(), "private_dns_mode", "opportunistic");
+                    ok = Settings.Global.putString(getContentResolver(), "private_dns_mode", "opportunistic");
                 } else {
-                    Settings.Global.putString(getContentResolver(), "private_dns_specifier", host);
-                    Settings.Global.putString(getContentResolver(), "private_dns_mode", "hostname");
+                    if (!HOST_OK.matcher(host).matches()) return false;
+                    ok = Settings.Global.putString(getContentResolver(), "private_dns_specifier", host);
+                    ok &= Settings.Global.putString(getContentResolver(), "private_dns_mode", "hostname");
                 }
-                return true;
+                return ok;
             } catch (Exception e) { return false; }
         }
         @JavascriptInterface public void dnsTest() {
@@ -945,8 +970,8 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void setBright(int v, int m) {
             try {
-                Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, m);
-                Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, v);
+                Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, m == 0 ? 0 : 1);
+                Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, Math.max(1, Math.min(255, v)));
             } catch (Exception e) { }
         }
 
@@ -964,6 +989,7 @@ public class MainActivity extends Activity {
                 for (int i = 0; i < a.length() && i < 4; i++) {
                     JSONObject o = a.getJSONObject(i);
                     String p = o.getString("p");
+                    if (!PKG_OK.matcher(p).matches()) continue;
                     Intent in = new Intent(MainActivity.this, MainActivity.class).setAction(Intent.ACTION_VIEW).putExtra("pkg", p);
                     Drawable d = pm.getApplicationIcon(p);
                     Bitmap bm = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
@@ -989,6 +1015,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public boolean setHz(float min, float peak) {
             try {
+                if (!(min >= 0 && min <= 240 && peak >= 0 && peak <= 240)) return false;
                 Settings.System.putFloat(getContentResolver(), "min_refresh_rate", min);
                 Settings.System.putFloat(getContentResolver(), "peak_refresh_rate", peak);
                 return true;

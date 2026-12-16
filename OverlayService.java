@@ -57,7 +57,7 @@ public class OverlayService extends Service {
     boolean seen = false, shown = true;
     int miss = 0, n = 0;
     long usageFrom = 0, awaySince = 0;
-    int skin = 0, size = 1, alpha = 100, hudColor = RED;
+    int skin = 0, size = 1, alpha = 100;
     static OverlayService inst;
     int sx, sy;
     float dx, dy;
@@ -74,11 +74,11 @@ public class OverlayService extends Service {
 
     @Override public IBinder onBind(Intent i) { return null; }
     @Override public int onStartCommand(Intent i, int f, int id) {
+        if (!alive) return START_NOT_STICKY;
         game = i != null && i.getStringExtra("pkg") != null ? i.getStringExtra("pkg") : "";
         skin = i != null ? i.getIntExtra("skin", 0) : 0;
         size = i != null ? i.getIntExtra("size", 1) : 1;
         alpha = i != null ? Math.max(30, Math.min(100, i.getIntExtra("alpha", 100))) : 100;
-        hudColor = i != null ? i.getIntExtra("hudColor", RED) : RED;
         start = System.currentTimeMillis();
         usageFrom = start - 5000; fg = ""; seen = false; miss = 0; awaySince = 0;
         setShown(true);
@@ -102,7 +102,7 @@ public class OverlayService extends Service {
         tv.setBackground(bg);
         lp = new WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                 | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT);
@@ -131,7 +131,7 @@ public class OverlayService extends Service {
             return false;
         });
         inst = this;
-        try { wm.addView(tv, lp); } catch (Exception e) { stopSelf(); return; }
+        try { wm.addView(tv, lp); } catch (Exception e) { alive = false; stopSelf(); return; }
         h.post(tick);
     }
 
@@ -204,22 +204,22 @@ public class OverlayService extends Service {
         long mins = (System.currentTimeMillis() - start) / 60000;
         float gb = mi.availMem / 1073741824f;
         int state = t >= 42 ? RED : t >= 38 ? AMBER : CYAN;   // warna tepi ikut kondisi (Aura)
-        bg.setStroke(2, hudColor != 0 ? hudColor : state);
+        bg.setStroke(2, state);
         String pg = ping > 0 ? ping + "ms" : "-";
         if (skin == 1) {
             SpannableStringBuilder sb = new SpannableStringBuilder();
-            add(sb, "PING ", ping > 0 ? ping + " ms" : "--", ping >= 100 ? RED : ping >= 50 ? AMBER : hudColor, true);
-            add(sb, "RAM  ", String.format(Locale.US, "%.1f GB", gb), hudColor, true);
-            add(sb, "SUHU ", String.format(Locale.US, "%.0f\u00B0C", t), t >= 42 ? RED : t >= 38 ? AMBER : hudColor, true);
-            add(sb, "BATT ", pct + "%", hudColor, true);
-            add(sb, "MAIN ", mins + " mnt", hudColor, false);
+            add(sb, "PING ", ping > 0 ? ping + " ms" : "--", ping >= 100 ? RED : ping >= 50 ? AMBER : WHITE, true);
+            add(sb, "RAM  ", String.format(Locale.US, "%.1f GB", gb), WHITE, true);
+            add(sb, "SUHU ", String.format(Locale.US, "%.0f\u00B0C", t), t >= 42 ? RED : t >= 38 ? AMBER : WHITE, true);
+            add(sb, "BATT ", pct + "%", WHITE, true);
+            add(sb, "MAIN ", mins + " mnt", WHITE, false);
             tv.setTextColor(WHITE);
             tv.setText(sb);
         } else if (skin == 2) {
             tv.setTextColor(WHITE);
             tv.setText(String.format(Locale.US, "PING %s  |  RAM %.1fG  |  %.0f\u00B0C  |  %d%%  |  %dm", pg, gb, t, pct, mins));
         } else {
-            tv.setTextColor(t >= 42 ? RED : hudColor);
+            tv.setTextColor(t >= 42 ? RED : WHITE);
             tv.setText(String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%   %dm", pg, gb, t, pct, mins));
         }
     }

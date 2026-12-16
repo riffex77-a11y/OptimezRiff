@@ -1,7 +1,18 @@
-# OptimezRiff v2.7.0
+# OptimezRiff v2.7.1
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 2.7.0
+## Baru di 2.7.1 (perbaikan dan pengerasan)
+- **Overlay kini jalan di Android 7.0/7.1**: sebelumnya memakai tipe jendela yang hanya ada di Android 8+, sehingga overlay gagal muncul diam-diam di versi lama.
+- **WebView dikunci**: akses file dimatikan dan navigasi ke luar `android_asset` diblokir, jadi halaman luar tidak bisa memakai jembatan `Native`.
+- **Validasi input dari JS**: nama paket (launch, shortcut, Mode Game, overlay), host DNS, kecerahan, dan refresh rate kini diperiksa dan dibatasi di sisi native. Nama paket dari intent juga disaring saat aplikasi pertama dibuka, bukan hanya saat `onNewIntent`.
+- **Hasil DNS** kini dilaporkan benar-benar berhasil atau tidak (sebelumnya selalu dianggap berhasil).
+- **Teks aman untuk JS**: karakter pemisah baris Unicode (U+2028/2029) di nama aplikasi tidak lagi bisa merusak pemanggilan balik ke WebView.
+- **Pemulihan cadangan** menolak kunci `__proto__`, `constructor`, `prototype`.
+- Pembersihan WebView saat Activity dihancurkan, dan pemanggilan JS ke Activity yang sudah hancur diabaikan (mencegah crash langka).
+- **Build**: workflow diberi batas waktu, pembatalan build ganda, izin minimal (`contents: read`), dan gagal jelas bila APK tidak terbentuk.
+
+
+## Sebelumnya di 2.7.0
 - **Mode Hapus** di Perpustakaan Game (Lobi). Tekan **HAPUS**: tiap kartu game berubah jadi merah dengan tombol heksagon sampah. Ketuk untuk menghapus, kartu pecah glitch lalu menyusut keluar. **Hapus Semua** (dua ketukan untuk konfirmasi; saat kolom pencarian terisi jadi **Hapus Hasil**, hanya game yang tampil). Tekan **SELESAI** untuk keluar.
 - **Batalkan (Undo)**: setiap hapus memunculkan bar ROG dengan garis hitung mundur 5 detik. Beberapa hapusan beruntun bisa dibatalkan sekaligus, lengkap dengan profil, favorit, dan jam main.
 - **Suara hapus** bergaya ROG (sapuan turun, retakan glitch, dentuman; versi lebih berat untuk Hapus Semua), disintesis di aplikasi. Suara blip saat menambah game dan saat Batalkan.
@@ -116,12 +127,3 @@ Hapus sampah (cache aplikasi sendiri dan trik sistem Android 8+) dan tutup aplik
 Upload semua file ke root repo, boleh rata, workflow merapikan strukturnya otomatis.
 Tab Actions > Build OptimezRiff APK > Run workflow > unduh APK dari Artifacts.
 Build memerlukan internet untuk mengunduh library Shizuku (dev.rikka.shizuku:api dan provider 13.1.5).
-
-
-## v2.8.0 — Customization Center
-- RGB Aura: aktif/nonaktif dan pilihan kecepatan.
-- Wallpaper aplikasi: Original, Aurora, Grid, Carbon, dan Midnight.
-- Efek suara tombol dapat diaktifkan/nonaktifkan.
-- Animasi antarmuka dapat diaktifkan/nonaktifkan.
-- Warna HUD overlay dapat dipilih terpisah dari warna aksen aplikasi.
-- Preferensi kustomisasi ikut disimpan di data aplikasi dan cadangan.
