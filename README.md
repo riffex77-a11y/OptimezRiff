@@ -1,5 +1,12 @@
-# OptimezRiff v2.14.2
+# OptimezRiff v2.15.0
 Game lobby dan monitor performa untuk Android.
+
+## Baru di 2.15.0 (Game Space)
+- **Pemulihan otomatis saat keluar game**: setiap tile yang kamu ubah (Refresh Rate, Tuner DNS, Kunci Rotasi, Jangan Ganggu, Respons Sentuh, Tampilan Ketukan) menyimpan nilai aslinya sekali per sesi, lalu dikembalikan saat Game Space tertutup. Hanya yang benar-benar kamu ubah yang dipulihkan.
+- **MODE X memasang Mode Game Performa** untuk game yang sedang dimainkan (butuh Shizuku, Android 12+) dan melepasnya saat MODE X mati atau game ditutup.
+- **Peringatan suhu**: toast bila baterai mencapai 45°C ke atas (maks. sekali tiap 2 menit), tanpa perlu panel terbuka.
+- **Warna crosshair**: tahan tile Crosshair 0,5 detik untuk ganti warna (tema, hijau, kuning, cyan, putih). Pilihan tersimpan.
+- Animasi tombol MODE X diturunkan ke ±8 fps agar overlay lebih ringan.
 
 ## Baru di 2.14.2 (Game Space)
 - **Badan tengah hitam transparan** di bawah tombol MODE X (menyatu dengan tombol), berisi jam, baterai, baris CPU/RAM/PING/WAKTU yang dibingkai garis merah, judul, suhu dan ping, seperti di Game Corner.
