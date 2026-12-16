@@ -1,5 +1,17 @@
-# OptimezRiff v2.15.0
+# OptimezRiff v2.15.1
 Game lobby dan monitor performa untuk Android.
+
+## Baru di 2.15.1
+- **Telemetri Real-time dihapus**: kartu grafik di Lobi, kodenya, dan sakelar **Grafik Telemetri** di Game-Labs.
+- **Game Space lebih polos**: grafik/pita CPU dan RAM, baris statistik (CPU, RAM, PING, WAKTU), suhu, ping, dan lama bermain dihapus dari konsol (lanskap) dan panel (potret). Yang tersisa: tombol MODE X, jam, baterai, nama game, slider kecerahan/suara, dan semua tile. Sampling CPU/RAM/ping kini hanya berjalan bila tile **Information Monitor** dinyalakan, jadi lebih hemat.
+- **Keluar game: semuanya kembali normal**
+  - Jangan Ganggu yang kadang masih aktif: diperbaiki. Penyebab utama: DND dari profil game/Mode X di Lobi hanya dipulihkan saat aplikasi dibuka lagi. Kini aplikasi mencatat DND dan refresh rate asli sebelum game dibuka (`gsSnap`) dan Game Space memulihkannya sendiri begitu game ditutup, lalu memastikan DND benar-benar berubah (dicoba ulang bila sistem menimpa).
+  - Tile DND dan MODE X tidak lagi saling menimpa nilai "asli" (sebelumnya DND bisa terkunci bila tile DND dipakai sebelum MODE X).
+  - Sisa sesi yang tertinggal karena aplikasi dimatikan paksa dipulihkan saat Game Space dibuka berikutnya.
+  - **Mode X di Lobi ikut dimatikan** saat kamu keluar dari game dan kembali ke aplikasi.
+  - Kunci Kecerahan kini dikembalikan (sebelumnya mode kecerahan otomatis bisa tertinggal manual).
+- **Game Space hilang lebih cepat**: pengecekan game di depan tiap 0,6 detik (sebelumnya 2 detik) dan overlay disembunyikan seketika saat keluar terdeteksi. Akses Penggunaan dipakai lebih dulu bila aktif (lebih ringan), Shizuku sebagai cadangan.
+- **Perbaikan bug lain**: Boost Cepat tidak lagi menutup proses game yang sedang dimainkan; tangkapan layar tidak lagi memulihkan overlay setelah Game Space tertutup.
 
 ## Baru di 2.15.0 (Game Space)
 - **Pemulihan otomatis saat keluar game**: setiap tile yang kamu ubah (Refresh Rate, Tuner DNS, Kunci Rotasi, Jangan Ganggu, Respons Sentuh, Tampilan Ketukan) menyimpan nilai aslinya sekali per sesi, lalu dikembalikan saat Game Space tertutup. Hanya yang benar-benar kamu ubah yang dipulihkan.

@@ -900,6 +900,32 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void askDnd() {
             startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
+        // Dipanggil JS sebelum game dibuka: catat DND & refresh rate asli agar bisa dipulihkan native saat keluar game
+        @JavascriptInterface public void gsSnap(boolean xOn) {
+            try {
+                SharedPreferences sp = getSharedPreferences("gs", MODE_PRIVATE);
+                if (sp.getBoolean("a_snap", false)) return;
+                SharedPreferences.Editor ed = sp.edit().putBoolean("a_snap", true);
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (nm.isNotificationPolicyAccessGranted())
+                    ed.putInt("a_dnd", xOn ? NotificationManager.INTERRUPTION_FILTER_ALL
+                        : Math.max(NotificationManager.INTERRUPTION_FILTER_ALL, nm.getCurrentInterruptionFilter()));
+                if (Settings.System.canWrite(MainActivity.this)) {
+                    ContentResolver cr = getContentResolver();
+                    if (xOn) { ed.putFloat("a_hzmn", 0f).putFloat("a_hzpk", maxHz()); }
+                    else {
+                        ed.putFloat("a_hzmn", Settings.System.getFloat(cr, "min_refresh_rate", 0f));
+                        ed.putFloat("a_hzpk", Settings.System.getFloat(cr, "peak_refresh_rate", 0f));
+                    }
+                }
+                ed.apply();
+            } catch (Throwable t) { }
+        }
+        @JavascriptInterface public void gsSnapClear() {
+            try {
+                getSharedPreferences("gs", MODE_PRIVATE).edit().remove("a_snap").remove("a_dnd").remove("a_hzmn").remove("a_hzpk").apply();
+            } catch (Throwable t) { }
+        }
         @JavascriptInterface public void dnd(boolean on) {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (nm.isNotificationPolicyAccessGranted())
@@ -1080,9 +1106,7 @@ public class MainActivity extends Activity {
         SensorManager gyroSm;
         SensorEventListener gyroL;
         String ctxLine() {
-            long m = Math.max(0, (System.currentTimeMillis() - startedAt) / 60000);
-            String t = m >= 60 ? (m / 60) + " j " + (m % 60) + " mnt" : m + " mnt";
-            return (gameName.isEmpty() ? "GAME SPACE" : gameName) + "  ·  " + t;
+            return gameName.isEmpty() ? "GAME SPACE" : gameName;
         }
         void cutout(WindowManager.LayoutParams lp) {
             if (Build.VERSION.SDK_INT >= 28) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
@@ -1124,6 +1148,15 @@ public class MainActivity extends Activity {
             dn = getResources().getDisplayMetrics().density;
             startedAt = System.currentTimeMillis();
             crossCol = Math.max(0, Math.min(XH_COL.length - 1, prefs.getInt("xhc", 0)));
+            // sisa sesi lama (aplikasi dimatikan paksa saat di game): kembalikan dulu sebelum sesi baru
+            boolean stale = prefs.getBoolean("x", false);
+            for (String k : prefs.getAll().keySet()) if (k.startsWith("o_")) stale = true;
+            if (stale) {
+                if (prefs.getBoolean("x", false)) { try { releaseX(false); } catch (Throwable e) { } }
+                final ContentResolver scr = getContentResolver();
+                final NotificationManager snm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                new Thread(() -> restoreSession(scr, snm, false)).start();
+            }
         }
 
         @Override public int onStartCommand(Intent in, int flags, int id) {
@@ -1180,10 +1213,10 @@ public class MainActivity extends Activity {
                 trig = null;
             }
             // keluar dari game: MODE X ikut dimatikan agar DND dan refresh rate kembali normal
-            if (prefs.getBoolean("x", false)) { try { toggleX(); } catch (Throwable e) { } }
+            if (prefs.getBoolean("x", false)) { try { releaseX(false); } catch (Throwable e) { } }
             final ContentResolver rcr = getContentResolver();
             final NotificationManager rnm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            new Thread(() -> restoreSession(rcr, rnm)).start();
+            new Thread(() -> restoreSession(rcr, rnm, true)).start();
             super.onDestroy();
         }
 
@@ -1367,7 +1400,7 @@ public class MainActivity extends Activity {
                 panelOn = true;
                 if (trig != null) trig.setAlpha(1f);
                 refreshTiles();
-                startTick();
+                readBat();
                 h.removeCallbacks(clockR);
                 h.postDelayed(clockR, 1000);
             } catch (Throwable e) {
@@ -1454,17 +1487,6 @@ public class MainActivity extends Activity {
             head.addView(close);
             card.addView(head, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-            // statistik
-            LinearLayout st = new LinearLayout(this);
-            st.setOrientation(LinearLayout.HORIZONTAL);
-            st.setPadding(0, dp(8), 0, dp(6));
-            LinearLayout c1 = stat("CPU"), c2 = stat("RAM"), c3 = stat("PING"), c4 = stat("SUHU"), c5 = stat("BATERAI");
-            tvCpu = (TextView) c1.getTag(); tvRam = (TextView) c2.getTag(); tvPing = (TextView) c3.getTag();
-            tvTemp = (TextView) c4.getTag(); tvBat = (TextView) c5.getTag();
-            for (LinearLayout c : new LinearLayout[]{c1, c2, c3, c4, c5})
-                st.addView(c, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            card.addView(st, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
             // slider kecerahan + suara
             LinearLayout sl = new LinearLayout(this);
             sl.setOrientation(LinearLayout.HORIZONTAL);
@@ -1537,7 +1559,7 @@ public class MainActivity extends Activity {
         // ===== tutup otomatis saat keluar dari game =====
         long watchStart = 0, graceUntil = 0, usageFrom = 0;
         boolean watching = false, seenGame = false;
-        int miss = 0;
+        int miss = 0, watchN = 0;
         String usageFg = null;
         volatile boolean fgBusy = false;
 
@@ -1554,7 +1576,7 @@ public class MainActivity extends Activity {
             if (pkg == null || pkg.isEmpty()) return; // Uji Overlay tanpa game: tidak diawasi
             watching = true; seenGame = false; miss = 0; usageFg = null; usageFrom = 0;
             watchStart = System.currentTimeMillis();
-            h.postDelayed(watchR, 4000);
+            h.postDelayed(watchR, 2500);
         }
 
         long lastHot = 0;
@@ -1574,9 +1596,9 @@ public class MainActivity extends Activity {
         final Runnable watchR = new Runnable() {
             @Override public void run() {
                 if (!watching || trig == null) return;
-                heatCheck();
+                if ((watchN++ % 3) == 0) heatCheck();
                 checkFg();
-                h.postDelayed(this, 2000);
+                h.postDelayed(this, 600);
             }
         };
 
@@ -1593,14 +1615,6 @@ public class MainActivity extends Activity {
         }
 
         String foregroundPkg() {
-            if (Shell.ready()) {
-                Shell.R r = Shell.run("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity|ResumedActivity:' | head -n 3");
-                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\bu\\d+\\s+([A-Za-z0-9_.]+)/").matcher(r.out);
-                if (m.find()) return m.group(1);
-                r = Shell.run("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -n 2");
-                m = java.util.regex.Pattern.compile("\\bu\\d+\\s+([A-Za-z0-9_.]+)/").matcher(r.out);
-                if (m.find()) return m.group(1);
-            }
             if (usageOk(this)) {
                 android.app.usage.UsageStatsManager u = (android.app.usage.UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
                 if (u != null) {
@@ -1614,8 +1628,16 @@ public class MainActivity extends Activity {
                         if (t == 1) usageFg = e.getPackageName();            // MOVE_TO_FOREGROUND / ACTIVITY_RESUMED
                         else if (t == 2 && e.getPackageName() != null && e.getPackageName().equals(usageFg)) usageFg = null; // ke latar
                     }
-                    return usageFg;
+                    if (usageFg != null) return usageFg;
                 }
+            }
+            if (Shell.ready()) {
+                Shell.R r = Shell.run("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity|ResumedActivity:' | head -n 3");
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\bu\\d+\\s+([A-Za-z0-9_.]+)/").matcher(r.out);
+                if (m.find()) return m.group(1);
+                r = Shell.run("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -n 2");
+                m = java.util.regex.Pattern.compile("\\bu\\d+\\s+([A-Za-z0-9_.]+)/").matcher(r.out);
+                if (m.find()) return m.group(1);
             }
             return null; // tidak bisa mendeteksi (tanpa Shizuku dan tanpa Akses Penggunaan)
         }
@@ -1632,6 +1654,10 @@ public class MainActivity extends Activity {
 
         void closeGs() {
             watching = false;
+            h.removeCallbacks(watchR);
+            // sembunyikan overlay seketika, jangan menunggu service dihancurkan
+            try { hidePanel(); removeMon(); removeCross(); } catch (Throwable e) { }
+            if (trig != null) { try { wm.removeView(trig); } catch (Throwable e) { } trig = null; }
             toast("Keluar dari game, Game Space ditutup");
             stopSelf();
         }
@@ -1642,9 +1668,20 @@ public class MainActivity extends Activity {
                 if (!panelOn) return;
                 if (console != null) console.invalidate();
                 syncSliders();
+                if ((batN++ % 15) == 0) readBat();
                 h.postDelayed(this, 1000);
             }
         };
+
+        int batN = 0;
+        void readBat() {
+            try {
+                Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                if (b == null) return;
+                int sc = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+                sBat = sc > 0 ? b.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / sc : 0;
+            } catch (Throwable e) { }
+        }
 
         void syncSliders() {
             if (sBr != null && !sBr.drag) { sBr.v = getBrightness01(); sBr.invalidate(); }
@@ -1673,7 +1710,17 @@ public class MainActivity extends Activity {
         }
 
         // Game Space ditutup: kembalikan semua setelan yang diubah tile selama sesi (hanya yang benar-benar diubah)
-        void restoreSession(ContentResolver cr, NotificationManager nm) {
+        // set DND lalu pastikan benar-benar berlaku (sistem kadang menimpa/menunda perubahan)
+        void setDndVerified(NotificationManager nm, int f) {
+            f = Math.max(NotificationManager.INTERRUPTION_FILTER_ALL, f);
+            for (int i = 0; i < 4; i++) {
+                try { nm.setInterruptionFilter(f); } catch (Throwable e) { }
+                try { Thread.sleep(500); } catch (InterruptedException ie) { }
+                try { if (nm.getCurrentInterruptionFilter() == f) return; } catch (Throwable e) { return; }
+            }
+        }
+
+        void restoreSession(ContentResolver cr, NotificationManager nm, boolean full) {
             try {
                 if (prefs.contains("o_hzmn") && canWrite()) {
                     Settings.System.putFloat(cr, "min_refresh_rate", Float.parseFloat(prefs.getString("o_hzmn", "0")));
@@ -1702,7 +1749,7 @@ public class MainActivity extends Activity {
             } catch (Throwable e) { }
             try {
                 if (prefs.contains("o_dnd") && nm != null && nm.isNotificationPolicyAccessGranted())
-                    nm.setInterruptionFilter(Math.max(NotificationManager.INTERRUPTION_FILTER_ALL, Integer.parseInt(prefs.getString("o_dnd", "1"))));
+                    setDndVerified(nm, Integer.parseInt(prefs.getString("o_dnd", "1")));
             } catch (Throwable e) { }
             try {
                 if (prefs.contains("o_lp")) {
@@ -1720,17 +1767,36 @@ public class MainActivity extends Activity {
                     if (!ok && Shell.ready()) Shell.run("settings put system show_touches " + v);
                 }
             } catch (Throwable e) { }
+            // setelan sisi aplikasi (profil game / Mode X di Lobi): kembalikan ke kondisi sebelum game dibuka,
+            // tanpa menunggu aplikasi dibuka lagi
+            if (full && prefs.getBoolean("a_snap", false)) {
+                try {
+                    if (nm != null && nm.isNotificationPolicyAccessGranted() && prefs.contains("a_dnd"))
+                        setDndVerified(nm, prefs.getInt("a_dnd", NotificationManager.INTERRUPTION_FILTER_ALL));
+                } catch (Throwable e) { }
+                try {
+                    if (prefs.contains("a_hzpk") && canWrite()) {
+                        Settings.System.putFloat(cr, "min_refresh_rate", prefs.getFloat("a_hzmn", 0f));
+                        Settings.System.putFloat(cr, "peak_refresh_rate", prefs.getFloat("a_hzpk", 0f));
+                    }
+                } catch (Throwable e) { }
+                try { if (pkg != null && !pkg.isEmpty() && Shell.ready()) Shell.run("cmd game reset " + pkg); } catch (Throwable e) { }
+                prefs.edit().remove("a_snap").remove("a_dnd").remove("a_hzmn").remove("a_hzpk").apply();
+            }
             prefs.edit().remove("o_hzmn").remove("o_hzpk").remove("o_dnsm").remove("o_dnss").remove("o_rot")
                 .remove("o_dnd").remove("o_lp").remove("o_tp").apply();
         }
 
-        // Game Space ditutup: kembalikan kecerahan otomatis bila tadi dimatikan oleh slider
+        // Game Space ditutup: kembalikan mode kecerahan (otomatis/manual) seperti sebelum sesi, termasuk bila Kunci Kecerahan aktif
         void restoreBrightnessMode() {
             try {
-                if (prefs.contains("sbm") && !prefs.getBoolean("bl", false) && canWrite())
-                    Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, prefs.getInt("sbm", 1));
-                prefs.edit().remove("sbm").apply();
+                Integer mode = null;
+                if (prefs.getBoolean("bl", false) && prefs.contains("bm")) mode = prefs.getInt("bm", 1);
+                else if (prefs.contains("sbm")) mode = prefs.getInt("sbm", 1);
+                if (mode != null && canWrite())
+                    Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, mode);
             } catch (Throwable e) { }
+            prefs.edit().remove("sbm").remove("bl").remove("bm").apply();
         }
 
         float getVolume01() {
@@ -1931,16 +1997,6 @@ public class MainActivity extends Activity {
                 c.drawText(t, x * sc, y * sc, p);
             }
 
-            // 6 batang bergradasi merah-ungu; menyala dari bawah sesuai beban (mirror = true untuk sisi kanan)
-            void stripes(Canvas c, boolean mirror, int pct) {
-                int lit = Math.max(1, Math.min(6, (int) Math.ceil(Math.max(0, pct) * 6 / 100.0) + 1));
-                for (int i = 0; i < 6; i++) {
-                    int col = mix(accent, 0xFF8040F5, i / 5f);
-                    boolean on = i >= 6 - lit;
-                    fill(c, mirror ? mir(BARS[i]) : BARS[i], on ? col : al(col, 0x45));
-                }
-            }
-
             @Override protected void onDraw(Canvas c) {
                 sc = getWidth() / 1400f;
                 boolean xon = prefs.getBoolean("x", false);
@@ -1953,12 +2009,6 @@ public class MainActivity extends Activity {
                 c.drawLine(200 * sc, 40 * sc, 540 * sc, 40 * sc, p); c.drawLine(860 * sc, 40 * sc, 1200 * sc, 40 * sc, p);
                 hatch(c, WING); hatch(c, wr);
                 line(c, WING, al(accent, 0x55), 1.2f); line(c, wr, al(accent, 0x55), 1.2f);
-                stripes(c, false, sCpu);
-                stripes(c, true, sRam);
-                text(c, "CPU", 112, 242, 27, 0xFFFF2A22, true, 0);
-                text(c, "RAM", 1288, 242, 27, 0xFFFF2A22, true, 0);
-                text(c, sCpu >= 0 ? sCpu + "%" : "–", 112, 218, 17, 0xFFFFFFFF, true, 0);
-                text(c, sRam + "%", 1288, 218, 17, 0xFFFFFFFF, true, 0);
 
                 // tengah: dua garis merah tipis yang menyempit ke atas
                 // badan tengah: hitam transparan menyatu dengan tombol MODE X
@@ -1988,10 +2038,6 @@ public class MainActivity extends Activity {
                 // judul
                 text(c, ctxLine(), 700, 178, 16, 0xFFD2D4DC, true, 230);
                 text(c, "OptimezRiff", 700, 216, 36, 0xFFE9E5EA, true, 236);
-
-                // suhu + ping di bawah tengah
-                text(c, String.format(Locale.US, "%.1f°C   %s", sTemp, sPing > 0 ? sPing + " ms" : "– ms"), 700, 259, 15,
-                    sTemp >= 44 ? 0xFFFF7A8A : sTemp >= 40 ? 0xFFFFC857 : 0xFFB9BDC9, false, 220);
 
                 // ikon bawah tengah: logo dan roda gigi
                 hexLogo(c, 555, 254);
@@ -2046,21 +2092,6 @@ public class MainActivity extends Activity {
                 text(c, xon ? "● AKTIF" : "SIAGA", 700, 81, 12, xon ? 0xFFFFE0E4 : 0xCCF0C8CE, true, 0);
                 if (xon && isAttachedToWindow()) postInvalidateDelayed(120);
 
-                // baris statistik di bawah tombol MODE X (CPU, RAM, ping, lama bermain)
-                String[] sl = {"CPU", "RAM", "PING", "WAKTU"};
-                String[] sv = {sCpu >= 0 ? sCpu + "%" : "–", sRam + "%", sPing > 0 ? sPing + "ms" : "–", elapsed()};
-                int[] scol = {loadCol(sCpu, 60, 85), loadCol(sRam, 75, 90), loadCol(sPing, 50, 100), 0xFFFFFFFF};
-                float[] sx = {611, 664, 716, 784};
-                float[] sw = {46, 46, 46, 68};
-                for (int i = 0; i < 4; i++) {
-                    text(c, sl[i], sx[i], 133, 10, 0xCCC9CCD8, false, sw[i]);
-                    text(c, sv[i], sx[i], 150, 14, scol[i], true, sw[i]);
-                }
-                p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1f * sc); p.setColor(0x30FFFFFF);
-                for (float dx : new float[]{637, 690, 744}) c.drawLine(dx * sc, 122 * sc, dx * sc, 154 * sc, p);
-                p.setColor(al(accent, 0x77)); p.setStrokeWidth(1.2f * sc);
-                c.drawLine(582 * sc, 119 * sc, 818 * sc, 119 * sc, p);
-                c.drawLine(578 * sc, 158 * sc, 822 * sc, 158 * sc, p);
                 if (pDown == 1) fill(c, TAB, 0x33FFFFFF);
                 if (pDown == 4) { p.setShader(null); p.setStyle(Paint.Style.FILL); p.setColor(0x33FFFFFF); c.drawCircle(846 * sc, 254 * sc, 24 * sc, p); }
 
@@ -2090,16 +2121,6 @@ public class MainActivity extends Activity {
                             text(c, T[id].sub, cx, ly + (ln.length - 1) * 18 + 24, 13, T[id].on ? mix(accent, 0xFFFFFFFF, 0.4f) : 0xFF8A93AB, false, 108);
                     }
                 }
-            }
-
-            int loadCol(int v, int warn, int bad) {
-                if (v < 0) return 0xFFFFFFFF;
-                return v >= bad ? 0xFFFF7A8A : v >= warn ? 0xFFFFC857 : 0xFFFFFFFF;
-            }
-
-            String elapsed() {
-                long t = Math.max(0, (System.currentTimeMillis() - startedAt) / 1000);
-                return String.format(Locale.US, "%02d:%02d:%02d", t / 3600, (t / 60) % 60, t % 60);
             }
 
             void gear(Canvas c, float cx, float cy) {
@@ -2568,6 +2589,7 @@ public class MainActivity extends Activity {
         long before = mi.availMem;
         for (ApplicationInfo a : c.getPackageManager().getInstalledApplications(0)) {
             if ((a.flags & ApplicationInfo.FLAG_SYSTEM) != 0 || a.packageName.equals(c.getPackageName())) continue;
+            if (pkg != null && a.packageName.equals(pkg)) continue; // jangan ganggu game yang sedang dimainkan
             am.killBackgroundProcesses(a.packageName);
         }
         wipeDir(c.getCacheDir());
@@ -2597,6 +2619,7 @@ public class MainActivity extends Activity {
                 if (r.rc == 0) Shell.run("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://" + dir + "/" + name);
                 final boolean ok = r.rc == 0;
                 h.post(() -> {
+                    if (!running) return;
                     setOverlayVisible(true);
                     toast(ok ? "Tersimpan di Pictures/GameSpace" : "Tangkapan layar gagal");
                 });
@@ -2649,49 +2672,69 @@ public class MainActivity extends Activity {
 
         // MODE X: DND + refresh rate maksimal + boost. Setelan lama disimpan dan dipulihkan saat dimatikan.
         void toggleX() {
-            boolean on = !prefs.getBoolean("x", false);
+            if (prefs.getBoolean("x", false)) { releaseX(true); return; }
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             boolean dndOk = nm.isNotificationPolicyAccessGranted(), wr = canWrite();
             SharedPreferences.Editor ed = prefs.edit();
             try {
                 ContentResolver cr = getContentResolver();
-                if (on) {
-                    if (dndOk) {
-                        ed.putInt("xf", Math.max(NotificationManager.INTERRUPTION_FILTER_ALL, nm.getCurrentInterruptionFilter()));
-                        nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY);
-                    }
-                    if (wr) {
-                        float mx = maxHz();
-                        ed.putFloat("xmn", Settings.System.getFloat(cr, "min_refresh_rate", 0f));
-                        ed.putFloat("xpk", Settings.System.getFloat(cr, "peak_refresh_rate", 0f));
-                        Settings.System.putFloat(cr, "min_refresh_rate", mx);
-                        Settings.System.putFloat(cr, "peak_refresh_rate", mx);
-                    }
-                    ed.putBoolean("xd", dndOk).putBoolean("xw", wr);
-                } else {
-                    if (prefs.getBoolean("xd", false) && dndOk)
-                        nm.setInterruptionFilter(prefs.getInt("xf", NotificationManager.INTERRUPTION_FILTER_ALL));
-                    if (prefs.getBoolean("xw", false) && wr) {
-                        Settings.System.putFloat(cr, "min_refresh_rate", prefs.getFloat("xmn", 0f));
-                        Settings.System.putFloat(cr, "peak_refresh_rate", prefs.getFloat("xpk", 0f));
-                    }
+                if (dndOk) {
+                    // nilai asli = yang tercatat tile DND bila ada (supaya DND tidak "terkunci" kalau tile DND dipakai lebih dulu)
+                    keep("o_dnd", String.valueOf(nm.getCurrentInterruptionFilter()));
+                    int orig = NotificationManager.INTERRUPTION_FILTER_ALL;
+                    try { orig = Integer.parseInt(prefs.getString("o_dnd", "1")); } catch (Exception e) { }
+                    ed.putInt("xf", Math.max(NotificationManager.INTERRUPTION_FILTER_ALL, orig));
+                    nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY);
                 }
+                if (wr) {
+                    float mx = maxHz();
+                    keep("o_hzmn", String.valueOf(Settings.System.getFloat(cr, "min_refresh_rate", 0f)));
+                    keep("o_hzpk", String.valueOf(Settings.System.getFloat(cr, "peak_refresh_rate", 0f)));
+                    float omn = 0f, opk = 0f;
+                    try { omn = Float.parseFloat(prefs.getString("o_hzmn", "0")); opk = Float.parseFloat(prefs.getString("o_hzpk", "0")); } catch (Exception e) { }
+                    ed.putFloat("xmn", omn).putFloat("xpk", opk);
+                    Settings.System.putFloat(cr, "min_refresh_rate", mx);
+                    Settings.System.putFloat(cr, "peak_refresh_rate", mx);
+                }
+                ed.putBoolean("xd", dndOk).putBoolean("xw", wr);
             } catch (Throwable e) { }
-            ed.putBoolean("x", on).apply();
+            ed.putBoolean("x", true).apply();
             final String gp = pkg;
             if (gp != null && !gp.isEmpty() && Shell.ready()) {
-                final boolean xo = on;
                 new Thread(() -> {
-                    if (xo) {
-                        Shell.R r = Shell.run("cmd game set --mode performance " + gp);
-                        if (r.rc != 0 || r.out.toLowerCase(Locale.US).contains("unknown")) Shell.run("cmd game mode performance " + gp);
-                    } else Shell.run("cmd game reset " + gp);
+                    Shell.R r = Shell.run("cmd game set --mode performance " + gp);
+                    if (r.rc != 0 || r.out.toLowerCase(Locale.US).contains("unknown")) Shell.run("cmd game mode performance " + gp);
                 }).start();
             }
-            if (on) boost();
+            boost();
             String miss = (!dndOk ? "Jangan Ganggu " : "") + (!wr ? "Ubah Setelan" : "");
-            toast(on ? (miss.isEmpty() ? "MODE X aktif" : "MODE X aktif, izin belum ada: " + miss.trim()) : "MODE X mati, setelan lama dipulihkan");
+            toast(miss.isEmpty() ? "MODE X aktif" : "MODE X aktif, izin belum ada: " + miss.trim());
             refreshTiles();
+        }
+
+        // matikan MODE X dan kembalikan semua yang ia ubah (dipanggil juga saat Game Space ditutup)
+        void releaseX(boolean verbose) {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            boolean dndOk = nm.isNotificationPolicyAccessGranted(), wr = canWrite();
+            try {
+                ContentResolver cr = getContentResolver();
+                if (prefs.getBoolean("xd", false) && dndOk)
+                    nm.setInterruptionFilter(Math.max(NotificationManager.INTERRUPTION_FILTER_ALL,
+                        prefs.getInt("xf", NotificationManager.INTERRUPTION_FILTER_ALL)));
+                if (prefs.getBoolean("xw", false) && wr) {
+                    Settings.System.putFloat(cr, "min_refresh_rate", prefs.getFloat("xmn", 0f));
+                    Settings.System.putFloat(cr, "peak_refresh_rate", prefs.getFloat("xpk", 0f));
+                }
+            } catch (Throwable e) { }
+            prefs.edit().putBoolean("x", false).remove("xd").remove("xw").remove("xf").remove("xmn").remove("xpk").apply();
+            final String gp = pkg;
+            if (gp != null && !gp.isEmpty() && Shell.ready()) new Thread(() -> Shell.run("cmd game reset " + gp)).start();
+            if (verbose) {
+                // tile DND/refresh rate ikut kembali ke nilai awal sesi, jadi catatan "asli" boleh dihapus
+                prefs.edit().remove("o_dnd").remove("o_hzmn").remove("o_hzpk").apply();
+                toast("MODE X mati, setelan lama dipulihkan");
+                refreshTiles();
+            }
         }
 
         // ===== monitor mengambang =====
@@ -2788,7 +2831,7 @@ public class MainActivity extends Activity {
         final Runnable tickR = new Runnable() {
             @Override public void run() {
                 if (!running && trig == null) { tickOn = false; return; }
-                if (!(panelOn || monOn)) { tickOn = false; return; }
+                if (!monOn) { tickOn = false; return; }
                 sample();
                 h.postDelayed(this, 2000);
             }
