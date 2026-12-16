@@ -1,6 +1,12 @@
 # OptimezRiff v2.14.0
 Game lobby dan monitor performa untuk Android.
 
+## Overlay Game Space gaya AX-MODE (lanskap)
+- Panel **GAME CORNER** di layar lanskap kini berupa konsol lebar di bawah layar: tombol **AX-MODE** di tengah atas (ketuk = X-MODE, panah ︿ = tutup), jam dan baterai, judul GAME CORNER, pita CPU di kiri dan RAM di kanan, dan 12 tile (kiri: Refresh Rate, Information Monitor, Tuner DNS, Kunci Rotasi, Jangan Ganggu, Kunci Kecerahan; kanan: Crosshair, Boost Cepat, Kalibrasi Gyro, Akselerasi Sentuhan, Tangkapan Layar, Tampilan Ketukan). Tile aktif berlingkar merah.
+- **Kalibrasi Gyro**: letakkan HP diam, tile mengukur drift sensor gyro 3 detik lalu menampilkan hasil (Stabil/Drift). Ini pengukuran, bukan penulisan kalibrasi ke sistem.
+- **Detail tambahan**: status kecil di bawah tiap tile, persen CPU/RAM di sisi kiri/kanan (pita menyala sesuai beban), suhu dan ping di bawah tengah, tulisan AKTIF di tombol AX-MODE saat X-MODE nyala, animasi geser naik, efek tekan, dan getar singkat.
+- **Tutup Game Space**: tahan ikon roda gigi (bawah tengah) 0,8 detik, atau tahan tombol pemicu 1 detik, atau tombol Tutup di notifikasi. Layar potret tetap memakai panel kartu lama.
+
 ## Baru di 2.14.0 (Game Space)
 - **Game Space**: overlay di dalam game. Satu **tombol kecil di tepi layar** (bisa digeser, otomatis menempel ke kiri/kanan). **Ketuk** untuk membuka panel **GAME CORNER**, ketuk di luar panel atau tombol ✕ untuk menutup. **Tahan 1 detik** untuk menutup Game Space.
 - Isi panel: **Refresh Rate** (Auto, Maks terkunci, 60 Hz), **Monitor** (CPU, RAM, ping, suhu, baterai di atas layar), **Tuner DNS** (Otomatis, Google, Cloudflare, AdGuard), **Crosshair** (titik, plus, cincin), **Boost Cepat**, **Kunci Rotasi**, **Jangan Ganggu**, **Kunci Kecerahan**, **Respons Sentuh**, **Tangkapan Layar**, **Tampilan Ketukan**, dan **X-MODE** (DND + refresh rate maksimal + boost). Statistik CPU/RAM/ping/suhu/baterai tampil langsung di panel.

@@ -66,6 +66,13 @@ import android.app.Service;
 import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.view.HapticFeedbackConstants;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
@@ -1061,6 +1068,9 @@ public class MainActivity extends Activity {
         boolean panelOn = false;
         final Tile[] T = new Tile[NT];
         TextView tvCpu, tvRam, tvPing, tvTemp, tvBat, xChip;
+        Console console;
+        boolean gyroBusy = false;
+        String gyroSub = "";
 
         TextView mon;
         WindowManager.LayoutParams mlp;
@@ -1327,6 +1337,7 @@ public class MainActivity extends Activity {
             panelOn = false;
             try { wm.removeView(panelRoot); } catch (Throwable e) { }
             panelRoot = null;
+            console = null;
             for (int i = 0; i < NT; i++) T[i] = null;
             fade();
         }
@@ -1362,7 +1373,9 @@ public class MainActivity extends Activity {
         FrameLayout buildPanel() {
             int[] s = scr();
             boolean land = s[0] > s[1];
-            int cols = land ? 6 : 4;
+            if (land) return buildPanelLandscape(s);
+            console = null;
+            int cols = 4;
             FrameLayout root = new FrameLayout(this);
             root.setBackgroundColor(0x88000000);
             root.setOnClickListener(v -> hidePanel());
@@ -1423,6 +1436,274 @@ public class MainActivity extends Activity {
             }
             paint();
             return root;
+        }
+
+
+        // ===== panel GAME CORNER lanskap (gaya AX-MODE) =====
+        final String[] LABELS_L = {"Refresh Rate", "Information\nMonitor", "Tuner DNS", "Crosshair", "Boost Cepat", "Kunci Rotasi",
+            "Jangan\nGanggu", "Kunci\nKecerahan", "Akselerasi\nSentuhan", "Tangkapan\nLayar", "Tampilan\nKetukan", "Kalibrasi Gyro"};
+
+        FrameLayout buildPanelLandscape(int[] s) {
+            tvCpu = null; tvRam = null; tvPing = null; tvTemp = null; tvBat = null; xChip = null;
+            FrameLayout root = new FrameLayout(this);
+            root.setBackgroundColor(0x00000000);
+            root.setOnClickListener(v -> hidePanel());
+            for (int i = 0; i < NT; i++) T[i] = new Tile(this, i);
+            console = new Console(this);
+            int pw = Math.min(s[0] - dp(8), Math.round(s[0] * 0.875f));
+            int ph = Math.round(pw * 300f / 1400f);
+            root.addView(console, new FrameLayout.LayoutParams(pw, ph, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+            console.setTranslationY(ph * 0.6f);
+            console.setAlpha(0f);
+            console.animate().translationY(0f).alpha(1f).setDuration(220).start();
+            paint();
+            return root;
+        }
+
+        int mix(int a, int b, float t) {
+            int r = Math.round(Color.red(a) + (Color.red(b) - Color.red(a)) * t);
+            int g = Math.round(Color.green(a) + (Color.green(b) - Color.green(a)) * t);
+            int bl = Math.round(Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t);
+            return Color.rgb(r, g, bl);
+        }
+
+        /** Konsol lebar bergaya ROG/Axeron. Semua digambar di kanvas pada ruang desain 1400 x 300. */
+        class Console extends View {
+            final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            final Path path = new Path();
+            final RectF rf = new RectF();
+            final float[] COLX = {223, 336, 449, 952, 1065, 1178};
+            final int[][] CELLS = {{HZ, MON, DNS, XH, BOOST, EXIT}, {ROT, DND, BR, TOUCH, SHOT, TAPS}};
+            final float[] ROWY = {97, 204};
+            final float[] WING = {200, 40, 540, 40, 600, 104, 500, 300, 130, 300, 100, 258, 62, 232, 44, 212};
+            final float[][] BARS = {
+                {145, 42, 200, 42, 167, 76, 115, 76},
+                {105, 84, 162, 84, 130, 120, 70, 120},
+                {87, 127, 130, 127, 100, 162, 55, 162},
+                {55, 171, 97, 171, 62, 206, 20, 206},
+                {62, 212, 2, 227, 17, 250, 62, 250, 45, 231},
+                {42, 257, 100, 257, 130, 292, 72, 292}};
+            final float[] TAB = {625, 2, 775, 2, 885, 46, 842, 88, 558, 88, 515, 46};
+            final float[] MID = {600, 104, 800, 104, 900, 300, 500, 300};
+            int al(int col, int a) { return (col & 0x00FFFFFF) | (a << 24); }
+            final SimpleDateFormat clock = new SimpleDateFormat("a hh:mm", Locale.US);
+            float sc = 1f;
+
+            Console(Context c) { super(c); setWillNotDraw(false); setClickable(true); }
+
+            float[] mir(float[] a) {
+                float[] b = new float[a.length];
+                for (int i = 0; i < a.length; i++) b[i] = (i % 2 == 0) ? 1400f - a[i] : a[i];
+                return b;
+            }
+
+            void poly(Canvas c, float[] a) {
+                path.reset();
+                path.moveTo(a[0] * sc, a[1] * sc);
+                for (int i = 2; i < a.length; i += 2) path.lineTo(a[i] * sc, a[i + 1] * sc);
+                path.close();
+                c.drawPath(path, p);
+            }
+
+            void fill(Canvas c, float[] a, int col) { p.setShader(null); p.setStyle(Paint.Style.FILL); p.setColor(col); poly(c, a); }
+
+            void line(Canvas c, float[] a, int col, float w) {
+                p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(w * sc); p.setColor(col);
+                p.setStrokeJoin(Paint.Join.MITER); poly(c, a);
+            }
+
+            void text(Canvas c, String t, float x, float y, float size, int col, boolean bold, float maxW) {
+                p.setShader(null);
+                p.setStyle(Paint.Style.FILL);
+                p.setTypeface(bold ? Typeface.create("sans-serif", Typeface.BOLD) : Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                p.setTextAlign(Paint.Align.CENTER);
+                float ts = size * sc;
+                p.setTextSize(ts);
+                if (maxW > 0) while (p.measureText(t) > maxW * sc && ts > 6) { ts -= 0.5f; p.setTextSize(ts); }
+                p.setColor(col);
+                c.drawText(t, x * sc, y * sc, p);
+            }
+
+            // 6 batang bergradasi merah-ungu; menyala dari bawah sesuai beban (mirror = true untuk sisi kanan)
+            void stripes(Canvas c, boolean mirror, int pct) {
+                int lit = Math.max(1, Math.min(6, (int) Math.ceil(Math.max(0, pct) * 6 / 100.0) + 1));
+                for (int i = 0; i < 6; i++) {
+                    int col = mix(accent, 0xFF8040F5, i / 5f);
+                    boolean on = i >= 6 - lit;
+                    fill(c, mirror ? mir(BARS[i]) : BARS[i], on ? col : al(col, 0x45));
+                }
+            }
+
+            @Override protected void onDraw(Canvas c) {
+                sc = getWidth() / 1400f;
+                boolean xon = prefs.getBoolean("x", false);
+                int dark = mix(accent, 0xFF000000, 0.4f);
+
+                // sayap kiri dan kanan (semi transparan) + pita CPU / RAM
+                float[] wr = mir(WING);
+                fill(c, WING, 0xCC0D0D13); fill(c, wr, 0xCC0D0D13);
+                p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.2f * sc); p.setColor(0x26FFFFFF);
+                c.drawLine(200 * sc, 40 * sc, 540 * sc, 40 * sc, p); c.drawLine(860 * sc, 40 * sc, 1200 * sc, 40 * sc, p);
+                stripes(c, false, sCpu);
+                stripes(c, true, sRam);
+                text(c, "CPU", 112, 242, 27, 0xFFFF2A22, true, 0);
+                text(c, "RAM", 1288, 242, 27, 0xFFFF2A22, true, 0);
+                text(c, sCpu >= 0 ? sCpu + "%" : "–", 112, 218, 17, 0xFFFFFFFF, true, 0);
+                text(c, sRam + "%", 1288, 218, 17, 0xFFFFFFFF, true, 0);
+
+                // tengah: dua garis merah tipis yang menyempit ke atas
+                fill(c, MID, 0x33000000);
+                p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.BUTT);
+                p.setColor(accent); p.setStrokeWidth(1.6f * sc);
+                c.drawLine(600 * sc, 104 * sc, 500 * sc, 300 * sc, p);
+                c.drawLine(800 * sc, 104 * sc, 900 * sc, 300 * sc, p);
+                p.setStrokeWidth(3.4f * sc);
+                c.drawLine(578 * sc, 104 * sc, 600 * sc, 104 * sc, p);
+                c.drawLine(800 * sc, 104 * sc, 822 * sc, 104 * sc, p);
+
+                // jam + baterai
+                String tm = clock.format(new Date());
+                text(c, tm, 650, 110, 17, 0xFFB9BDC9, false, 90);
+                int segs = Math.max(0, Math.min(10, Math.round(sBat / 10f)));
+                for (int i = 0; i < 10; i++) {
+                    p.setShader(null); p.setStyle(Paint.Style.FILL);
+                    p.setColor(i < segs ? 0xFF2BE36E : 0x33FFFFFF);
+                    c.drawRect((698 + i * 4f) * sc, 98 * sc, (701 + i * 4f) * sc, 112 * sc, p);
+                }
+                text(c, sBat + "%", 768, 110, 17, 0xFFB9BDC9, false, 50);
+
+                // judul
+                text(c, "AXERON", 700, 178, 16, 0xFFD2D4DC, true, 0);
+                text(c, "GAME CORNER", 700, 216, 36, 0xFFE9E5EA, true, 236);
+
+                // suhu + ping di bawah tengah
+                text(c, String.format(Locale.US, "%.1f°C   %s", sTemp, sPing > 0 ? sPing + " ms" : "– ms"), 700, 259, 15,
+                    sTemp >= 44 ? 0xFFFF7A8A : sTemp >= 40 ? 0xFFFFC857 : 0xFFB9BDC9, false, 220);
+
+                // ikon bawah tengah: logo dan roda gigi
+                hexLogo(c, 555, 254);
+                gear(c, 846, 254);
+
+                // tombol AX-MODE (semi transparan, sudut bawah dipotong)
+                p.setStyle(Paint.Style.FILL);
+                p.setShader(new LinearGradient(0, 0, 0, 88 * sc, al(accent, 0xE8), al(xon ? accent : dark, 0xE8), Shader.TileMode.CLAMP));
+                poly(c, TAB);
+                p.setShader(null);
+                if (xon) line(c, TAB, 0xFFFFFFFF, 2.4f);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3f * sc); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(0xFFE9E5EA);
+                path.reset(); path.moveTo(686 * sc, 17 * sc); path.lineTo(700 * sc, 8 * sc); path.lineTo(714 * sc, 17 * sc);
+                c.drawPath(path, p);
+                text(c, "AX-MODE", 700, 66, 28, 0xFFFFFFFF, true, 170);
+                if (xon) text(c, "AKTIF", 700, 82, 12, 0xFFFFE0E4, true, 0);
+                if (pDown == 1) fill(c, TAB, 0x33FFFFFF);
+                if (pDown == 4) { p.setShader(null); p.setStyle(Paint.Style.FILL); p.setColor(0x33FFFFFF); c.drawCircle(846 * sc, 254 * sc, 24 * sc, p); }
+
+                // tile
+                for (int r = 0; r < 2; r++) {
+                    for (int k = 0; k < 6; k++) {
+                        int id = CELLS[r][k];
+                        float cx = COLX[k], cy = ROWY[r];
+                        boolean on = T[id] != null && T[id].on;
+                        p.setShader(null); p.setStyle(Paint.Style.FILL);
+                        p.setColor(on ? al(mix(accent, 0xFF000000, 0.38f), 0xF0) : 0x99000000);
+                        c.drawCircle(cx * sc, cy * sc, 21 * sc, p);
+                        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.6f * sc);
+                        p.setColor(on ? mix(accent, 0xFFFFFFFF, 0.15f) : 0x44FFFFFF);
+                        c.drawCircle(cx * sc, cy * sc, 21 * sc, p);
+                        if (T[id] != null)
+                            T[id].icon(c, id == EXIT ? 99 : id, cx * sc, cy * sc, 24 * sc, on ? 0xFFFFFFFF : 0xFFE6E8EE);
+                        if (pDown == 3 && pR == r && pK == k) {
+                            p.setShader(null); p.setStyle(Paint.Style.FILL); p.setColor(0x44FFFFFF);
+                            c.drawCircle(cx * sc, cy * sc, 25 * sc, p);
+                        }
+                        String[] ln = LABELS_L[id].split("\n");
+                        float ly = (r == 0 ? 134 : 240);
+                        for (int q = 0; q < ln.length; q++)
+                            text(c, ln[q], cx, ly + q * 18 + 6, 18, 0xFFE6E6EA, false, 108);
+                        if (T[id] != null && !T[id].sub.isEmpty())
+                            text(c, T[id].sub, cx, ly + (ln.length - 1) * 18 + 24, 13, T[id].on ? mix(accent, 0xFFFFFFFF, 0.4f) : 0xFF8A93AB, false, 108);
+                    }
+                }
+            }
+
+            void gear(Canvas c, float cx, float cy) {
+                p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.4f * sc); p.setStrokeCap(Paint.Cap.ROUND);
+                p.setColor(0xFFDADDE6);
+                c.drawCircle(cx * sc, cy * sc, 9 * sc, p);
+                c.drawCircle(cx * sc, cy * sc, 3.5f * sc, p);
+                for (int i = 0; i < 8; i++) {
+                    double a = Math.toRadians(i * 45);
+                    float co = (float) Math.cos(a), si = (float) Math.sin(a);
+                    c.drawLine((cx + 11 * co) * sc, (cy + 11 * si) * sc, (cx + 15 * co) * sc, (cy + 15 * si) * sc, p);
+                }
+            }
+
+            void hexLogo(Canvas c, float cx, float cy) {
+                p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.4f * sc); p.setStrokeJoin(Paint.Join.ROUND);
+                p.setColor(0xFFDADDE6);
+                path.reset();
+                for (int i = 0; i < 6; i++) {
+                    double a = Math.toRadians(60 * i - 30);
+                    float x = (float) (cx + 19 * Math.cos(a)) * sc, y = (float) (cy + 19 * Math.sin(a)) * sc;
+                    if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+                }
+                path.close();
+                c.drawPath(path, p);
+                path.reset();
+                path.moveTo((cx - 8) * sc, (cy + 8) * sc); path.lineTo(cx * sc, (cy - 9) * sc); path.lineTo((cx + 8) * sc, (cy + 8) * sc);
+                c.drawPath(path, p);
+            }
+
+            // status sentuhan: 0 tidak ada, 1 tombol X, 2 panah tutup, 3 tile, 4 roda gigi
+            int pDown = 0, pR = -1, pK = -1, hitType = 0, hitR = -1, hitK = -1;
+            boolean gearLong = false;
+            final Runnable gearLP = () -> { gearLong = true; toast("Game Space ditutup"); stopSelf(); };
+
+            void hitTest(float x, float y) {
+                hitType = 0; hitR = -1; hitK = -1;
+                if (x >= 515 && x <= 885 && y <= 90) { hitType = y < 26 ? 2 : 1; return; }
+                if (Math.abs(x - 846) <= 30 && Math.abs(y - 254) <= 30) { hitType = 4; return; }
+                for (int r = 0; r < 2; r++) {
+                    float top = r == 0 ? 62 : 168;
+                    if (y < top || y > top + 104) continue;
+                    for (int k = 0; k < 6; k++)
+                        if (Math.abs(x - COLX[k]) <= 56) { hitType = 3; hitR = r; hitK = k; return; }
+                }
+            }
+
+            @Override public boolean onTouchEvent(MotionEvent e) {
+                int a = e.getActionMasked();
+                float x = e.getX() / sc, y = e.getY() / sc;
+                if (a == MotionEvent.ACTION_DOWN) {
+                    hitTest(x, y);
+                    pDown = hitType; pR = hitR; pK = hitK;
+                    gearLong = false;
+                    if (pDown == 4) h.postDelayed(gearLP, 800);
+                    if (pDown != 0) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                    invalidate();
+                } else if (a == MotionEvent.ACTION_UP) {
+                    h.removeCallbacks(gearLP);
+                    int t = pDown, r0 = pR, k0 = pK;
+                    pDown = 0;
+                    invalidate();
+                    if (gearLong || t == 0) return true;
+                    hitTest(x, y);
+                    if (hitType != t || hitR != r0 || hitK != k0) return true;
+                    if (t == 1) toggleX();
+                    else if (t == 2) hidePanel();
+                    else if (t == 4) toast("Tahan roda gigi untuk menutup Game Space");
+                    else {
+                        int id = CELLS[r0][k0];
+                        if (id == EXIT) gyroCheck(); else tap(id);
+                        refreshTiles();
+                    }
+                } else if (a == MotionEvent.ACTION_CANCEL) {
+                    h.removeCallbacks(gearLP);
+                    pDown = 0;
+                    invalidate();
+                }
+                return true;
+            }
         }
 
         class Chamfer extends LinearLayout {
@@ -1508,27 +1789,29 @@ public class MainActivity extends Activity {
                 c.scale(sz / 24f, sz / 24f);
                 switch (ic) {
                     case HZ:
-                        rf.set(3, 4, 21, 22); c.drawArc(rf, 180, 180, false, p);
-                        c.drawLine(12, 13, 17, 8, p); c.drawLine(3, 13, 5.5f, 13, p); c.drawLine(18.5f, 13, 21, 13, p);
+                        rf.set(3, 5, 21, 18); c.drawRoundRect(rf, 2.5f, 2.5f, p);
+                        c.drawLine(8, 21, 16, 21, p);
+                        p.setStyle(Paint.Style.FILL); p.setTextAlign(Paint.Align.CENTER);
+                        p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+                        p.setTextSize(6.2f); c.drawText("AUTO", 12, 11.2f, p);
+                        p.setTextSize(4.6f); c.drawText("Hz", 16.5f, 15.8f, p);
                         break;
                     case MON:
-                        rf.set(3, 4, 21, 16); c.drawRoundRect(rf, 2.5f, 2.5f, p);
-                        c.drawLine(9, 20, 15, 20, p); c.drawLine(12, 16, 12, 20, p);
-                        tmp.reset(); tmp.moveTo(6, 11); tmp.lineTo(9, 11); tmp.lineTo(10.5f, 7.5f); tmp.lineTo(13, 13); tmp.lineTo(14.5f, 11); tmp.lineTo(18, 11);
-                        c.drawPath(tmp, p);
+                        c.drawCircle(12, 12, 9.5f, p); c.drawLine(12, 11, 12, 17, p);
+                        p.setStyle(Paint.Style.FILL); c.drawCircle(12, 7.6f, 1.1f, p);
                         break;
                     case DNS:
-                        c.drawCircle(12, 12, 9, p); c.drawLine(3, 12, 21, 12, p);
-                        rf.set(7.5f, 3, 16.5f, 21); c.drawOval(rf, p);
+                        p.setStyle(Paint.Style.FILL); c.drawCircle(12, 18.5f, 1.4f, p); p.setStyle(Paint.Style.STROKE);
+                        for (int q = 1; q <= 3; q++) { float rr = 4.2f * q; rf.set(12 - rr, 18.5f - rr, 12 + rr, 18.5f + rr); c.drawArc(rf, -135, 90, false, p); }
                         break;
                     case XH:
                         c.drawCircle(12, 12, 6, p);
                         c.drawLine(12, 2, 12, 7, p); c.drawLine(12, 17, 12, 22, p); c.drawLine(2, 12, 7, 12, p); c.drawLine(17, 12, 22, 12, p);
                         break;
                     case BOOST:
-                        p.setStyle(Paint.Style.FILL);
-                        tmp.reset(); tmp.moveTo(13, 2); tmp.lineTo(5, 14); tmp.lineTo(11, 14); tmp.lineTo(10, 22); tmp.lineTo(19, 10); tmp.lineTo(13, 10); tmp.close();
-                        c.drawPath(tmp, p);
+                        rf.set(3, 4, 21, 22); c.drawArc(rf, 150, 240, false, p);
+                        c.drawLine(12, 13, 16.5f, 8.5f, p);
+                        p.setStyle(Paint.Style.FILL); c.drawCircle(12, 13, 1.6f, p);
                         break;
                     case ROT:
                         rf.set(4, 4, 20, 20); c.drawArc(rf, 40, 280, false, p);
@@ -1559,11 +1842,14 @@ public class MainActivity extends Activity {
                         c.drawLine(16, 3, 21, 3, p); c.drawLine(21, 3, 21, 8, p);
                         c.drawLine(21, 16, 21, 21, p); c.drawLine(21, 21, 16, 21, p);
                         c.drawLine(8, 21, 3, 21, p); c.drawLine(3, 21, 3, 16, p);
-                        c.drawCircle(12, 12, 3.5f, p);
                         break;
                     case TAPS:
-                        p.setStyle(Paint.Style.FILL); c.drawCircle(12, 12, 2.6f, p);
-                        p.setStyle(Paint.Style.STROKE); c.drawCircle(12, 12, 6.5f, p); c.drawCircle(12, 12, 10, p);
+                        c.drawCircle(12, 12, 8, p);
+                        p.setStyle(Paint.Style.FILL); c.drawCircle(12, 12, 3f, p);
+                        break;
+                    case 99:
+                        c.drawCircle(15.5f, 12, 4.8f, p);
+                        c.drawLine(3, 8.5f, 10, 8.5f, p); c.drawLine(1.5f, 12, 9, 12, p); c.drawLine(3, 15.5f, 10, 15.5f, p);
                         break;
                     default:
                         rf.set(4.5f, 5, 19.5f, 20); c.drawArc(rf, -50, 280, false, p);
@@ -1825,6 +2111,41 @@ public class MainActivity extends Activity {
             if (cross != null) cross.setVisibility(vis);
         }
 
+        // Kalibrasi Gyro: ukur drift sensor gyro selama 3 detik saat HP diam
+        void gyroCheck() {
+            if (gyroBusy) return;
+            final SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
+            Sensor g = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
+            if (g == null) { gyroSub = "Tak ada"; toast("Perangkat ini tidak punya sensor gyro"); refreshTiles(); return; }
+            gyroBusy = true;
+            gyroSub = "Mengukur";
+            toast("Letakkan HP diam 3 detik");
+            final double[] acc = new double[4];
+            final SensorEventListener l = new SensorEventListener() {
+                @Override public void onSensorChanged(SensorEvent e) {
+                    acc[0] += e.values[0]; acc[1] += e.values[1]; acc[2] += e.values[2]; acc[3]++;
+                }
+                @Override public void onAccuracyChanged(Sensor sn, int a) { }
+            };
+            sm.registerListener(l, g, SensorManager.SENSOR_DELAY_GAME);
+            h.postDelayed(() -> {
+                try { sm.unregisterListener(l); } catch (Throwable e) { }
+                gyroBusy = false;
+                if (acc[3] < 5) {
+                    gyroSub = "Gagal";
+                    toast("Gyro tidak memberi data, coba lagi");
+                } else {
+                    double n = acc[3], bx = acc[0] / n, by = acc[1] / n, bz = acc[2] / n;
+                    double dps = Math.toDegrees(Math.sqrt(bx * bx + by * by + bz * bz));
+                    boolean ok = dps < 0.5;
+                    gyroSub = ok ? "Stabil" : "Drift";
+                    toast(String.format(Locale.US, "Gyro: drift %.2f°/dtk, %s", dps,
+                        ok ? "normal" : "agak tinggi (jauhkan dari getaran dan magnet, ulangi saat HP diam)"));
+                }
+                refreshTiles();
+            }, 3000);
+        }
+
         // X-MODE: DND + refresh rate maksimal + boost
         void toggleX() {
             boolean on = !prefs.getBoolean("x", false);
@@ -2005,6 +2326,7 @@ public class MainActivity extends Activity {
                 tvTemp.setTextColor(sTemp >= 44 ? 0xFFFF7A8A : sTemp >= 40 ? 0xFFFFC857 : 0xFFFFFFFF);
                 tvBat.setText(sBat + "%");
             }
+            if (panelOn && console != null) console.invalidate();
             if (monOn && mon != null)
                 mon.setText("CPU " + cpu + "   RAM " + sRam + "%   " + (sPing > 0 ? sPing + "ms" : "– ms")
                     + "   " + String.format(Locale.US, "%.1f°C", sTemp) + "   BAT " + sBat + "%");
@@ -2032,8 +2354,9 @@ public class MainActivity extends Activity {
                 T[SHOT].set(false, Shell.ready() ? "" : "Butuh Shizuku");
                 boolean tp = Settings.System.getInt(getContentResolver(), "show_touches", 0) == 1;
                 T[TAPS].set(tp, tp ? "ON" : "OFF");
-                T[EXIT].set(false, "");
+                T[EXIT].set(gyroBusy, gyroSub);
                 boolean x = prefs.getBoolean("x", false);
+                if (console != null) console.invalidate();
                 if (xChip != null) {
                     GradientDrawable g = new GradientDrawable();
                     g.setCornerRadius(dp(4));
