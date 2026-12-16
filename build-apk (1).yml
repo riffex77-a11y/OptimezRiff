@@ -1,4 +1,4 @@
-name: Build OptimezRiff APK
+name: Build DragonRiff APK
 on:
   push:
     branches: [main, master]
@@ -21,7 +21,7 @@ jobs:
           for f in *.java; do [ -f "$f" ] && mv_if "$f" "app/src/main/java/com/optimezriff/app/$f"; done
           mv_if index.html app/src/main/assets/index.html
           mv_if AndroidManifest.xml app/src/main/AndroidManifest.xml
-          mv_if ic_launcher.xml app/src/main/res/drawable/ic_launcher.xml
+          mv_if ic_launcher.png app/src/main/res/drawable/ic_launcher.png
           mv_if data_extraction_rules.xml app/src/main/res/xml/data_extraction_rules.xml
           mv_if build-app.gradle app/build.gradle
           echo "Versi di app/build.gradle:"; grep -n "versionName" app/build.gradle
@@ -55,7 +55,7 @@ jobs:
         run: gradle ${{ steps.sign.outputs.task }} --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: OptimezRiff-APK
+          name: DragonRiff-APK
           path: ${{ steps.sign.outputs.apk }}
           if-no-files-found: error
           retention-days: 30

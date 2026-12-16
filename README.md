@@ -1,5 +1,9 @@
-# OptimezRiff v2.15.6
+# DragonRiff v2.15.6
 Game lobby dan monitor performa untuk Android.
+
+## Perubahan merek
+- Aplikasi dinamai ulang menjadi **DragonRiff** dengan logo baru (naga + huruf R). Ikon aplikasi kini `ic_launcher.png` (menggantikan `ic_launcher.xml`, jadi hapus berkas lama itu dari repo dan unggah yang baru). Logo yang sama dipakai di animasi pembuka dan konsol Game Space.
+- Nama paket (`com.optimezriff.app`), kunci penyimpanan data, dan keystore sengaja tidak diubah supaya update menimpa versi lama dan data pengguna tetap aman. Nama fitur **OPTIMEZ** tidak berubah.
 
 ## Baru di 2.15.6 (perbaikan teknis)
 - **Izin notifikasi Android 13+**: `POST_NOTIFICATIONS` ditambahkan dan diminta saat Game Space pertama kali dinyalakan, supaya notifikasi layanan (tombol Tutup) tampil.
@@ -60,17 +64,17 @@ Game lobby dan monitor performa untuk Android.
 - **Area kosong di bawah MODE X diisi** baris statistik: CPU, RAM, PING, dan WAKTU (lama bermain jj:mm:dd, berjalan tiap detik). Nilai menguning/memerah saat beban tinggi.
 - **Perbaikan**: jam di konsol kini bergerak tiap detik (sebelumnya hanya tiap 2 detik saat statistik diambil); objek Typeface tidak lagi dibuat ulang tiap frame (lebih hemat CPU di dalam game); area ketuk tombol MODE X disesuaikan dengan bentuk baru; Kunci Kecerahan memakai mode kecerahan asli, bukan mode yang diubah slider.
 
-## Overlay Game Space OptimezRiff (lanskap)
-- Panel **OptimezRiff** di layar lanskap kini berupa konsol lebar di bawah layar: tombol **MODE X** di tengah atas (ketuk = MODE X, panah ︿ = tutup), jam dan baterai, judul OptimezRiff, pita CPU di kiri dan RAM di kanan, dan 12 tile (kiri: Refresh Rate, Information Monitor, Tuner DNS, Kunci Rotasi, Jangan Ganggu, Kunci Kecerahan; kanan: Crosshair, Boost Cepat, Kalibrasi Gyro, Akselerasi Sentuhan, Tangkapan Layar, Tampilan Ketukan). Tile aktif berlingkar merah.
+## Overlay Game Space DragonRiff (lanskap)
+- Panel **DragonRiff** di layar lanskap kini berupa konsol lebar di bawah layar: tombol **MODE X** di tengah atas (ketuk = MODE X, panah ︿ = tutup), jam dan baterai, judul DragonRiff, pita CPU di kiri dan RAM di kanan, dan 12 tile (kiri: Refresh Rate, Information Monitor, Tuner DNS, Kunci Rotasi, Jangan Ganggu, Kunci Kecerahan; kanan: Crosshair, Boost Cepat, Kalibrasi Gyro, Akselerasi Sentuhan, Tangkapan Layar, Tampilan Ketukan). Tile aktif berlingkar merah.
 - **Kalibrasi Gyro**: letakkan HP diam, tile mengukur drift sensor gyro 3 detik lalu menampilkan hasil (Stabil/Drift). Ini pengukuran, bukan penulisan kalibrasi ke sistem.
 - **Detail tambahan**: status kecil di bawah tiap tile, persen CPU/RAM di sisi kiri/kanan (pita menyala sesuai beban), nama game dan lama bermain di atas judul, suhu dan ping di bawah tengah, arsiran halus di sayap, tulisan AKTIF di tombol MODE X saat nyala, animasi geser naik, efek tekan, dan getar singkat.
 - **Perbaikan bug Game Space**: (1) sentuhan ke game tidak lagi terblokir oleh overlay monitor/crosshair di Android 12+ (alpha window 0,8); (2) MODE X menyimpan lalu memulihkan Jangan Ganggu dan refresh rate lama saat dimatikan, serta memberi tahu izin yang belum ada; (3) tombol pemicu dan panel tidak tertutup notch; (4) CPU langsung terbaca saat panel dibuka; (5) pendengar gyro dilepas bila Game Space ditutup saat pengukuran.
 - **Tutup Game Space**: tahan ikon roda gigi (bawah tengah) 0,8 detik, atau tahan tombol pemicu 1 detik, atau tombol Tutup di notifikasi. Layar potret tetap memakai panel kartu lama.
 
 ## Baru di 2.14.0 (Game Space)
-- **Game Space**: overlay di dalam game. Satu **tombol kecil di tepi layar** (bisa digeser, otomatis menempel ke kiri/kanan). **Ketuk** untuk membuka panel **OptimezRiff**, ketuk di luar panel atau tombol ✕ untuk menutup. **Tahan 1 detik** untuk menutup Game Space.
+- **Game Space**: overlay di dalam game. Satu **tombol kecil di tepi layar** (bisa digeser, otomatis menempel ke kiri/kanan). **Ketuk** untuk membuka panel **DragonRiff**, ketuk di luar panel atau tombol ✕ untuk menutup. **Tahan 1 detik** untuk menutup Game Space.
 - Isi panel: **Refresh Rate** (Auto, Maks terkunci, 60 Hz), **Monitor** (CPU, RAM, ping, suhu, baterai di atas layar), **Tuner DNS** (Otomatis, Google, Cloudflare, AdGuard), **Crosshair** (titik, plus, cincin), **Boost Cepat**, **Kunci Rotasi**, **Jangan Ganggu**, **Kunci Kecerahan**, **Respons Sentuh**, **Tangkapan Layar**, **Tampilan Ketukan**, dan **MODE X** (DND + refresh rate maksimal + boost). Statistik CPU/RAM/ping/suhu/baterai tampil langsung di panel.
-- Overlay muncul otomatis saat game dibuka dari Lobi, dan ditutup saat kamu kembali ke OptimezRiff. Sakelar dan izin ada di **Game-Labs > Game Space**; tombol **Uji Overlay** menyalakannya tanpa game.
+- Overlay muncul otomatis saat game dibuka dari Lobi, dan ditutup saat kamu kembali ke DragonRiff. Sakelar dan izin ada di **Game-Labs > Game Space**; tombol **Uji Overlay** menyalakannya tanpa game.
 - Izin baru: **Tampil di Atas Aplikasi** (`SYSTEM_ALERT_WINDOW`) plus layanan latar (`FOREGROUND_SERVICE`). Dengan Shizuku, izin ini ikut diberikan otomatis. Kode overlay ada di dalam `MainActivity.java` (kelas bersarang `GameSpaceService`), jadi tidak ada file baru.
 - Butuh izin: Refresh Rate, Kunci Rotasi, Kunci Kecerahan (Ubah Setelan Sistem); Jangan Ganggu (Akses DND); Tuner DNS dan Respons Sentuh (WRITE_SECURE_SETTINGS atau Shizuku); Tangkapan Layar dan Tampilan Ketukan (Shizuku). Tile yang izinnya belum ada akan membuka layar izin yang tepat.
 - Hasil tangkapan layar disimpan di `Pictures/GameSpace`.
@@ -142,7 +146,7 @@ Game lobby dan monitor performa untuk Android.
 - **3 tema aksen baru**: Magenta, Zamrud, dan Violet.
 
 ## Sebelumnya di 2.4.2
-- **Perizinan tidak muncul lagi bila sudah lengkap**: layar "Siapkan OptimezRiff" dilewati kalau izin Jangan Ganggu dan Ubah Setelan sudah aktif. Kalau layar itu muncul otomatis dan semua izin baru saja lengkap, layar menutup sendiri. Tombol "Periksa Izin Aplikasi" di Profil tetap bisa dipakai kapan saja.
+- **Perizinan tidak muncul lagi bila sudah lengkap**: layar "Siapkan DragonRiff" dilewati kalau izin Jangan Ganggu dan Ubah Setelan sudah aktif. Kalau layar itu muncul otomatis dan semua izin baru saja lengkap, layar menutup sendiri. Tombol "Periksa Izin Aplikasi" di Profil tetap bisa dipakai kapan saja.
 - **Notifikasi ROG**: banner miring dengan ikon heksagon, efek kilau, teks glitch, dan garis hitung mundur, menggantikan toast untuk Kembalikan Normal dan Mode X. Cyan untuk normal, merah untuk Mode X, kuning bila ada yang belum berhasil. Dilengkapi suara blip logam singkat.
 - Pesan "skala animasi, buffer log" saat mengembalikan normal dihapus, diganti banner singkat.
 
@@ -222,7 +226,7 @@ Game lobby dan monitor performa untuk Android.
 - Getaran halus saat OPTIMEZ ditekan dan selesai.
 
 ## Sebelumnya di 1.5.0
-- Integrasi **Shizuku**: satu izin untuk semuanya. Setelah Shizuku aktif dan OptimezRiff diizinkan, semua izin (Jangan Ganggu, ubah setelan, DNS) diberikan otomatis.
+- Integrasi **Shizuku**: satu izin untuk semuanya. Setelah Shizuku aktif dan DragonRiff diizinkan, semua izin (Jangan Ganggu, ubah setelan, DNS) diberikan otomatis.
 - Tombol **OPTIMEZ** di Lobi, tanpa pengaturan: hapus sampah/cache semua aplikasi, tutup aplikasi latar, skala animasi 0, buffer log 64K. Tombol **Kembalikan Normal** memulihkan nilai asli.
 - Per game: **OPTIMEZ Otomatis** (jalan sebelum game dibuka) dan **Mode Game Performa** (Android 12+).
 
@@ -230,7 +234,7 @@ Game lobby dan monitor performa untuk Android.
 Hapus sampah (cache aplikasi sendiri dan trik sistem Android 8+) dan tutup aplikasi latar tetap jalan. Animasi, log, dan Mode Game butuh Shizuku.
 
 ## Build
-Unggah **seluruh isi zip dengan struktur foldernya** ke repo GitHub (jangan diratakan), lalu tab Actions > Build OptimezRiff APK > Run workflow > unduh APK dari Artifacts.
+Unggah **seluruh isi zip dengan struktur foldernya** ke repo GitHub (jangan diratakan), lalu tab Actions > Build DragonRiff APK > Run workflow > unduh APK dari Artifacts.
 Build memerlukan internet untuk mengunduh library Shizuku (dev.rikka.shizuku:api dan provider 13.1.5).
 
 ### Tanda tangan tetap (agar update bisa menimpa versi lama, tanpa hapus data)

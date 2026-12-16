@@ -34,6 +34,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
@@ -892,7 +893,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 try {
                     ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                    cm.setPrimaryClip(ClipData.newPlainText("OptimezRiff", text));
+                    cm.setPrimaryClip(ClipData.newPlainText("DragonRiff", text));
                 } catch (Exception e) { }
             });
         }
@@ -1086,7 +1087,7 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Game Space: tombol pemicu mengambang di tepi layar. Ketuk untuk membuka panel OptimezRiff
+     * Game Space: tombol pemicu mengambang di tepi layar. Ketuk untuk membuka panel DragonRiff
      * (refresh rate, monitor, DNS, crosshair, boost, kunci rotasi, DND, kunci kecerahan, respons sentuh,
      * tangkapan layar, tampilan ketukan, MODE X). Tahan lama tombol pemicu untuk menutup Game Space.
      * Tanpa iklan, tanpa jaringan selain ping ke 8.8.8.8:53 untuk monitor.
@@ -1403,7 +1404,7 @@ public class MainActivity extends Activity {
             }
         }
 
-        // ===== panel OptimezRiff =====
+        // ===== panel DragonRiff =====
         boolean closing = false;
 
         void togglePanel() { if (closing) return; if (panelOn) closePanel(); else showPanel(); }
@@ -1508,7 +1509,7 @@ public class MainActivity extends Activity {
             head.setGravity(Gravity.CENTER_VERTICAL);
             LinearLayout tcol = new LinearLayout(this);
             tcol.setOrientation(LinearLayout.VERTICAL);
-            tcol.addView(tv("OptimezRiff", 16, accent, true));
+            tcol.addView(tv("DragonRiff", 16, accent, true));
             tcol.addView(tv(gameName.isEmpty() ? "Game Space" : gameName, 10, 0xFF9EA7BF, false));
             head.addView(tcol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             xChip = tv("MODE X", 12, 0xFFFFFFFF, true);
@@ -1550,7 +1551,7 @@ public class MainActivity extends Activity {
         }
 
 
-        // ===== panel OptimezRiff lanskap =====
+        // ===== panel DragonRiff lanskap =====
         final String[] LABELS_L = {"Refresh Rate", "Information\nMonitor", "Tuner DNS", "Crosshair", "Boost Cepat", "Kunci Rotasi",
             "Jangan\nGanggu", "Kunci\nKecerahan", "Akselerasi\nSentuhan", "Tangkapan\nLayar", "Tampilan\nKetukan", "Kalibrasi Gyro"};
 
@@ -2156,7 +2157,7 @@ public class MainActivity extends Activity {
 
                 // judul
                 text(c, ctxLine(), 700, 178, 16, 0xFFD2D4DC, true, 230);
-                text(c, "OptimezRiff", 700, 216, 36, 0xFFE9E5EA, true, 236);
+                text(c, "DragonRiff", 700, 216, 36, 0xFFE9E5EA, true, 236);
 
                 // ikon bawah tengah: logo dan roda gigi
                 hexLogo(c, 555, 254);
@@ -2254,7 +2255,20 @@ public class MainActivity extends Activity {
                 }
             }
 
+            Bitmap logoBm;
             void hexLogo(Canvas c, float cx, float cy) {
+                try {
+                    if (logoBm == null) {
+                        Bitmap raw = BitmapFactory.decodeResource(getResources(), R.drawable.ic_launcher);
+                        if (raw != null) logoBm = Bitmap.createScaledBitmap(raw, 96, 96, true);
+                    }
+                    if (logoBm != null) {
+                        p.setShader(null); p.setStyle(Paint.Style.FILL); p.setFilterBitmap(true);
+                        float r = 22 * sc;
+                        c.drawBitmap(logoBm, null, new RectF(cx * sc - r, cy * sc - r, cx * sc + r, cy * sc + r), p);
+                        return;
+                    }
+                } catch (Throwable ignored) { }
                 p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.4f * sc); p.setStrokeJoin(Paint.Join.ROUND);
                 p.setColor(0xFFDADDE6);
                 path.reset();
