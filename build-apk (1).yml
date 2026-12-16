@@ -1,0 +1,62 @@
+name: Build OptimezRiff APK
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rapikan struktur proyek
+        run: |
+          mkdir -p app/src/main/java/com/optimezriff/app app/src/main/assets app/src/main/res/drawable
+          mv_if() { if [ -f "$1" ]; then mv -f "$1" "$2"; echo "dipindah: $1 -> $2"; fi; return 0; }
+          mv_if MainActivity.java app/src/main/java/com/optimezriff/app/MainActivity.java
+          mv_if OverlayService.java app/src/main/java/com/optimezriff/app/OverlayService.java
+          mv_if Shell.java app/src/main/java/com/optimezriff/app/Shell.java
+          mv_if index.html app/src/main/assets/index.html
+          mv_if AndroidManifest.xml app/src/main/AndroidManifest.xml
+          mv_if ic_launcher.xml app/src/main/res/drawable/ic_launcher.xml
+          mv_if build-app.gradle app/build.gradle
+          echo "Versi di app/build.gradle:"; grep -n "versionName" app/build.gradle
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Siapkan tanda tangan APK
+        id: sign
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "task=assembleRelease" >> "$GITHUB_OUTPUT"
+            echo "apk=app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Secret KEYSTORE_BASE64 belum diisi. APK debug dengan tanda tangan acak dibuat, jadi tidak bisa menimpa versi lama (lihat README)."
+            echo "task=assembleDebug" >> "$GITHUB_OUTPUT"
+            echo "apk=app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle ${{ steps.sign.outputs.task }} --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OptimezRiff-APK
+          path: ${{ steps.sign.outputs.apk }}
+          if-no-files-found: error
+          retention-days: 30

@@ -271,12 +271,89 @@ body .edit .game{border-left-color:#ff3b5c;background:repeating-linear-gradient(
 .ub .btn{flex:none;padding:10px 18px;font-size:13px}
 .ub .rnt b{font-size:15px;letter-spacing:2px;white-space:nowrap}
 .ub .rnl{animation:rnl var(--rd) linear both}
+
+/* ===== v2.11 ARMOURY ===== */
+#pf .sheet{overflow-y:auto}
+/* Profil Armoury */
+.arm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 0}
+.am{border:0;color:var(--mu);font:800 11.5px var(--fh);letter-spacing:.4px;white-space:nowrap;text-transform:uppercase;padding:10px 2px 9px;background:rgba(255,255,255,.07);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:background .3s var(--ease),color .3s,transform .25s var(--spring);display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:manipulation}
+.am svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.am:active{transform:scale(.94)}
+.am.on{color:#fff;background:var(--g)}
+.am[data-m="0"].on{background:rgba(255,255,255,.2)}
+.am[data-m="1"].on{background:linear-gradient(135deg,#0891b2,#22d3ee)}
+.am[data-m="2"].on{background:linear-gradient(135deg,#f97316,#ffb02e)}
+.armd{margin:8px 2px 0;font-size:12px;min-height:34px;line-height:1.4}
+/* Telemetri */
+.tele{padding:14px 16px 12px}
+.tele canvas{display:block;width:100%;height:112px;margin-top:8px}
+.tlg{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font:700 11px var(--fh);letter-spacing:1px;text-transform:uppercase}
+.tlg span{display:inline-flex;align-items:center;gap:6px;color:var(--mu)}
+.tlg i{width:14px;height:3px;display:inline-block;transform:skew(-30deg)}
+.tlg b{color:var(--tx);font-weight:800}
+/* Tampilan grid Perpustakaan */
+.vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.vgrid .game{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;justify-items:center;align-items:center;gap:6px 0;padding:14px 4px 8px;margin:0;text-align:center}
+.vgrid .ico{grid-column:1/3;grid-row:1;width:62px;height:62px;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+.vgrid .game .t{grid-column:1/3;grid-row:2;width:100%;padding:0 4px}
+.vgrid .game b{font-size:13.5px}
+.vgrid .game small{font-size:10.5px}
+.vgrid .fav{grid-column:1;grid-row:3}
+.vgrid .gear{grid-column:2;grid-row:3;width:34px;height:34px;font-size:15px}
+.vgrid .go{display:none}
+.vgrid .del{grid-column:1/3;grid-row:3}
+.vgrid .empty{grid-column:1/-1}
+.etg.ic{padding:10px 16px}
+/* Pangkat */
+.rank{display:flex;align-items:center;gap:16px}
+.rkh{flex:none;position:relative;width:78px;height:78px;display:grid;place-items:center;background:var(--g);clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);font:italic 900 32px var(--fh);color:#fff}
+.rkh::before{content:"";position:absolute;inset:4px;background:#0b0b10;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+.rkh span{position:relative}
+.rkt{flex:1;min-width:0}.rkt b{display:block;font:italic 800 21px var(--fh);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+.rkt .bar{margin-top:10px}
+/* Aura Sync tambahan */
+#aura3,#aura4{position:fixed;top:0;bottom:0;width:3px;z-index:20;pointer-events:none;display:none;background:linear-gradient(180deg,var(--au1),var(--au2),var(--au1),var(--au2),var(--au1));background-size:100% 300%;animation:auraflowv var(--aus) linear infinite;box-shadow:0 0 16px 1px var(--au1)}
+#aura3{left:0}#aura4{right:0}
+body.aura.aurafull #aura3,body.aura.aurafull #aura4{display:block}
+@keyframes auraflowv{to{background-position:0 -300%}}
+body.au-static #aura,body.au-static #aura2{background:linear-gradient(90deg,var(--au1),var(--au2));background-size:100% 100%;animation:none}
+body.au-static #aura3,body.au-static #aura4{background:linear-gradient(180deg,var(--au1),var(--au2));background-size:100% 100%;animation:none}
+body.au-breath #aura,body.au-breath #aura2,body.au-breath #aura3,body.au-breath #aura4{animation:aubr calc(var(--aus)*.4) ease-in-out infinite alternate}
+@keyframes aubr{from{opacity:.12}to{opacity:1}}
+body.au-strobe #aura,body.au-strobe #aura2,body.au-strobe #aura3,body.au-strobe #aura4{animation:aust .2s steps(1) infinite}
+@keyframes aust{50%{opacity:0}}
+body.au-rainbow #aura,body.au-rainbow #aura2{background:linear-gradient(90deg,#ff0a3c,#ffb02e,#8aff00,#22d3ee,#7c5cff,#e11d9a,#ff0a3c);background-size:300% 100%;box-shadow:0 0 14px 1px rgba(255,255,255,.35)}
+body.au-rainbow #aura3,body.au-rainbow #aura4{background:linear-gradient(180deg,#ff0a3c,#ffb02e,#8aff00,#22d3ee,#7c5cff,#e11d9a,#ff0a3c);background-size:100% 300%;box-shadow:0 0 14px 1px rgba(255,255,255,.35)}
+/* CRT & kurangi animasi */
+#crt{position:fixed;inset:0;z-index:3;pointer-events:none;display:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+#crt::after{content:"";position:absolute;left:0;right:0;height:90px;top:-90px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.04),transparent);animation:crtb 7s linear infinite}
+@keyframes crtb{to{top:100%}}
+body.crt #crt{display:block}
+body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important}
+/* ROG Bench */
+.bsg{display:flex;gap:5px;margin-top:12px}
+.bsg i{flex:1;height:7px;background:rgba(255,255,255,.1);transform:skew(-25deg);transition:background .3s}
+.bsg i.f{background:var(--g)}
+.bsg i.r{background:var(--b);animation:xbp .5s ease-in-out infinite alternate}
+.btot{font:italic 900 46px/1 var(--fh);letter-spacing:1px}
+.bnr{flex:1;min-width:0;font-weight:700}
+/* Crosshair */
+.xhp{display:flex;gap:10px;margin-top:12px;justify-content:center;background:#07070a;border:1px solid var(--ln);padding:14px 8px}
+.xhp svg{width:54px;height:54px;flex:none}
+.xhp svg.on{filter:drop-shadow(0 0 6px var(--a))}
+.cdot{width:34px;height:34px;border:0;padding:0;background:none;position:relative}
+.cdot i{display:block;width:100%;height:100%;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+.cdot i{transition:transform .25s var(--spring),filter .25s}
+.cdot.on i{transform:scale(1.22);filter:brightness(1.3)}
+.cdot.on::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:3px;margin-left:-7px;background:#fff}
+.cdot:active{transform:scale(.88)}
+.hin{width:100%;margin-top:8px;background:#0b0b10;border:1px solid var(--ln);color:var(--tx);padding:11px 14px;font:500 14.5px var(--f);outline:0;transition:border-color .2s}.hin:focus{border-color:var(--a)}.hin[hidden]{display:none}
 </style></head><body data-t="lobi">
 <div id="boot"><div class="bsc"></div><div class="bc">
  <svg class="blg" viewBox="14 18 80 70" width="92" height="80"><g fill="#ff0a3c"><rect x="26" y="46" width="8" height="16" style="--d:.1s"/><rect x="38" y="36" width="8" height="36" style="--d:.2s" fill="#fff"/><rect x="50" y="28" width="8" height="52" style="--d:.3s"/><rect x="62" y="40" width="8" height="28" style="--d:.4s" fill="#fff"/><rect x="74" y="48" width="8" height="12" style="--d:.5s"/></g></svg>
  <div class="bt" data-t="OptimezRiff">OptimezRiff</div><div class="bs">Performance Lobby</div>
  <div class="bl"><i></i></div><div class="bm"><span>MEMINDAI PERANGKAT</span><span>MEMUAT PROFIL GAME</span><span>SIAP BERMAIN</span></div></div></div>
-<div id="aura"></div><div id="aura2"></div><div id="xv"></div>
+<div id="aura"></div><div id="aura2"></div><div id="aura3"></div><div id="aura4"></div><div id="xv"></div><div id="crt"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gr"><stop offset="0" stop-color="#ff0a3c"/><stop offset="1" stop-color="#ff5a36"/></linearGradient></defs></svg>
 <div class="toast" id="toast"></div>
 <div class="rn" id="rn"><span class="rng" id="rng"></span><div class="rnt"><b id="rnT"></b><small id="rnS"></small></div><i class="rnl"></i></div>
@@ -284,7 +361,7 @@ body .edit .game{border-left-color:#ff3b5c;background:repeating-linear-gradient(
 <div class="ub" id="ub"><span class="rng"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/></svg></span><div class="rnt"><b id="ubT"></b><small id="ubS"></small></div><button class="btn" id="ubB">Batalkan</button><i class="rnl"></i></div>
 
 <section class="pg" id="me">
- <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v2.10.1</div></header>
+ <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v2.11.0</div></header>
  <div class="card"><div class="lbl">ID PERANGKAT</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
   <div class="sub" id="spec" style="margin-top:6px"></div>
@@ -292,13 +369,14 @@ body .edit .game{border-left-color:#ff3b5c;background:repeating-linear-gradient(
  <div class="card" style="display:flex;align-items:center;gap:18px">
   <div class="ring" style="margin:0;flex:none;width:96px;height:96px"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="scr" cx="48" cy="48" r="40" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/></svg><div style="font-size:26px" id="sc">–</div></div>
   <div><div class="lbl">Skor Perangkat</div><div style="font-size:22px;font-weight:700;margin-top:2px" id="scl">Mengukur…</div><div class="sub">Dihitung dari RAM, penyimpanan, dan ping saat ini</div></div></div>
+ <div class="card" id="rankc"><div class="rank"><div class="rkh"><span id="rkn">1</span></div><div class="rkt"><div class="lbl">Pangkat Gamer</div><b id="rkT"></b><div class="bar"><i id="rkb" style="width:0"></i></div><div class="sub" id="rks" style="margin-top:6px"></div></div></div></div>
  <div class="card"><div class="lbl">Tema Aksen</div><div id="pal" style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap"></div></div>
  <button class="btn s" id="permBtn" style="width:100%;margin-bottom:4px">Periksa Izin Aplikasi</button>
  <div class="sec">Statistik Bermain</div>
  <div class="card"><div class="lbl">Jam Main 7 Hari</div><div class="wk" id="wk"></div></div>
  <div class="grid" style="margin-top:12px"><div class="card"><div class="lbl">Total Sesi</div><div class="big grad" id="s1">0</div></div><div class="card"><div class="lbl">Rata-rata</div><div class="big grad" id="s2">–</div></div></div>
  <div class="card" style="margin-top:12px"><div class="lbl">Game Favorit</div><div style="font-size:20px;font-weight:800;margin-top:6px;" id="s3">–</div></div>
- <div class="card" id="lastc" hidden><div class="lbl">Sesi Terakhir</div><div style="font-size:18px;font-weight:700;margin:4px 0" id="lastt"></div><div class="sub" id="lastd"></div></div>
+ <div class="card" id="lastc" hidden><div class="lbl">Sesi Terakhir</div><div style="font-size:18px;font-weight:700;margin:4px 0" id="lastt"></div><div class="sub" id="lastd"></div><div class="kv" id="lastk" hidden></div></div>
  <div class="sec">Pencapaian <span class="sub" id="bdc"></span></div><div class="card"><div class="bdg" id="bdg"></div></div>
  <div class="sec">Riwayat</div>
  <div class="card"><div class="lbl">Sesi Terakhir</div><div id="hs"></div><button class="btn s" id="hsc" style="margin-top:10px;padding:9px 14px">Hapus Riwayat Sesi</button></div>
@@ -329,8 +407,10 @@ body .edit .game{border-left-color:#ff3b5c;background:repeating-linear-gradient(
   <div class="chr"><button class="shz" id="shz"><i id="shzd"></i><span id="shzt"></span></button><button class="shz" id="opn">↺ Kembalikan Normal</button></div>
  </div>
 
+ <div class="arm" id="arm"></div><div class="sub armd" id="armd"></div>
  <button class="xbtn" id="xbtn"><span class="xg">X</span><span class="xt"><b>MODE X</b><small id="xs"></small></span><span class="xst" id="xst">OFF</span></button>
- <div class="sec lsh"><span>Perpustakaan Game <span class="sub" id="cnt"></span></span><span class="sact"><button class="etg" id="editTg" hidden aria-pressed="false" aria-label="Mode hapus game"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/></svg><span id="editTgT">Hapus</span></button><button class="etg eall" id="eall" hidden>Hapus Semua</button><button class="btn s" id="addBtn" style="padding:10px 16px">+ Tambah</button></span></div>
+ <div class="card tele" id="telec" style="margin-top:12px"><div class="goal"><span class="lbl">Telemetri Real-time</span><span class="sub" id="tels" style="margin:0">±2 dtk / titik</span></div><canvas id="tele"></canvas><div class="tlg"><span><i style="background:var(--a)"></i>CPU <b id="tc">–</b></span><span><i style="background:#22d3ee"></i>RAM <b id="tr">–</b></span><span><i style="background:#ffb02e"></i>Ping <b id="tp">–</b></span></div></div>
+ <div class="sec lsh"><span>Perpustakaan Game <span class="sub" id="cnt"></span></span><span class="sact"><button class="etg ic" id="viewTg" hidden aria-label="Ganti tampilan daftar"></button><button class="etg" id="editTg" hidden aria-pressed="false" aria-label="Mode hapus game"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/></svg><span id="editTgT">Hapus</span></button><button class="etg eall" id="eall" hidden>Hapus Semua</button><button class="btn s" id="addBtn" style="padding:10px 16px">+ Tambah</button></span></div>
 
  <div class="tools" id="tools" hidden><input id="gq" placeholder="Cari game…"><button class="btn s" id="sortB" style="padding:10px 16px;white-space:nowrap"></button></div>
  <div id="list"></div><div class="sub" style="text-align:center;margin-top:6px">Tekan ⚙ untuk profil game · tombol HAPUS untuk menghapus banyak sekaligus</div>
@@ -341,12 +421,15 @@ body .edit .game{border-left-color:#ff3b5c;background:repeating-linear-gradient(
  <div class="chips"><button class="fc on" data-f="all">Semua</button><button class="fc" data-f="vis">Visual</button><button class="fc" data-f="cfg">Konfigurasi</button></div>
  <div class="sec" style="margin-top:0">Setelan Fitur</div><div class="card" id="feat" style="padding:4px 18px"></div>
  <div class="card cfgc" id="dnsc"><div class="lbl">PENGATUR DNS &amp; LATENSI</div><div class="sub" id="dnss" style="margin:6px 0 4px"></div><div id="dnsl"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="dnst">Tes DNS</button><button class="btn s" id="dnsr">Kembali Otomatis</button></div></div>
- <div class="card cfgc" id="netc"><div class="lbl">UJI JARINGAN</div><div class="sub" id="nets" style="margin:6px 0 0">Ukur ping, jitter, dan packet loss ke server terpilih.</div><div class="kv" id="netk" hidden></div><div class="sub" id="netg" style="margin-top:10px"></div><button class="btn" id="nett" style="margin-top:12px">Mulai Tes</button></div>
+ <div class="card cfgc" id="netc"><div class="lbl">UJI JARINGAN</div><div class="sub" id="nets" style="margin:6px 0 0">Ukur ping, jitter, dan packet loss ke server terpilih.</div><div class="lbl" style="margin-top:12px">SERVER</div><div class="seg" id="hsg"></div><input class="hin" id="hci" hidden maxlength="80" placeholder="host atau host:port, mis. 8.8.4.4:53" autocapitalize="off" autocomplete="off" spellcheck="false"><div class="kv" id="netk" hidden></div><div class="sub" id="netg" style="margin-top:10px"></div><button class="btn" id="nett" style="margin-top:12px">Mulai Tes</button></div>
  <div class="card cfgc" id="pwc"><div class="lbl">BATERAI &amp; SUHU</div><div class="kv" id="pwk"></div><button class="btn s" id="pwr" style="margin-top:12px;padding:9px 16px">Segarkan</button></div>
  <div class="card cfgc" id="skc"><div class="lbl">SKIN OVERLAY</div><div class="sub" style="margin:6px 0 0">Tampilan monitor di atas game. Warna tepinya ikut kondisi HP: cyan (dingin), kuning (hangat), merah (panas).</div><div class="skins" id="skins"></div><div class="lbl" style="margin-top:18px">UKURAN</div><div class="seg" id="szb"></div>
  <div class="lbl" style="margin-top:14px">TRANSPARANSI</div><div class="seg" id="alb"></div>
  <div class="sub" style="margin-top:14px">Saat di dalam game, geser overlay dengan jari ke mana saja. Ketuk dua kali untuk mengembalikan ke posisi awal.</div>
  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn s" id="ovt">Coba Overlay</button><button class="btn s" id="ovr">Reset Posisi</button></div></div>
+ <div class="card visc" id="auc"><div class="lbl">AURA SYNC</div><div class="sub" style="margin:6px 0 0">Pola cahaya di tepi layar, seperti lampu Aura di perangkat ROG.</div><div class="seg" id="aum"></div><div class="lbl" style="margin-top:16px">KECEPATAN</div><div class="seg" id="aup"></div><div class="row" style="padding-bottom:0;margin-top:6px"><div class="t"><b>Bingkai Penuh</b><small>Tambah garis cahaya di sisi kiri dan kanan layar</small></div><button class="sw" id="auf" aria-label="Bingkai Penuh"></button></div></div>
+ <div class="card cfgc" id="xhc"><div class="lbl">CROSSHAIR</div><div class="sub" style="margin:6px 0 0">Titik bidik di tengah layar saat bermain, tembus sentuhan. Butuh izin Tampil di Atas Aplikasi. Bisa diatur per game lewat ⚙.</div><div class="xhp" id="xhp"></div><div class="lbl" style="margin-top:16px">GAYA</div><div class="seg" id="xhs"></div><div class="lbl" style="margin-top:14px">WARNA</div><div class="seg" id="xhcl" style="gap:12px;margin-top:12px"></div><div class="lbl" style="margin-top:16px">UKURAN</div><div class="seg" id="xhz"></div><button class="btn s" id="xht" style="margin-top:14px">Coba Crosshair</button></div>
+ <div class="card cfgc" id="bnc"><div class="lbl">ROG BENCH</div><div class="sub" id="bns" style="margin:6px 0 0">Uji CPU, memori, dan grafis selama ±8 detik. Skor bersifat relatif: dipakai untuk membandingkan HP ini sebelum dan sesudah OPTIMEZ.</div><div class="bsg" id="bsg"><i></i><i></i><i></i><i></i></div><div class="kv" id="bnk" hidden style="grid-template-columns:repeat(2,1fr)"></div><div style="display:flex;align-items:baseline;gap:14px;margin-top:14px"><div class="btot grad" id="bnt">–</div><div class="sub bnr" id="bnr" style="margin:0"></div></div><div id="bnh" style="margin-top:8px"></div><button class="btn" id="bnb" style="margin-top:12px">Mulai Uji</button></div>
 </section>
 
 <nav>
@@ -366,7 +449,7 @@ body .edit .game{border-left-color:#ff3b5c;background:repeating-linear-gradient(
  <div class="sub" style="margin:12px 2px;line-height:1.5">Cara termudah: hidupkan <b>Shizuku</b> lalu tekan <b>Izinkan Semua</b>, semua izin diberikan otomatis. Tanpa Shizuku, beri izin satu per satu. Kalau ditolak sistem (Android 13+), buka Info Aplikasi, titik tiga kanan atas, pilih <b>Izinkan setelan terbatas</b>.</div>
  <button class="btn" id="permAll" style="width:100%;margin-top:14px">Izinkan Semua</button>
  <button class="btn s" id="permGo" style="width:100%;margin-top:10px">Masuk ke Aplikasi</button></div></div>
-<div class="modal" id="pf"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px" id="pft"></b><button class="btn s" id="pfc" style="padding:8px 14px">Tutup</button></div><div class="sub" style="margin-top:4px" id="pfs">Profil ini otomatis aktif saat tombol › ditekan</div><div id="pfr"></div><div id="pfo"></div><button class="btn s" id="pfdel" style="margin-top:12px;color:#ff7a8a">Hapus dari Lobi</button></div></div>
+<div class="modal" id="pf"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px" id="pft"></b><button class="btn s" id="pfc" style="padding:8px 14px">Tutup</button></div><div class="sub" style="margin-top:4px" id="pfs">Profil ini otomatis aktif saat tombol › ditekan</div><div class="kv" id="pfk" hidden></div><div id="pfr"></div><div id="pfo"></div><button class="btn s" id="pfdel" style="margin-top:12px;color:#ff7a8a">Hapus dari Lobi</button></div></div>
 <script>
 const $=i=>document.getElementById(i);
 const N=window.Native||{ // pratinjau di browser
@@ -376,8 +459,9 @@ const N=window.Native||{ // pratinjau di browser
 let S={id:Math.random().toString(16).slice(2,10),games:[],lab:{lat:false,mon:true,clean:true,awake:false,live:true,hap:true},last:null,play:null};
 const safeAssign=(t,s)=>{for(const k of Object.keys(s))if(k!=="__proto__"&&k!=="constructor"&&k!=="prototype")t[k]=s[k];return t};
 try{const r=localStorage.getItem("optimezriff2");if(r)S=safeAssign(S,JSON.parse(r))}catch(e){}
-if(S.lab.live===undefined)S.lab.live=true;if(S.lab.hap===undefined)S.lab.hap=true;delete S.lab.oled;delete S.lab.aura;S.set=Object.assign({osz:1,oal:100,host:0,sort:0},S.set||{});if(S.accV!==2){S.acc=0;S.accV=2}
+if(S.lab.live===undefined)S.lab.live=true;if(S.lab.hap===undefined)S.lab.hap=true;for(const k of["tele","heat","snd"])if(S.lab[k]===undefined)S.lab[k]=true;delete S.lab.oled;delete S.lab.aura;S.set=Object.assign({osz:1,oal:100,host:0,sort:0},S.set||{});if(S.accV!==2){S.acc=0;S.accV=2}
 const sv=()=>{try{localStorage.setItem("optimezriff2",JSON.stringify(S))}catch(e){}};
+const snd=(f,...a)=>{if(S.lab.snd===false)return;try{N[f](...a)}catch(e){}};
 let ST={},hist=[],ping=-1,APPS=[],filt="all";
 const toast=(t,ms)=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",ms||2400)};
 const fmt=m=>Math.floor(m/60)+"j "+(m%60)+"m",gb=b=>(b/1073741824).toFixed(1);
@@ -387,6 +471,11 @@ const FEATS=[
  {k:"mon",c:"cfg",n:"Monitor Sesi",d:"Catat durasi, RAM, dan ping setiap kali selesai bermain"},
  {k:"clean",c:"cfg",n:"Pembersih RAM Otomatis",d:"Tutup aplikasi latar belakang sebelum game dibuka"},
  {k:"fps",c:"cfg",n:"FPS di Overlay",d:"Tampilkan FPS game di overlay monitor (butuh Shizuku)"},
+ {k:"heat",c:"cfg",n:"Peringatan Suhu",d:"Notifikasi ROG saat suhu baterai 44°C ke atas (selama OptimezRiff terbuka)"},
+ {k:"tele",c:"vis",n:"Grafik Telemetri",d:"Grafik CPU, RAM, dan ping 2 menit terakhir di Lobi"},
+ {k:"snd",c:"vis",n:"Suara ROG",d:"Suara pembuka, Mode X, notifikasi, dan hapus"},
+ {k:"crt",c:"vis",n:"Garis Pindai CRT",d:"Efek garis pindai tipis di seluruh layar"},
+ {k:"rm",c:"vis",n:"Kurangi Animasi",d:"Matikan animasi dekoratif untuk hemat baterai dan suhu"},
  {k:"live",c:"vis",n:"Panel Real-time",d:"Tampilkan CPU, RAM, ping, baterai, dan suhu di Lobi"},
  {k:"hap",c:"vis",n:"Getaran Halus",d:"Getar singkat saat OPTIMEZ ditekan dan selesai"},
  {k:"awake",c:"vis",n:"Layar Selalu Menyala",d:"Cegah layar mati saat OptimezRiff terbuka"}];
@@ -431,23 +520,26 @@ function showUndo(){const u=$("ub"),n=UND.items.length;
 function hideUndo(){clearTimeout(hideUndo.t);const u=$("ub");if(UND)clearTimeout(UND.t);UND=null;u.classList.remove("on");u.classList.add("off");hideUndo.t=setTimeout(()=>u.classList.remove("off"),320)}
 function commitDel(list){const items=list.filter(g=>S.games.includes(g));if(!items.length)return;
  S.games=S.games.filter(g=>!items.includes(g));UND=UND||{items:[]};UND.items.push(...items);sv();renderList();showUndo()}
-function delOne(g,el){tick();try{N.delSound(false)}catch(e){}
+function delOne(g,el){tick();snd("delSound",false);
  if(!el||el.classList.contains("gone")){if(!el)commitDel([g]);return}
  el.style.setProperty("--h",el.offsetHeight+"px");el.classList.add("gone");setTimeout(()=>commitDel([g]),440)}
 function delAll(){const els=[...document.querySelectorAll("#list .game")].filter(e=>e._g);if(!els.length)return;
- tick();try{N.delSound(true)}catch(e){}
+ tick();snd("delSound",true);
  const st=Math.min(70,400/els.length);
  els.forEach((e,i)=>{e.style.setProperty("--h",e.offsetHeight+"px");e.style.setProperty("--gd",(i*st/1000)+"s");e.classList.add("gone")});
  const tg=els.map(e=>e._g);setTimeout(()=>commitDel(tg),els.length*st+450)}
+$("viewTg").onclick=()=>{S.set.view=S.set.view===1?0:1;sv();tick();window._le=0;renderList()};
 $("editTg").onclick=()=>{EDIT=!EDIT;tick();applyEdit();if(EDIT)rogNotify("warn","MODE HAPUS","Ketuk ikon sampah untuk menghapus game",2200,false)};
 $("eall").onclick=()=>{const n=document.querySelectorAll("#list .game").length;if(!n)return;
  if(!eallT){tick();$("eall").classList.add("sure");$("eall").textContent="Yakin? Hapus "+n;eallT=setTimeout(resetEall,3200);return}
  resetEall();delAll()};
-$("ubB").onclick=()=>{if(!UND)return;const it=UND.items.filter(g=>!S.games.some(x=>x.p===g.p)),n=it.length;S.games.push(...it);sv();hideUndo();window._le=0;renderList();tick();try{N.notifSound(false)}catch(e){}
+$("ubB").onclick=()=>{if(!UND)return;const it=UND.items.filter(g=>!S.games.some(x=>x.p===g.p)),n=it.length;S.games.push(...it);sv();hideUndo();window._le=0;renderList();tick();snd("notifSound",false);
  rogNotify("ok","DIPULIHKAN",n+" game kembali ke daftar",1900,false)};
 function ago(t){if(!t)return"belum main";const m=Math.round((Date.now()-t)/60000);return m<1?"baru saja":m<60?m+" mnt lalu":m<1440?Math.floor(m/60)+" jam lalu":Math.floor(m/1440)+" hari lalu"}
+const VWI=['<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>','<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'];
 function renderList(){
  $("cnt").textContent=S.games.length?"· "+S.games.length:"";const l=$("list");l.innerHTML="";applyEdit();
+ {const gv=S.set.view===1;l.classList.toggle("vgrid",gv);$("viewTg").hidden=!S.games.length;$("viewTg").innerHTML=VWI[gv?1:0]}
  $("tools").hidden=S.games.length<2;$("sortB").textContent="Urut: "+SORTN[S.set.sort||0];
  if(!S.games.length){l.innerHTML='<div class="empty">Belum ada game.<br>Tekan <b>+ Tambah</b> untuk memilih dari aplikasi di perangkat.</div>';return}
  const q=($("gq").value||"").trim().toLowerCase(),cmp=[(a,b)=>(b.lt||0)-(a.lt||0),(a,b)=>a.n.localeCompare(b.n),(a,b)=>(b.m||0)-(a.m||0)][S.set.sort||0];
@@ -467,13 +559,18 @@ function renderApps(){const q=$("q").value.toLowerCase(),l=$("apps");
  const a=APPS.filter(x=>x.n.toLowerCase().includes(q)&&!S.games.some(g=>g.p===x.p));
  l.innerHTML=a.length?"":'<div class="empty">'+(APPS.length?"Tidak ada aplikasi yang cocok":"Memuat aplikasi…")+"</div>";
  a.forEach(x=>{const b=document.createElement("button");b.className="ap";b.innerHTML=`<div class="ico">${x.i?`<img src="${x.i}">`:""}</div><span></span>`;b.lastChild.textContent=x.n;
-  b.onclick=()=>{S.games.push({p:x.p,n:x.n,m:0});sv();$("modal").classList.remove("on");window._hl=x.p;window._le=1;renderList();setTimeout(()=>window._hl=null,1500);tick();try{N.notifSound(false)}catch(e){}toast(x.n+" ditambahkan")};l.appendChild(b)})}
+  b.onclick=()=>{S.games.push({p:x.p,n:x.n,m:0});sv();$("modal").classList.remove("on");window._hl=x.p;window._le=1;renderList();setTimeout(()=>window._hl=null,1500);tick();snd("notifSound",false);toast(x.n+" ditambahkan")};l.appendChild(b)})}
 const XALL={clean:true,opz:true,gm:true,dnd:true,ovl:true,hz:true};
 // Pengaturan overlay efektif per game: pilihan di profil game menimpa Game-Labs; kosong = ikut global.
 function ovFor(g){const o=g&&g.ov&&typeof g.ov==="object"?g.ov:{},gs=S.set||{};
  const pick=(v,ok,d)=>ok.includes(v)?v:d;
- return{skin:pick(o.skin,[0,1,2],gs.skin||0),size:pick(o.size,[0,1,2],gs.osz??1),alpha:pick(o.alpha,ALN,gs.oal||100),fps:typeof o.fps==="boolean"?o.fps:!!S.lab.fps}}
-function effPf(g){return Object.assign({clean:false,opz:false,gm:false,dnd:false,ovl:false,hz:false},g.pf||{},S.x?XALL:{})}
+ return{skin:pick(o.skin,[0,1,2],gs.skin||0),size:pick(o.size,[0,1,2],gs.osz??1),alpha:pick(o.alpha,ALN,gs.oal||100),fps:typeof o.fps==="boolean"?o.fps:!!S.lab.fps,
+  xh:pick(o.xh,[0,1,2,3,4],gs.xh||0),xhc:pick(o.xhc,[0,1,2,3,4,5],gs.xhc||0),xhs:gs.xhs??1}}
+// Profil Armoury: 0 Manual (pengaturan per game), 1 Silent, 2 Performa; Turbo = Mode X
+const FORCE=[null,{clean:false,opz:false,gm:false,dnd:true,hz:false},{clean:true,opz:true,gm:true,dnd:true,ovl:true,hz:true}];
+const forceOf=()=>S.x?XALL:FORCE[S.prof||0]||null;
+function effPf(g){return Object.assign({clean:false,opz:false,gm:false,dnd:false,ovl:false,hz:false},g.pf||{},forceOf()||{},!S.x&&S.prof===1?{cap:true}:{})}
+function ovGo(on,ov,pkg,mon){N.overlayX(on,ov.skin,pkg,ov.size,ov.alpha,mon,ov.xh,ov.xhc,ov.xhs)}
 function launch(g,skip){
  if(effPf(g).opz&&!skip){PL=g;toast("OPTIMEZ berjalan…");runOpz();return}
  readStats();const before=ST.ramA||0,p=effPf(g),ap={};
@@ -481,24 +578,41 @@ function launch(g,skip){
  if(p.gm&&shzS()===2){N.gameMode(g.p,true);ap.gm=g.p}
  if(p.dnd&&N.hasDnd()){N.dnd(true);ap.dnd=true}
  if(p.hz&&N.canWrite()){const m=N.maxHz();N.setHz(m,m);ap.hz=true}
- if(p.ovl&&N.canOverlay()){const ov=ovFor(g);try{N.ovFps(ov.fps)}catch(e){}N.overlay(true,ov.skin,g.p,ov.size,ov.alpha);ap.ovl=true;if(!N.hasUsage())setTimeout(()=>toast("Beri Akses Penggunaan agar overlay hilang otomatis saat keluar game",4200),1500)}
+ else if(p.cap&&N.canWrite()){N.setHz(0,60);ap.cap=true}
+ {const ov=ovFor(g);if((p.ovl||ov.xh>0)&&N.canOverlay()){try{N.ovFps(ov.fps)}catch(e){}ovGo(true,ov,g.p,!!p.ovl);ap.ovl=true;if(!N.hasUsage())setTimeout(()=>toast("Beri Akses Penggunaan agar overlay hilang otomatis saat keluar game",4200),1500)}}
  if(!N.launch(g.p)){toast("Tidak bisa membuka "+g.n);undo(ap);return}
  g.lt=Date.now();S.lastG=g.p;S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv()}
 function undo(ap){if(ap.gm&&!S.x)try{N.gameMode(ap.gm,false)}catch(e){}if(ap.ovl)N.overlay(false,0,"",1,100);if(ap.dnd&&!S.x)N.dnd(false);
- if(ap.hz){if(S.lab.hz||S.x){const m=N.maxHz();N.setHz(m,m)}else N.setHz(0,N.maxHz())}}
+ if(ap.hz||ap.cap){if(S.lab.hz||S.x){const m=N.maxHz();N.setHz(m,m)}else N.setHz(0,N.maxHz())}}
 function back(){if(!S.play)return;const p=S.play;S.play=null;undo(p.ap||{});
  const min=Math.max(0,Math.round((Date.now()-p.t)/60000));const g=S.games.find(x=>x.p===p.p);if(g)g.m=(g.m||0)+min;
  S.sessions=(S.sessions||[]).concat({t:Date.now(),m:min,n:p.n}).slice(-300);
  readStats();if(S.lab.mon){S.last={n:p.n,min,b:p.ram,a:ST.ramA||0,ping};toast("Sesi "+p.n+": "+fmt(min))}
- sv();renderList();renderLast()}
+ sv();renderList();renderLast();setTimeout(()=>getReport(p),1100)}
+// Laporan sesi dari overlay (FPS, ping, suhu, baterai). Hanya ada bila Overlay Monitor aktif selama bermain.
+function getReport(p){let r=null;try{r=JSON.parse(N.report()||"{}")}catch(e){}
+ if(!r||r.p!==p.p||!(r.t0>=p.t-10000)||!(r.n>0))return;try{N.repClear()}catch(e){}
+ const rp={fa:r.fa,fm:r.fm,pa:r.pa,tm:r.tm,ta:r.ta,bd:(r.b0>=0&&r.b1>=0)?r.b0-r.b1:null,d:r.d};
+ if(S.last&&S.last.n===p.n)S.last.rep=rp;
+ if(!/^(__proto__|constructor|prototype)$/.test(p.p)){const G=S.grp=S.grp||{},a=G[p.p]=G[p.p]||{n:0,fs:0,fc:0,ps:0,pc:0,tm:0};
+  a.n++;if(r.fa>0){a.fs+=r.fa;a.fc++}if(r.pa>0){a.ps+=r.pa;a.pc++}a.tm=Math.max(a.tm,r.tm||0)}
+ sv();renderLast();renderRank();
+ if(S.lab.mon){const bits=[];if(r.fa>0)bits.push(r.fa+" FPS");if(r.pa>0)bits.push(r.pa+" ms");if(r.tm>0)bits.push("maks "+Math.round(r.tm)+"°C");
+  rogNotify(r.tm>=44?"warn":"ok","LAPORAN SESI",p.n+(bits.length?" · "+bits.join(" · "):""),4200)}}
 function renderLast(){const l=S.last,c=$("lastc");c.hidden=!(S.lab.mon&&l);if(c.hidden)return;
- $("lastt").textContent=l.n+" · "+fmt(l.min);$("lastd").textContent="RAM kosong "+gb(l.b)+" → "+gb(l.a)+" GB · ping "+(l.ping>0?l.ping+" ms":"–")}
+ $("lastt").textContent=l.n+" · "+fmt(l.min);$("lastd").textContent="RAM kosong "+gb(l.b)+" → "+gb(l.a)+" GB · ping "+(l.ping>0?l.ping+" ms":"–");
+ const r=l.rep,k=$("lastk"),it=[];
+ if(r){if(r.fa>0)it.push(["FPS rata-rata",r.fa+"<small> fps</small>"]);if(r.fm>0)it.push(["FPS terendah",r.fm+"<small> fps</small>"]);
+  if(r.pa>0)it.push(["Ping rata-rata",r.pa+"<small> ms</small>"]);if(r.tm>0)it.push(["Suhu maks",Math.round(r.tm)+"<small> °C</small>"]);
+  if(r.ta>0)it.push(["Suhu rata-rata",Math.round(r.ta)+"<small> °C</small>"]);if(r.bd!=null)it.push(["Baterai",(r.bd>0?"−":r.bd<0?"+":"")+Math.abs(r.bd)+"<small>%</small>"])}
+ k.hidden=!it.length;k.innerHTML=it.map(x=>`<div><span class="lbl">${x[0]}</span><b>${x[1]}</b></div>`).join("")}
 function renderFeat(){$("feat").innerHTML="";let on=0;
  FEATS.forEach(f=>{if(S.lab[f.k])on++;if(filt!=="all"&&f.c!==filt)return;
   const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${f.n}</b><small>${f.d}</small></div><button class="sw ${S.lab[f.k]?"on":""}" aria-label="${f.n}"></button>`;
   r.querySelector(".sw").onclick=()=>{S.lab[f.k]=!S.lab[f.k];sv();apply();renderFeat();onPing(ping)};$("feat").appendChild(r)});
- $("labst").textContent=on+" aktif";document.querySelectorAll(".cfgc").forEach(e=>e.hidden=filt==="vis")}
-function apply(){$("live").hidden=S.lab.live===false;$("top").classList.toggle("solo",S.lab.live===false);try{N.awake(!!S.lab.awake)}catch(e){}renderLast()}
+ $("labst").textContent=on+" aktif";document.querySelectorAll(".cfgc").forEach(e=>e.hidden=filt==="vis");document.querySelectorAll(".visc").forEach(e=>e.hidden=filt==="cfg")}
+function apply(){$("live").hidden=S.lab.live===false;$("top").classList.toggle("solo",S.lab.live===false);try{N.awake(!!S.lab.awake)}catch(e){}renderLast();
+ const bc=document.body.classList;bc.toggle("crt",!!S.lab.crt);bc.toggle("rm",!!S.lab.rm);$("telec").hidden=S.lab.tele===false;if(S.lab.tele!==false)setTimeout(drawTele,50)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
  document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t));document.body.dataset.t=b.dataset.t;if(b.dataset.t==="me"||b.dataset.t==="lobi"){readStats();N.ping();N.cpu()}scrollTo(0,0)});
 document.querySelectorAll(".fc").forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll(".fc").forEach(x=>x.classList.toggle("on",x===b));renderFeat()});
@@ -541,7 +655,7 @@ window.onShz=o=>{const ok=o.r.filter(x=>x.ok).length;$("permAll").disabled=false
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(renderShz,300)});
 $("copy").onclick=()=>{try{navigator.clipboard.writeText(S.id).then(()=>toast("ID disalin"),()=>toast(S.id))}catch(e){toast(S.id)}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)back()});addEventListener("focus",back);
-const MK={shz:()=>1,shzAsk:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan",freed:192937984},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup",n:12},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5,"ma":820,"v":4120,"hl":2,"th":0}',canOverlay:()=>false,ovReset:()=>{},ovFps:()=>{},hasUsage:()=>false,askUsage:()=>{},askOverlay:()=>{},overlay:()=>{},hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
+const MK={shz:()=>1,shzAsk:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan",freed:192937984},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup",n:12},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5,"ma":820,"v":4120,"hl":2,"th":0}',canOverlay:()=>false,ovReset:()=>{},ovFps:()=>{},hasUsage:()=>false,askUsage:()=>{},askOverlay:()=>{},overlay:()=>{},overlayX:()=>{},report:()=>"{}",repClear:()=>{},hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
 for(const k in MK)if(!N[k])N[k]=MK[k];
 function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  $("bp").innerHTML=(b.chg?"⚡":"")+(b.pct??"–")+"<small>%</small>";$("bbar").style.width=(b.pct||0)+"%";
@@ -550,12 +664,12 @@ function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  const d=[],L=["M","S","S","R","K","J","S"];for(let i=6;i>=0;i--){const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-i);d.push({s:+x,l:L[x.getDay()],m:0})}
  (S.sessions||[]).forEach(e=>{const k=d.find(x=>e.t>=x.s&&e.t<x.s+864e5);if(k)k.m+=e.m});
  const mx=Math.max(30,...d.map(x=>x.m));$("wk").innerHTML=d.map(x=>`<div><i style="height:${x.m/mx*70}px"></i>${x.l}</div>`).join("")}
-function openPf(g,i){const p=g.pf=Object.assign({clean:false,opz:false,gm:false,dnd:false,ovl:false,hz:false},g.pf||{});$("pft").textContent=g.n;$("pfs").textContent=S.x?"MODE X aktif: semua opsi di bawah menyala otomatis":"Profil ini otomatis aktif saat tombol › ditekan";
- const XL=!!S.x;
+function openPf(g,i){const p=g.pf=Object.assign({clean:false,opz:false,gm:false,dnd:false,ovl:false,hz:false},g.pf||{});$("pft").textContent=g.n;const F=forceOf();$("pfs").textContent=S.x?"MODE X aktif: semua opsi di bawah menyala otomatis":F?"Profil "+ARM[S.prof][0]+" aktif: opsi yang dikunci mengikuti profil":"Profil ini otomatis aktif saat tombol › ditekan";
+ pfStats(g);
  const R=[["opz","OPTIMEZ Otomatis","Jalankan OPTIMEZ penuh sebelum game dibuka"],["gm","Mode Game Performa","Minta Android memakai Game Mode performa (Android 12+, butuh Shizuku)"],["dnd","Jangan Ganggu","Blokir notifikasi selama bermain (butuh izin)"],["ovl","Overlay Monitor","Ping, RAM, suhu, dan baterai di atas game. Hilang otomatis saat keluar game"],["hz","Refresh Rate Maksimal","Kunci layar ke refresh rate tertinggi selama bermain"]];
  const box=$("pfr");box.innerHTML="";
- R.forEach(([k,n,d])=>{const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${n}</b><small>${d}</small></div><button class="sw ${p[k]||XL?"on":""}" aria-label="${n}"></button>`;
-  r.querySelector(".sw").onclick=e=>{if(S.x){toast("Dikunci aktif oleh MODE X");e.target.classList.add("on");return}p[k]=!p[k];e.target.classList.toggle("on",p[k]);
+ R.forEach(([k,n,d])=>{const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${n}</b><small>${d}</small></div><button class="sw ${F&&k in F?(F[k]?"on":""):(p[k]?"on":"")}" aria-label="${n}"></button>`;
+  r.querySelector(".sw").onclick=e=>{if(F&&k in F){toast(S.x?"Dikunci oleh MODE X":"Dikunci oleh profil "+ARM[S.prof][0]);e.target.classList.toggle("on",!!F[k]);return}p[k]=!p[k];e.target.classList.toggle("on",p[k]);
    if(p[k]&&k==="gm"&&shzS()<2){try{N.shzAsk()}catch(e){}toast("Mode Game butuh Shizuku aktif")}
    if(p[k]&&k==="dnd"&&!N.hasDnd()){N.askDnd();toast("Beri akses OptimezRiff, lalu kembali")}
    if(p[k]&&k==="ovl"&&!N.canOverlay()){N.askOverlay();toast("Izinkan tampil di atas aplikasi lain, lalu kembali")}
@@ -563,10 +677,16 @@ function openPf(g,i){const p=g.pf=Object.assign({clean:false,opz:false,gm:false,
    sv()};box.appendChild(r)});
  renderPfOv(g);
  $("pfdel").onclick=()=>{$("pf").classList.remove("on");delOne(g,null)};$("pf").classList.add("on")}
+function pfStats(g){const k=$("pfk"),ss=(S.sessions||[]).filter(e=>e.n===g.n),a=(S.grp||{})[g.p],it=[["Jam main",fmt(g.m||0)],["Sesi",ss.length]];
+ if(ss.length)it.push(["Rata sesi",fmt(Math.round(ss.reduce((s,e)=>s+e.m,0)/ss.length))]);
+ if(a&&a.fc>0)it.push(["FPS rata-rata",Math.round(a.fs/a.fc)+"<small> fps</small>"]);
+ if(a&&a.pc>0)it.push(["Ping rata-rata",Math.round(a.ps/a.pc)+"<small> ms</small>"]);
+ if(a&&a.tm>0)it.push(["Suhu maks",Math.round(a.tm)+"<small> °C</small>"]);
+ k.hidden=false;k.innerHTML=it.map(x=>`<div><span class="lbl">${x[0]}</span><b>${x[1]}</b></div>`).join("")}
 function renderPfOv(g){const box=$("pfo");box.innerHTML="";const o=g.ov=g.ov&&typeof g.ov==="object"?g.ov:{};
  const lb=document.createElement("div");lb.className="lbl";lb.style.marginTop="18px";lb.textContent="OVERLAY GAME INI";box.appendChild(lb);
  const hn=document.createElement("div");hn.className="sub";hn.style.margin="4px 0 0";hn.textContent="Pilih Global agar mengikuti pengaturan di Game-Labs.";box.appendChild(hn);
- [["skin","Skin",[0,1,2],v=>SKINS[v][0]],["size","Ukuran",[0,1,2],v=>SZN[v]],["alpha","Transparansi",ALN,v=>v+"%"],["fps","FPS",[true,false],v=>v?"Nyala":"Mati"]].forEach(([k,n,arr,lab])=>{
+ [["skin","Skin",[0,1,2],v=>SKINS[v][0]],["size","Ukuran",[0,1,2],v=>SZN[v]],["alpha","Transparansi",ALN,v=>v+"%"],["fps","FPS",[true,false],v=>v?"Nyala":"Mati"],["xh","Crosshair",[0,1,2,3,4],v=>XHN[v]],["xhc","Warna Crosshair",[0,1,2,3,4,5],v=>XHC[v][0]]].forEach(([k,n,arr,lab])=>{
   const t=document.createElement("div");t.className="sub";t.style.cssText="margin:12px 0 0;font-weight:600";t.textContent=n;box.appendChild(t);
   const sg=document.createElement("div");sg.className="seg";box.appendChild(sg);
   [undefined,...arr].forEach(v=>{const e=document.createElement("button");e.className="sg"+(o[k]===v?" on":"");e.textContent=v===undefined?"Global":lab(v);
@@ -585,7 +705,7 @@ $("dnsr").onclick=()=>{if(!N.hasSecure()){toast("Izin belum diberikan");return}t
 renderDns();
 Object.assign(MK2={cpu:()=>setTimeout(()=>onCpu(15+Math.floor(Math.random()*50)),150),tick:()=>{},pending:()=>"",shortcuts:()=>{},maxHz:()=>120,canWrite:()=>false,askWrite:()=>{},setHz:()=>true},{});
 for(const k in MK2)if(!N[k])N[k]=MK2[k];
-const PAL=[["ROG Merah","#ff0a3c","#ff5a36"],["Aura","#7c5cff","#22d3ee"],["Toxic","#8aff00","#00e676"],["Amber","#ff6a1a","#ffb02e"],["Samudra","#2563eb","#22d3ee"],["Magenta","#e11d9a","#ff5cc8"],["Zamrud","#059669","#34d399"],["Violet","#7c3aed","#c026d3"]];
+const PAL=[["ROG Merah","#ff0a3c","#ff5a36"],["Aura","#7c5cff","#22d3ee"],["Toxic","#8aff00","#00e676"],["Amber","#ff6a1a","#ffb02e"],["Samudra","#2563eb","#22d3ee"],["Magenta","#e11d9a","#ff5cc8"],["Zamrud","#059669","#34d399"],["Violet","#7c3aed","#c026d3"],["Emas","#ffb400","#ffe066"],["Cyber","#00e5ff","#00ffa3"],["Sakura","#ff4d94","#ff9bd0"]];
 function applyAcc(){const c=PAL[(S.acc??0)],st=document.documentElement.style;
  st.setProperty("--a",c[1]);st.setProperty("--b",c[2]);st.setProperty("--ag",rg(c[1],.35));st.setProperty("--as",rg(c[1],.14));st.setProperty("--g",`linear-gradient(135deg,${c[1]},${c[2]})`);
  [["--ah",.12],["--al",.45],["--ax",.55],["--ay",.22],["--az",.3],["--ai",.38]].forEach(x=>st.setProperty(x[0],rg(c[1],x[1])));
@@ -635,10 +755,14 @@ const dk=t=>{const d=new Date(t);return d.getFullYear()*400+d.getMonth()*32+d.ge
 function streak(){const days=new Set((S.sessions||[]).map(e=>dk(e.t)));let n=0;const d=new Date();if(!days.has(dk(+d)))d.setDate(d.getDate()-1);while(days.has(dk(+d))){n++;d.setDate(d.getDate()-1)}return n}
 const MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 const dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,"0");return d.getDate()+" "+MON[d.getMonth()]+" "+z(d.getHours())+":"+z(d.getMinutes())};
-const BADGES=[["Langkah Pertama","Selesaikan 1 sesi main",s=>s.n>=1],["Pemain Tetap","Selesaikan 10 sesi",s=>s.n>=10],["Maraton","Satu sesi 2 jam atau lebih",s=>s.mx>=120],["10 Jam","Total main 10 jam",s=>s.tot>=600],["50 Jam","Total main 50 jam",s=>s.tot>=3000],["Konsisten","Main 3 hari beruntun",s=>s.st>=3],["Seminggu Penuh","Main 7 hari beruntun",s=>s.st>=7],["Pengoptimal","Jalankan OPTIMEZ 5 kali",s=>s.op>=5],["Kolektor","Punya 5 game di Lobi",s=>s.gm>=5],["Ping Emas","Tes jaringan: ping di bawah 40 ms tanpa loss",()=>!!S.gold]];
+const BADGES=[["Langkah Pertama","Selesaikan 1 sesi main",s=>s.n>=1],["Pemain Tetap","Selesaikan 10 sesi",s=>s.n>=10],["Maraton","Satu sesi 2 jam atau lebih",s=>s.mx>=120],["10 Jam","Total main 10 jam",s=>s.tot>=600],["50 Jam","Total main 50 jam",s=>s.tot>=3000],["Konsisten","Main 3 hari beruntun",s=>s.st>=3],["Seminggu Penuh","Main 7 hari beruntun",s=>s.st>=7],["Pengoptimal","Jalankan OPTIMEZ 5 kali",s=>s.op>=5],["Kolektor","Punya 5 game di Lobi",s=>s.gm>=5],["Ping Emas","Tes jaringan: ping di bawah 40 ms tanpa loss",()=>!!S.gold],
+ ["100 Jam","Total main 100 jam",s=>s.tot>=6000],["Maraton Ultra","Satu sesi 4 jam atau lebih",s=>s.mx>=240],["Dua Minggu","Main 14 hari beruntun",s=>s.st>=14],
+ ["Pengoptimal Pro","Jalankan OPTIMEZ 25 kali",s=>s.op>=25],["Kolektor Elit","Punya 10 game di Lobi",s=>s.gm>=10],["Turbo Pertama","Nyalakan MODE X",s=>s.xn>=1],
+ ["Uji Nyali","Selesaikan ROG Bench",s=>s.bn>=1],["Benchmark Elit","Skor ROG Bench 5000 ke atas",s=>s.bb>=5000],["Burung Hantu","Main di antara pukul 00.00 dan 05.00",s=>s.nt]];
+function bstat(){const ss=S.sessions||[];return{n:ss.length,tot:S.games.reduce((a,g)=>a+(g.m||0),0),mx:Math.max(0,...ss.map(e=>e.m)),st:streak(),op:S.opN||0,gm:S.games.length,xn:S.xn||0,bn:S.bn||0,bb:S.bench||0,nt:ss.some(e=>new Date(e.t-e.m*60000).getHours()<5)}}
 function hrow(a,b){const r=document.createElement("div");r.className="hr";r.innerHTML="<b></b><span></span>";r.firstChild.textContent=a;r.lastChild.textContent=b;return r}
 function renderMore(){if(document.body.dataset.t!=="me")return;
- const ss=S.sessions||[],st={n:ss.length,tot:S.games.reduce((a,g)=>a+(g.m||0),0),mx:Math.max(0,...ss.map(e=>e.m)),st:streak(),op:S.opN||0,gm:S.games.length};
+ const ss=S.sessions||[],st=bstat();
  let got=0;$("bdg").innerHTML="";
  BADGES.forEach(([n,d,f])=>{const ok=f(st);if(ok)got++;const e=document.createElement("div");e.className="bd"+(ok?" on":"");e.innerHTML="<b></b><small></small>";e.firstChild.textContent=(ok?"★ ":"")+n;e.lastChild.textContent=d;$("bdg").appendChild(e)});
  $("bdc").textContent="· "+got+"/"+BADGES.length;
@@ -648,7 +772,7 @@ function renderMore(){if(document.body.dataset.t!=="me")return;
  if(!(S.opLog||[]).length)ho.innerHTML='<div class="sub" style="padding:10px 0">Belum pernah menjalankan OPTIMEZ.</div>'}
 $("hsc").onclick=()=>{S.sessions=[];sv();renderMore();toast("Riwayat sesi dihapus")};
 // cadangan
-$("bk").onclick=()=>{const o={v:2,id:S.id,games:S.games,lab:S.lab,set:S.set,sessions:S.sessions||[],acc:S.acc,opLog:S.opLog||[],opN:S.opN||0,gold:!!S.gold};try{N.copy(JSON.stringify(o));toast("Cadangan disalin ke clipboard")}catch(e){toast("Gagal menyalin")}};
+$("bk").onclick=()=>{const o={v:2,id:S.id,games:S.games,lab:S.lab,set:S.set,sessions:S.sessions||[],acc:S.acc,opLog:S.opLog||[],opN:S.opN||0,gold:!!S.gold,prof:S.prof||0,xn:S.xn||0,bn:S.bn||0,bench:S.bench||0,benchH:S.benchH||[],grp:S.grp||{}};try{N.copy(JSON.stringify(o));toast("Cadangan disalin ke clipboard")}catch(e){toast("Gagal menyalin")}};
 let rsT=0;
 $("rs").onclick=()=>{
  if(!rsT){rsT=setTimeout(()=>{rsT=0;$("rs").textContent="Pulihkan"},4000);$("rs").textContent="Tekan lagi";toast("Salin teks cadangan dulu, lalu tekan Pulihkan lagi dalam 4 detik",3500);return}
@@ -658,11 +782,19 @@ $("rs").onclick=()=>{
   if(o.lab&&typeof o.lab==="object")safeAssign(S.lab,o.lab);if(o.set&&typeof o.set==="object")safeAssign(S.set,o.set);
   S.sessions=Array.isArray(o.sessions)?o.sessions.filter(e=>e&&+e.t>0&&+e.m>=0&&typeof e.n==="string").slice(-300):[];
   S.opLog=Array.isArray(o.opLog)?o.opLog.filter(e=>e&&+e.t>0).slice(-20):[];S.opN=+o.opN||0;S.gold=!!o.gold;if(Number.isInteger(o.acc)&&o.acc>=0&&o.acc<PAL.length)S.acc=o.acc;
-  sv();apply();renderFeat();renderList();applyAcc();readStats();toast("Data dipulihkan: "+S.games.length+" game")}
+  S.prof=[0,1,2].includes(o.prof)?o.prof:0;S.xn=Math.max(0,+o.xn||0);S.bn=Math.max(0,+o.bn||0);S.bench=Math.max(0,+o.bench||0);
+  S.benchH=Array.isArray(o.benchH)?o.benchH.filter(e=>e&&+e.t>0&&+e.s>=0).map(e=>({t:+e.t,s:+e.s})).slice(-5):[];
+  S.grp={};if(o.grp&&typeof o.grp==="object")for(const k of Object.keys(o.grp)){const a=o.grp[k];if(!/^[A-Za-z0-9_.]+$/.test(k)||/^(__proto__|constructor|prototype)$/.test(k)||!a||typeof a!=="object")continue;S.grp[k]={n:+a.n||0,fs:+a.fs||0,fc:+a.fc||0,ps:+a.ps||0,pc:+a.pc||0,tm:+a.tm||0}}
+  fixSet();sv();apply();renderFeat();renderList();applyAcc();readStats();renderArm();renderAura();renderXh();renderHosts();renderBench();renderRank();toast("Data dipulihkan: "+S.games.length+" game")}
  catch(e){toast("Clipboard tidak berisi cadangan yang valid")}};
 const HOSTS=[["Google","8.8.8.8",53],["Cloudflare","1.1.1.1",53],["Quad9","9.9.9.9",53]];
 // uji jaringan
-$("nett").onclick=()=>{const h=HOSTS[S.set.host]||HOSTS[0];$("nett").disabled=true;$("nett").textContent="Menguji…";
+function curHost(){if(S.set.host===3){const m=/^([A-Za-z0-9.\-]{1,253})(?::(\d{1,5}))?$/.exec((S.set.hc||"").trim());if(!m)return null;const p=m[2]?+m[2]:443;return p>0&&p<65536?[m[1],m[1],p]:null}return HOSTS[S.set.host]||HOSTS[0]}
+function renderHosts(){const b=$("hsg");b.innerHTML="";[...HOSTS.map(x=>x[0]),"Kustom"].forEach((n,i)=>{const e=document.createElement("button");e.className="sg"+((S.set.host||0)===i?" on":"");e.textContent=n;
+  e.onclick=()=>{S.set.host=i;sv();renderHosts();tick()};b.appendChild(e)});
+ const hi=$("hci");hi.hidden=S.set.host!==3;if(document.activeElement!==hi)hi.value=S.set.hc||""}
+$("hci").oninput=e=>{S.set.hc=e.target.value.slice(0,80);sv()};
+$("nett").onclick=()=>{const h=curHost();if(!h){toast("Isi server kustom: host atau host:port");return}$("nett").disabled=true;$("nett").textContent="Menguji…";
  let ni={};try{ni=JSON.parse(N.netInfo())}catch(e){}
  const T={wifi:"Wi-Fi",cell:"Seluler",eth:"Ethernet",other:"Jaringan lain",none:"Tidak ada jaringan"};
  $("nets").textContent=(T[ni.t]||"Jaringan")+(ni.rssi<0?" · sinyal "+ni.rssi+" dBm":"")+(ni.link>0?" · "+ni.link+" Mbps":"")+" · server "+h[0];
@@ -689,26 +821,49 @@ renderPower();
 // --- Aura ---
 const AUC=[["#22d3ee","#7c5cff"],["#ffb02e","#ff6a1a"],["#ff0a3c","#ff2d55"]];
 function auraState(){const tp=window.TEMP||0,rp=ST.ramT?Math.round((1-ST.ramA/ST.ramT)*100):0;return tp>=42||rp>=80?2:tp>=38||rp>=60?1:0}
-function auraUpdate(){const b=document.body,run=$("orb").classList.contains("run"),st=S.x?2:auraState(),c=S.x?PAL[S.acc??0].slice(1,3):AUC[st],r=document.documentElement.style;
- b.classList.add("aura");
- r.setProperty("--au1",run?"#ffffff":c[0]);r.setProperty("--au2",run?"#ff0a3c":c[1]);
- r.setProperty("--aus",(run?.8:S.x?1.6:st===2?2.5:st===1?4:7)+"s")}
+// Aura Sync: 0 Suhu (otomatis), 1 Statis, 2 Napas, 3 Pelangi, 4 Siklus Warna, 5 Strobo, 6 Mati
+const AUM=["Suhu (Otomatis)","Statis","Napas","Pelangi","Siklus Warna","Strobo","Mati"],AUP=["Lambat","Sedang","Cepat"],AUSEC=[9,5,2.2],AUCY=[2200,1100,450];
+let auCy=0,auH=0;
+function auraUpdate(){const b=document.body,m=+S.set.au||0,sp=+S.set.aup,pi=sp>=0&&sp<=2?sp:1,run=$("orb").classList.contains("run"),st=S.x?2:auraState(),acc=PAL[S.acc??0].slice(1,3),c=m===0?(S.x?acc:AUC[st]):acc,r=document.documentElement.style;
+ b.classList.toggle("aura",m!==6);b.classList.toggle("aurafull",!!S.set.auf);
+ [[1,"static"],[2,"breath"],[3,"rainbow"],[5,"strobe"]].forEach(x=>b.classList.toggle("au-"+x[1],m===x[0]));
+ if(m===4&&!auCy)auCy=setInterval(()=>{if($("orb").classList.contains("run"))return;auH=(auH+47)%360;const q=document.documentElement.style;q.setProperty("--au1","hsl("+auH+" 100% 58%)");q.setProperty("--au2","hsl("+(auH+70)%360+" 100% 58%)")},AUCY[pi]);
+ else if(m!==4&&auCy){clearInterval(auCy);auCy=0}
+ if(m===4&&auCy&&window._auPi!==pi){clearInterval(auCy);auCy=0;window._auPi=pi;return auraUpdate()}
+ window._auPi=pi;
+ if(m!==4||run){r.setProperty("--au1",run?"#ffffff":c[0]);r.setProperty("--au2",run?acc[0]:c[1])}
+ r.setProperty("--aus",(run?.8:m===0?(S.x?1.6:st===2?2.5:st===1?4:7):AUSEC[pi])+"s")}
 new MutationObserver(auraUpdate).observe($("orb"),{attributes:true,attributeFilter:["class"]});
 const _ap2=apply;apply=function(){_ap2();if(S.x)try{N.awake(true)}catch(e){}auraUpdate()};
-const _r4=renderExtra;renderExtra=function(){_r4();auraUpdate()};
+const _r4=renderExtra;renderExtra=function(){_r4();auraUpdate();renderRank()};
 // --- Mode X ---
 function xUI(){const on=!!S.x;document.body.classList.toggle("xmode",on);$("xbtn").classList.toggle("on",on);$("xst").textContent=on?"ON":"OFF";
- $("xs").textContent=on?"Aktif · semua pengaturan game menyala di setiap game. Ketuk untuk mematikan":"Satu ketuk: semua pengaturan game menyala otomatis (OPTIMEZ, Mode Game, DND, refresh rate, overlay)";auraUpdate()}
-const RNC={x:["#ff0a3c","X"],ok:["#22d3ee","\u21BA"],warn:["#ffb02e","!"]};
+ $("xs").textContent=on?"Aktif · semua pengaturan game menyala di setiap game. Ketuk untuk mematikan":"Satu ketuk: semua pengaturan game menyala otomatis (OPTIMEZ, Mode Game, DND, refresh rate, overlay)";auraUpdate();renderArm()}
+const RNC={x:["#ff0a3c","X"],ok:["#22d3ee","\u21BA"],warn:["#ffb02e","!"],silent:["#22d3ee","S"],perf:["#ffb02e","P"],man:["#9ea7bf","M"]};
+// ---- Armoury: Manual / Silent / Performa / Turbo (= Mode X) ----
+const ARM=[["Manual","Pakai pengaturan per game lewat \u2699 di Perpustakaan.",'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'],
+ ["Silent","Tenang dan dingin: refresh rate dibatasi 60 Hz, Jangan Ganggu aktif, tanpa OPTIMEZ dan Mode Game.",'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'],
+ ["Performa","Seimbang: OPTIMEZ, Mode Game, refresh rate maksimal, DND, dan overlay otomatis di setiap game.",'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'],
+ ["Turbo","Sama dengan MODE X: semua menyala, layar tetap hidup, antarmuka berubah merah.",'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>']];
+const curArm=()=>S.x?3:(S.prof||0);
+function renderArm(){const a=$("arm"),c=curArm();a.innerHTML=ARM.map((x,i)=>`<button class="am${c===i?" on":""}" data-m="${i}" aria-pressed="${c===i}"><svg viewBox="0 0 24 24">${x[2]}</svg>${x[0]}</button>`).join("");
+ a.querySelectorAll(".am").forEach(b=>b.onclick=()=>armSet(+b.dataset.m));$("armd").textContent=ARM[c][1]}
+function armSet(i){tick();
+ if(i===3){if(!S.x)xToggle();return}
+ const was=S.x;if(was)xToggle();
+ if((S.prof||0)===i&&!was){renderArm();return}
+ S.prof=i;sv();renderArm();
+ const k=["man","silent","perf"][i],sub=["Pengaturan per game","Refresh 60 Hz \u00B7 DND","OPTIMEZ \u00B7 Mode Game \u00B7 Refresh maks"][i];
+ rogNotify(k,"PROFIL "+ARM[i][0].toUpperCase(),sub,2400)}
 function rogNotify(kind,title,sub,ms,snd){const e=$("rn"),c=(RNC[kind]||RNC.ok).slice();if(kind==="x")c[0]=PAL[S.acc??0][1];ms=ms||2800;clearTimeout(rogNotify.t);
  e.className="rn";const l=e.querySelector(".rnl");l.style.animation="none";void e.offsetWidth;l.style.animation="";
  e.style.setProperty("--rc",c[0]);e.style.setProperty("--rd",ms+"ms");$("rng").textContent=c[1];
  $("rnT").textContent=title;$("rnT").dataset.t=title;$("rnS").textContent=sub||"";
- e.classList.add("on");if(snd!==false)try{N.notifSound(kind==="warn")}catch(x){}
+ e.classList.add("on");if(snd!==false&&S.lab.snd!==false)try{N.notifSound(kind==="warn")}catch(x){}
  rogNotify.t=setTimeout(()=>{e.classList.remove("on");e.classList.add("off")},ms)}
 function xToggle(){
- try{N.xSound(!S.x)}catch(e){}
- if(!S.x){S.x=true;S.xe={};const miss=[];
+ snd("xSound",!S.x);
+ if(!S.x){S.x=true;S.xn=(S.xn||0)+1;S.xe={};const miss=[];
   if(N.canWrite()){try{const m=N.maxHz();N.setHz(m,m);S.xe.hz=1}catch(e){}}else miss.push("Ubah Setelan");
   if(N.hasDnd()){try{N.dnd(true);S.xe.dnd=1}catch(e){}}else miss.push("Jangan Ganggu");
   if(shzS()===2){S.xe.gm=S.games.map(g=>g.p);S.xe.gm.forEach(p=>{try{N.gameMode(p,true)}catch(e){}})}else miss.push("Shizuku (Mode Game)");
@@ -731,7 +886,7 @@ function renderSkins(){const b=$("skins");b.innerHTML="";SKINS.forEach((k,i)=>{c
  e.onclick=()=>{S.set.skin=i;sv();renderSkins();tick()};b.appendChild(e)})}
 renderSkins();
 const SZN=["Kecil","Sedang","Besar"],ALN=[100,80,60,40];
-function ovStart(){try{N.ovFps(!!S.lab.fps)}catch(e){}N.overlay(true,S.set.skin||0,"__test__",S.set.osz??1,S.set.oal||100)}
+function ovStart(){try{N.ovFps(!!S.lab.fps)}catch(e){}N.overlayX(true,S.set.skin||0,"__test__",S.set.osz??1,S.set.oal||100,true,S.set.xh||0,S.set.xhc||0,S.set.xhs??1)}
 let ovT=0,ovRun=false;
 function renderOv(){
  const mk=(id,arr,get,set,lab)=>{const b=$(id);b.innerHTML="";arr.forEach((v,i)=>{const e=document.createElement("button");e.className="sg"+(get()===v||(get()===undefined&&i===1)?" on":"");e.textContent=lab(v,i);
@@ -744,8 +899,92 @@ $("ovt").onclick=()=>{if(S.play){toast("Overlay sedang dipakai game");return}
  clearTimeout(ovT);ovRun=true;ovStart();$("ovt").textContent="Tampil 12 detik…";
  ovT=setTimeout(()=>{ovRun=false;$("ovt").textContent="Coba Overlay"},12000)};
 $("ovr").onclick=()=>{try{N.ovReset()}catch(e){}tick();rogNotify("ok","POSISI DIRESET","Overlay kembali ke pojok kiri atas",2400,false)};
+// ================= v2.11 ARMOURY =================
+// --- validasi setelan (juga dipakai setelah Pulihkan) ---
+function fixSet(){const s=S.set,n=(k,a,b,d)=>{s[k]=Number.isInteger(s[k])&&s[k]>=a&&s[k]<=b?s[k]:d};
+ n("au",0,6,0);n("aup",0,2,1);n("xh",0,4,0);n("xhc",0,5,0);n("xhs",0,2,1);n("view",0,1,0);n("host",0,3,0);n("sort",0,2,0);n("skin",0,2,0);n("osz",0,2,1);
+ s.oal=ALN.includes(s.oal)?s.oal:100;s.auf=!!s.auf;s.hc=typeof s.hc==="string"?s.hc.slice(0,80):""}
+// --- Aura Sync UI ---
+function renderAura(){const m=$("aum"),p=$("aup");m.innerHTML="";p.innerHTML="";
+ AUM.forEach((n,i)=>{const e=document.createElement("button");e.className="sg"+(S.set.au===i?" on":"");e.textContent=n;e.onclick=()=>{S.set.au=i;sv();auraUpdate();renderAura();tick()};m.appendChild(e)});
+ AUP.forEach((n,i)=>{const e=document.createElement("button");e.className="sg"+(S.set.aup===i?" on":"");e.textContent=n;e.onclick=()=>{S.set.aup=i;sv();auraUpdate();renderAura();tick()};p.appendChild(e)});
+ $("auf").classList.toggle("on",!!S.set.auf);p.parentNode.querySelectorAll(".lbl")[1].style.opacity=S.set.au===0||S.set.au===6?.4:1}
+$("auf").onclick=()=>{S.set.auf=!S.set.auf;sv();auraUpdate();renderAura();tick()};
+// --- Crosshair UI ---
+const XHN=["Mati","Titik","Plus","Lingkaran","Bidik"],XHC=[["Merah","#ff0a3c"],["Cyan","#22d3ee"],["Hijau","#8aff00"],["Kuning","#ffd60a"],["Putih","#ffffff"],["Magenta","#ff2bd6"]];
+const XHS=['','<circle cx="27" cy="27" r="3.4"/>','<path d="M27 8v13M27 33v13M8 27h13M33 27h13"/>','<circle cx="27" cy="27" r="14" fill="none"/><circle cx="27" cy="27" r="2.4"/>','<circle cx="27" cy="27" r="10" fill="none"/><path d="M27 6v14M27 34v14M6 27h14M34 27h14"/><circle cx="27" cy="27" r="2.4"/>'];
+function renderXh(){const col=XHC[S.set.xhc][1],hp=$("xhp");
+ hp.innerHTML=[1,2,3,4].map(i=>`<svg viewBox="0 0 54 54" class="${S.set.xh===i?"on":""}" data-i="${i}" style="color:${col}"><g stroke="#000" stroke-opacity=".75" stroke-width="5.2" stroke-linecap="round" fill="#000" fill-opacity=".75">${XHS[i]}</g><g stroke="${col}" stroke-width="2.2" stroke-linecap="round" fill="${col}">${XHS[i]}</g></svg>`).join("");
+ hp.querySelectorAll("svg").forEach(s=>s.onclick=()=>{S.set.xh=+s.dataset.i;sv();renderXh();tick();if(xhRun)xhStart()});
+ const g=$("xhs");g.innerHTML="";XHN.forEach((n,i)=>{const e=document.createElement("button");e.className="sg"+(S.set.xh===i?" on":"");e.textContent=n;e.onclick=()=>{S.set.xh=i;sv();renderXh();tick();if(xhRun)xhStart()};g.appendChild(e)});
+ const c=$("xhcl");c.innerHTML="";XHC.forEach((x,i)=>{const e=document.createElement("button");e.className="cdot"+(S.set.xhc===i?" on":"");e.setAttribute("aria-label",x[0]);e.innerHTML=`<i style="background:${x[1]}"></i>`;e.onclick=()=>{S.set.xhc=i;sv();renderXh();tick();if(xhRun)xhStart()};c.appendChild(e)});
+ const z=$("xhz");z.innerHTML="";SZN.forEach((n,i)=>{const e=document.createElement("button");e.className="sg"+(S.set.xhs===i?" on":"");e.textContent=n;e.onclick=()=>{S.set.xhs=i;sv();renderXh();tick();if(xhRun)xhStart()};z.appendChild(e)})}
+let xhT=0,xhRun=false;
+function xhStart(){N.overlayX(true,0,"__test__",1,100,false,S.set.xh||1,S.set.xhc||0,S.set.xhs??1)}
+$("xht").onclick=()=>{if(S.play){toast("Overlay sedang dipakai game");return}
+ if(!N.canOverlay()){try{N.askOverlay()}catch(e){}toast("Izinkan tampil di atas aplikasi, lalu coba lagi");return}
+ clearTimeout(xhT);xhRun=true;xhStart();$("xht").textContent="Tampil 12 detik…";
+ xhT=setTimeout(()=>{xhRun=false;$("xht").textContent="Coba Crosshair"},12000)};
+// --- Telemetri ---
+const TL={c:[],r:[],p:[]},TN=60;
+function telePush(){if(S.lab.tele===false)return;const rp=ST.ramT?Math.round((1-ST.ramA/ST.ramT)*100):0;
+ TL.c.push(cpuLoad>=0?cpuLoad:null);TL.r.push(rp);TL.p.push(ping>0?ping:null);for(const k in TL)if(TL[k].length>TN)TL[k].shift();drawTele()}
+function drawTele(){const cv=$("tele");if(!cv||$("telec").hidden)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ const dpr=Math.min(devicePixelRatio||1,3);if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+ x.lineWidth=1;x.strokeStyle="rgba(255,255,255,.07)";for(let i=1;i<4;i++){const y=Math.round(h*i/4)+.5;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}
+ const ac=getComputedStyle(document.documentElement).getPropertyValue("--a").trim()||"#ff0a3c",st=w/(TN-1);
+ const line=(arr,mx,col,fill)=>{const off=TN-arr.length;let on=false,lx=0;x.beginPath();
+  arr.forEach((v,i)=>{if(v==null){on=false;return}const px=(off+i)*st,py=h-3-Math.min(v,mx)/mx*(h-8);if(on)x.lineTo(px,py);else{x.moveTo(px,py);on=true}lx=px});
+  x.lineWidth=2;x.lineJoin="round";x.strokeStyle=col;x.stroke();
+  if(fill&&arr.length>1&&arr.every(v=>v!=null)){x.lineTo(lx,h);x.lineTo(off*st,h);x.closePath();const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,col+"55");g.addColorStop(1,col+"00");x.fillStyle=g;x.fill()}};
+ const hex=/^#[0-9a-f]{6}$/i.test(ac)?ac:"#ff0a3c";
+ line(TL.r,100,"#22d3ee",false);line(TL.p,200,"#ffb02e",false);line(TL.c,100,hex,true);
+ const L=a=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return null},c=L(TL.c),r=L(TL.r),p=L(TL.p);
+ $("tc").textContent=c!=null?c+"%":"–";$("tr").textContent=r!=null?r+"%":"–";$("tp").textContent=p!=null?p+" ms":"–"}
+addEventListener("resize",()=>setTimeout(drawTele,100));
+// --- Pangkat gamer ---
+const RK=[["Rekrut",0],["Prajurit",60],["Pemburu",240],["Veteran",600],["Elit",1200],["Master",2400],["Legenda",4800],["Republic of Gamers",9000]];
+function xpOf(){const s=bstat();let b=0;BADGES.forEach(x=>{try{if(x[2](s))b++}catch(e){}});return Math.round(s.tot+s.n*5+s.op*3+s.xn*10+s.bn*15+b*40)}
+function renderRank(){const xp=xpOf();let lv=0;RK.forEach((x,i)=>{if(xp>=x[1])lv=i});const nx=RK[lv+1];
+ $("rkn").textContent=lv+1;$("rkT").textContent=RK[lv][0];
+ $("rkb").style.width=(nx?clamp((xp-RK[lv][1])/(nx[1]-RK[lv][1])*100,0,100):100)+"%";
+ $("rks").textContent=nx?xp+" XP · "+(nx[1]-xp)+" XP lagi menuju "+nx[0]:xp+" XP · pangkat tertinggi";
+ if(S.rk===undefined){S.rk=lv;sv()}
+ else if(lv>S.rk){S.rk=lv;sv();rogNotify("x","NAIK PANGKAT",RK[lv][0],3600)}}
+// --- ROG Bench ---
+const BENCH=[
+ {n:"CPU Integer",f:2,mk(){const L=200000,a=new Uint8Array(L+1);return()=>{a.fill(1);for(let i=2;i*i<=L;i++)if(a[i])for(let j=i*i;j<=L;j+=i)a[j]=0}}},
+ {n:"CPU Float",f:.5,mk(){const n=56,A=new Float64Array(n*n),B=new Float64Array(n*n),C=new Float64Array(n*n);for(let i=0;i<n*n;i++){A[i]=i%7+1;B[i]=i%5+1}
+  return()=>{for(let i=0;i<n;i++)for(let j=0;j<n;j++){let s=0;for(let k=0;k<n;k++)s+=A[i*n+k]*B[k*n+j];C[i*n+j]=s}}}},
+ {n:"Memori",f:1,mk(){const a=new Float64Array(262144),b=new Float64Array(262144);for(let i=0;i<a.length;i++)a[i]=i;return()=>{b.set(a);let s=0;for(let i=0;i<b.length;i+=8)s+=b[i];a[0]=s%7}}},
+ {n:"Grafis",f:4,mk(){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");let t=0;
+  return()=>{for(let i=0;i<120;i++){x.fillStyle="hsl("+((t+i*7)%360)+" 90% 55%)";x.fillRect((i*37+t)%240,(i*23)%240,32,32);x.beginPath();x.arc((i*53)%256,(i*29+t)%256,14,0,6.28);x.fill()}t=(t+3)%360;x.getImageData(0,0,1,1)}}}];
+const BTIER=[[2000,"Dasar"],[3500,"Menengah"],[5000,"Tinggi"],[7000,"Elit"],[1e9,"ROG Legendaris"]];
+const tierOf=s=>BTIER.find(t=>s<t[0])[1];
+let BR=0;
+function renderBench(){const k=$("bnk"),H=S.benchH||[];$("bnt").textContent=H.length?H[H.length-1].s:"–";
+ $("bnr").textContent=H.length?tierOf(H[H.length-1].s)+" · terbaik "+(S.bench||0):"";
+ const h=$("bnh");h.innerHTML="";H.slice().reverse().slice(0,4).forEach(e=>h.appendChild(hrow(dt(e.t),e.s+" poin")));if(!BR)k.hidden=!(window._bk&&window._bk.length)}
+function runBench(){if(BR)return;if(S.play){toast("Tunggu sesi game selesai");return}BR=1;const btn=$("bnb");btn.disabled=true;btn.textContent="Menguji…";$("bnk").hidden=true;
+ const sg=[...$("bsg").children];sg.forEach(s=>s.className="");const res=[];let ti=0;
+ const finish=()=>{const tot=res.reduce((a,b)=>a+b,0);BR=0;btn.disabled=false;btn.textContent="Uji Lagi";
+  S.bn=(S.bn||0)+1;S.bench=Math.max(S.bench||0,tot);S.benchH=(S.benchH||[]).concat({t:Date.now(),s:tot}).slice(-5);sv();
+  window._bk=BENCH.map((b,i)=>[b.n,res[i]]);$("bnk").hidden=false;$("bnk").innerHTML=window._bk.map(x=>`<div><span class="lbl">${x[0]}</span><b>${x[1]}</b></div>`).join("");
+  renderBench();tick();rogNotify("ok","BENCH SELESAI","Skor "+tot+" · "+tierOf(tot),3200);renderRank()};
+ const next=()=>{if(ti>=BENCH.length)return finish();const T=BENCH[ti],i0=ti;let u;try{u=T.mk()}catch(e){res.push(0);sg[ti].className="f";ti++;return setTimeout(next,0)}
+  sg[i0].className="r";$("bnr").textContent=T.n+"…";let cnt=0;const t0=performance.now();
+  const slice=()=>{const s=performance.now();try{while(performance.now()-s<25){u();cnt++}}catch(e){}
+   const el=performance.now()-t0;if(el<1500)setTimeout(slice,0);else{res.push(Math.round(cnt/(el/1000)*T.f));sg[i0].className="f";ti++;setTimeout(next,80)}};
+  slice()};
+ setTimeout(next,100)}
+$("bnb").onclick=runBench;
+// --- Peringatan suhu ---
+let heatT=0;
+function heatCheck(){if(S.lab.heat===false)return;const tp=window.TEMP||0;
+ if(tp>=44&&Date.now()-heatT>120000){heatT=Date.now();rogNotify("warn","SUHU TINGGI",Math.round(tp)+"°C · istirahatkan HP sebentar",4000)}}
 // --- Boot ---
-{const bt=$("boot");try{N.bootSound()}catch(e){}const done=()=>{try{N.bootStop()}catch(e){}bt.classList.add("out");setTimeout(()=>bt.remove(),500)};let _bd=0;const fin=sk=>{if(_bd)return;_bd=1;if(sk)done();else{bt.classList.add("out");setTimeout(()=>bt.remove(),500)}};bt.onclick=()=>fin(1);setTimeout(()=>fin(0),2700)}
-$("uid").textContent=S.id;$("uid2").textContent=S.id;sv();apply();renderFeat();renderList();readStats();applyAcc();opInfo();renderShz();xUI();if(!S.onb){if(permsOk()){S.onb=true;sv()}else showOnb(true)}
-N.apps();N.ping();N.cpu();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{const t=document.body.dataset.t;if(document.hidden||(t!=="me"&&t!=="lobi"))return;readStats();if(S.lab.live!==false||t==="me"){N.ping();N.cpu()}},2000);
+{const bt=$("boot");snd("bootSound");const done=()=>{try{N.bootStop()}catch(e){}bt.classList.add("out");setTimeout(()=>bt.remove(),500)};let _bd=0;const fin=sk=>{if(_bd)return;_bd=1;if(sk)done();else{bt.classList.add("out");setTimeout(()=>bt.remove(),500)}};bt.onclick=()=>fin(1);setTimeout(()=>fin(0),2700)}
+$("uid").textContent=S.id;$("uid2").textContent=S.id;fixSet();sv();apply();renderFeat();renderList();readStats();applyAcc();opInfo();renderShz();xUI();renderAura();renderXh();renderHosts();renderBench();renderRank();if(!S.onb){if(permsOk()){S.onb=true;sv()}else showOnb(true)}
+N.apps();N.ping();N.cpu();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{const t=document.body.dataset.t;if(document.hidden||(t!=="me"&&t!=="lobi"))return;readStats();heatCheck();if(t==="lobi")telePush();if(S.lab.live!==false||t==="me"){N.ping();N.cpu()}},2000);
 </script></body></html>

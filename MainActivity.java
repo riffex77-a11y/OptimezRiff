@@ -872,6 +872,22 @@ public class MainActivity extends Activity {
             else stopService(i);
         }
 
+        // v2.11: overlay + crosshair. mon=false menyembunyikan teks monitor (hanya crosshair).
+        @JavascriptInterface public void overlayX(boolean on, int skin, String pkg, int size, int alpha, boolean mon, int xh, int xhc, int xhs) {
+            String pk = pkg == null ? "" : pkg;
+            if (!pk.isEmpty() && !pk.equals("__test__") && !PKG_OK.matcher(pk).matches()) return;
+            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("skin", Math.max(0, Math.min(2, skin))).putExtra("pkg", pk)
+                .putExtra("size", Math.max(0, Math.min(2, size))).putExtra("alpha", Math.max(30, Math.min(100, alpha)))
+                .putExtra("mon", mon).putExtra("xh", Math.max(0, Math.min(4, xh)))
+                .putExtra("xhc", Math.max(0, Math.min(5, xhc))).putExtra("xhs", Math.max(0, Math.min(2, xhs)));
+            if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
+            else stopService(i);
+        }
+
+        // Laporan sesi terakhir dari overlay (JSON), dan penghapusnya
+        @JavascriptInterface public String report() { return pr().getString("rep", "{}"); }
+        @JavascriptInterface public void repClear() { pr().edit().remove("rep").apply(); }
+
         // FPS di overlay (butuh Shizuku). Disimpan agar dipakai overlay yang dimulai berikutnya.
         @JavascriptInterface public void ovFps(boolean on) {
             pr().edit().putBoolean("ovfps", on).apply();

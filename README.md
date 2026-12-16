@@ -1,7 +1,20 @@
-# OptimezRiff v2.10.1
+# OptimezRiff v2.11.0
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 2.10.1
+## Baru di 2.11.0 (Armoury)
+- **Profil Armoury** di Lobi: **Manual**, **Silent** (refresh rate 60 Hz + Jangan Ganggu, tanpa OPTIMEZ/Mode Game), **Performa** (OPTIMEZ, Mode Game, refresh maksimal, DND, overlay di setiap game), dan **Turbo** (= Mode X). Opsi di profil game yang diatur profil terkunci.
+- **Telemetri Real-time**: grafik CPU, RAM, dan ping 2 menit terakhir di Lobi (bisa dimatikan di Game-Labs).
+- **Aura Sync**: Suhu (otomatis), Statis, Napas, Pelangi, Siklus Warna, Strobo, Mati, dengan 3 kecepatan dan opsi Bingkai Penuh (garis kiri-kanan).
+- **Crosshair**: Titik, Plus, Lingkaran, Bidik; 6 warna, 3 ukuran, tembus sentuhan. Global di Game-Labs atau per game di ⚙. Butuh izin Tampil di Atas Aplikasi.
+- **Laporan sesi**: FPS rata-rata dan terendah, ping, suhu maks, dan penurunan baterai, dihitung overlay selama bermain (butuh Overlay Monitor aktif; FPS butuh Shizuku). Tampil sebagai notifikasi ROG, di Profil, dan di statistik tiap game.
+- **Pangkat Gamer** (8 tingkat, XP dari jam main, sesi, OPTIMEZ, Mode X, bench, pencapaian) dan **9 pencapaian baru** (total 19).
+- **ROG Bench**: uji CPU integer, CPU float, memori, dan grafis; skor relatif + riwayat.
+- **Tampilan grid** Perpustakaan Game (tombol di sebelah HAPUS).
+- **Peringatan Suhu** (44°C ke atas, saat aplikasi terbuka), **Suara ROG** (sakelar), **Garis Pindai CRT**, **Kurangi Animasi**.
+- **Server uji jaringan kustom** (host atau host:port), 3 tema aksen baru (Emas, Cyber, Sakura).
+- Cadangan data mencakup data baru. Native: bridge `overlayX`, `report`, `repClear` (tanpa file baru, workflow tidak berubah).
+
+## Sebelumnya di 2.10.1
 - **FPS cadangan lewat gfxinfo**: bila layer SurfaceFlinger tidak terbaca, FPS dihitung dari selisih `Total frames rendered` (`dumpsys gfxinfo`). Hanya berlaku untuk game yang digambar lewat HWUI, jadi game OpenGL/Vulkan tetap mengandalkan jalur SurfaceFlinger.
 - Versi dinaikkan agar mudah dipastikan APK baru sudah terpasang: tab Profil harus menampilkan **v2.10.1**.
 
