@@ -1,7 +1,16 @@
-# OptimezRiff v2.11.0
+# OptimezRiff v2.12.0
 Game lobby dan monitor performa untuk Android.
 
-## Baru di 2.11.0 (Armoury)
+## Baru di 2.12.0 (perampingan)
+- **Suara ROG selalu aktif**: sakelarnya dihapus dari Game-Labs. Suara pembuka, Mode X, notifikasi, dan hapus selalu diputar (mengikuti volume media).
+- **Garis Pindai CRT selalu aktif**: sakelarnya dihapus. Animasi garis pindai tetap bisa dihentikan lewat **Kurangi Animasi**.
+- **Crosshair dihapus total**: kartu di Game-Labs, pilihan per game di ⚙, kode native (`XhView`), dan setelan tersimpan. Overlay kini hanya muncul bila **Overlay Monitor** aktif di profil game (atau lewat Mode X dan profil Performa).
+- **Skin Overlay dihapus**: HUD dan Bar dibuang, tampilan Minimal (satu baris) jadi satu-satunya tampilan. Kartu di Game-Labs berganti nama menjadi **Overlay Monitor** dan hanya berisi Ukuran dan Transparansi. FPS di overlay tetap berwarna (kuning di bawah 50, merah di bawah 30).
+- **Perpustakaan Game dipindah ke atas** di Lobi, tepat di bawah panel OPTIMEZ. Profil Armoury, Mode X, dan Telemetri kini ada di bawah daftar game.
+- **Native**: bridge `overlay` dan `overlayX` digabung menjadi `overlay(on, pkg, size, alpha)`. Workflow build tidak berubah.
+- **Migrasi otomatis**: setelan lama (`skin`, `xh`, `xhc`, `xhs`, sakelar `snd` dan `crt`, serta pilihan skin/crosshair per game) dibersihkan saat aplikasi dibuka dan saat Pulihkan cadangan, jadi cadangan dari versi lama tetap bisa dipulihkan.
+
+## Sebelumnya di 2.11.0 (Armoury)
 - **Profil Armoury** di Lobi: **Manual**, **Silent** (refresh rate 60 Hz + Jangan Ganggu, tanpa OPTIMEZ/Mode Game), **Performa** (OPTIMEZ, Mode Game, refresh maksimal, DND, overlay di setiap game), dan **Turbo** (= Mode X). Opsi di profil game yang diatur profil terkunci.
 - **Telemetri Real-time**: grafik CPU, RAM, dan ping 2 menit terakhir di Lobi (bisa dimatikan di Game-Labs).
 - **Aura Sync**: Suhu (otomatis), Statis, Napas, Pelangi, Siklus Warna, Strobo, Mati, dengan 3 kecepatan dan opsi Bingkai Penuh (garis kiri-kanan).

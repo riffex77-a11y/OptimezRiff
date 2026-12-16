@@ -863,23 +863,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void askOverlay() {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
-        @JavascriptInterface public void overlay(boolean on, int skin, String pkg, int size, int alpha) {
+        @JavascriptInterface public void overlay(boolean on, String pkg, int size, int alpha) {
             String pk = pkg == null ? "" : pkg;
             if (!pk.isEmpty() && !pk.equals("__test__") && !PKG_OK.matcher(pk).matches()) return;
-            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("skin", Math.max(0, Math.min(2, skin))).putExtra("pkg", pk)
+            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("pkg", pk)
                 .putExtra("size", Math.max(0, Math.min(2, size))).putExtra("alpha", Math.max(30, Math.min(100, alpha)));
-            if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
-            else stopService(i);
-        }
-
-        // v2.11: overlay + crosshair. mon=false menyembunyikan teks monitor (hanya crosshair).
-        @JavascriptInterface public void overlayX(boolean on, int skin, String pkg, int size, int alpha, boolean mon, int xh, int xhc, int xhs) {
-            String pk = pkg == null ? "" : pkg;
-            if (!pk.isEmpty() && !pk.equals("__test__") && !PKG_OK.matcher(pk).matches()) return;
-            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("skin", Math.max(0, Math.min(2, skin))).putExtra("pkg", pk)
-                .putExtra("size", Math.max(0, Math.min(2, size))).putExtra("alpha", Math.max(30, Math.min(100, alpha)))
-                .putExtra("mon", mon).putExtra("xh", Math.max(0, Math.min(4, xh)))
-                .putExtra("xhc", Math.max(0, Math.min(5, xhc))).putExtra("xhs", Math.max(0, Math.min(2, xhs)));
             if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
             else stopService(i);
         }

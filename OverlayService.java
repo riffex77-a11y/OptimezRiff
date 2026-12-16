@@ -68,13 +68,8 @@ public class OverlayService extends Service {
     boolean seen = false, shown = true;
     int miss = 0, n = 0;
     long usageFrom = 0, awaySince = 0;
-    int skin = 0, size = 1, alpha = 100;
-    // crosshair + laporan sesi (v2.11)
-    static final int[] XHC = {0xFFFF0A3C, 0xFF22D3EE, 0xFF8AFF00, 0xFFFFD60A, 0xFFFFFFFF, 0xFFFF2BD6};
-    boolean mon = true;
-    int xhStyle = 0, xhColor = 0, xhSize = 1;
-    XhView xh;
-    WindowManager.LayoutParams xlp;
+    int size = 1, alpha = 100;
+    // laporan sesi
     float lastT = 0, repTMax = 0, repTSum = 0;
     int lastPct = -1, repB0 = -1, repTN = 0, repFN = 0, repFMin = 0, repPN = 0;
     long repPSum = 0, repFSum = 0, repSaved = 0;
@@ -97,13 +92,8 @@ public class OverlayService extends Service {
     @Override public int onStartCommand(Intent i, int f, int id) {
         if (!alive) return START_NOT_STICKY;
         game = i != null && i.getStringExtra("pkg") != null ? i.getStringExtra("pkg") : "";
-        skin = i != null ? i.getIntExtra("skin", 0) : 0;
         size = i != null ? i.getIntExtra("size", 1) : 1;
         alpha = i != null ? Math.max(30, Math.min(100, i.getIntExtra("alpha", 100))) : 100;
-        mon = i == null || i.getBooleanExtra("mon", true);
-        xhStyle = i != null ? Math.max(0, Math.min(4, i.getIntExtra("xh", 0))) : 0;
-        xhColor = i != null ? Math.max(0, Math.min(5, i.getIntExtra("xhc", 0))) : 0;
-        xhSize = i != null ? Math.max(0, Math.min(2, i.getIntExtra("xhs", 1))) : 1;
         repReset();
         start = System.currentTimeMillis();
         showFps = pr().getBoolean("ovfps", false);
@@ -111,7 +101,6 @@ public class OverlayService extends Service {
         usageFrom = start - 5000; fg = ""; seen = false; miss = 0; awaySince = 0;
         setShown(true);
         applyStyle();
-        applyXh();
         update();
         return START_NOT_STICKY;
     }
@@ -148,7 +137,7 @@ public class OverlayService extends Service {
                     sx = lp.x; sy = lp.y; dx = e.getRawX(); dy = e.getRawY();
                     return true;
                 case MotionEvent.ACTION_MOVE:
-                    lp.x = skin == 2 ? 0 : sx + (int) (e.getRawX() - dx);
+                    lp.x = sx + (int) (e.getRawX() - dx);
                     lp.y = sy + (int) (e.getRawY() - dy);
                     clampPos();
                     return true;
@@ -164,19 +153,17 @@ public class OverlayService extends Service {
         h.post(tick);
     }
 
-    // Skin: 0 = Minimal, 1 = HUD, 2 = Bar
     void applyStyle() {
         if (lp == null || tv == null) return;
-        boolean bar = skin == 2, hud = skin == 1;
-        lp.width = bar ? WindowManager.LayoutParams.MATCH_PARENT : WindowManager.LayoutParams.WRAP_CONTENT;
+        lp.width = WindowManager.LayoutParams.WRAP_CONTENT;
         loadPos();
-        tv.setGravity(bar ? Gravity.CENTER : Gravity.START);
-        tv.setTypeface(hud ? Typeface.MONOSPACE : Typeface.DEFAULT, Typeface.BOLD);
+        tv.setGravity(Gravity.START);
+        tv.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         float k = size == 0 ? 0.85f : size == 2 ? 1.25f : 1f;
-        tv.setTextSize((hud ? 10.5f : 11f) * k);
-        tv.setPadding((int) ((hud ? 28 : 22) * k), (int) ((hud ? 18 : 10) * k), (int) ((hud ? 28 : 22) * k), (int) ((hud ? 18 : 10) * k));
+        tv.setTextSize(11f * k);
+        tv.setPadding((int) (22 * k), (int) (10 * k), (int) (22 * k), (int) (10 * k));
         tv.setAlpha(alpha / 100f);
-        bg.setCornerRadius(bar ? 0 : 8);
+        bg.setCornerRadius(8);
         try { wm.updateViewLayout(tv, lp); } catch (Exception e) { }
     }
 
@@ -184,7 +171,7 @@ public class OverlayService extends Service {
 
     void loadPos() {
         lp.gravity = Gravity.TOP | Gravity.START;
-        lp.x = skin == 2 ? 0 : pr().getInt("ovx", 24);
+        lp.x = pr().getInt("ovx", 24);
         lp.y = pr().getInt("ovy", 60);
     }
 
@@ -202,19 +189,9 @@ public class OverlayService extends Service {
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         int mx = Math.max(0, dm.widthPixels - Math.max(tv.getWidth(), 1));
         int my = Math.max(0, dm.heightPixels - Math.max(tv.getHeight(), 1));
-        lp.x = skin == 2 ? 0 : Math.min(Math.max(lp.x, 0), mx);
+        lp.x = Math.min(Math.max(lp.x, 0), mx);
         lp.y = Math.min(Math.max(lp.y, 0), my);
         try { wm.updateViewLayout(tv, lp); } catch (Exception e) { }
-    }
-
-    void add(SpannableStringBuilder sb, String k, String v, int c, boolean nl) {
-        int a = sb.length();
-        sb.append(k);
-        sb.setSpan(new ForegroundColorSpan(GREY), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        int b = sb.length();
-        sb.append(v);
-        sb.setSpan(new ForegroundColorSpan(c), b, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        if (nl) sb.append("\n");
     }
 
     void update() {
@@ -237,24 +214,18 @@ public class OverlayService extends Service {
         bg.setStroke(2, state);
         String pg = ping > 0 ? ping + "ms" : "-";
         String fs = fps >= 0 ? String.valueOf(fps) : (fpsNote.isEmpty() ? "--" : fpsNote);
-        int fc = fps < 0 ? (fpsNote.isEmpty() ? WHITE : AMBER) : fps < 30 ? RED : fps < 50 ? AMBER : WHITE;
-        if (skin == 1) {
-            SpannableStringBuilder sb = new SpannableStringBuilder();
-            if (showFps) add(sb, "FPS  ", fs, fc, true);
-            add(sb, "PING ", ping > 0 ? ping + " ms" : "--", ping >= 100 ? RED : ping >= 50 ? AMBER : WHITE, true);
-            add(sb, "RAM  ", String.format(Locale.US, "%.1f GB", gb), WHITE, true);
-            add(sb, "SUHU ", String.format(Locale.US, "%.0f\u00B0C", t), t >= 42 ? RED : t >= 38 ? AMBER : WHITE, true);
-            add(sb, "BATT ", pct + "%", WHITE, true);
-            add(sb, "MAIN ", mins + " mnt", WHITE, false);
-            tv.setTextColor(WHITE);
-            tv.setText(sb);
-        } else if (skin == 2) {
-            tv.setTextColor(WHITE);
-            tv.setText((showFps ? "FPS " + fs + "  |  " : "") + String.format(Locale.US, "PING %s  |  RAM %.1fG  |  %.0f\u00B0C  |  %d%%  |  %dm", pg, gb, t, pct, mins));
-        } else {
-            tv.setTextColor(t >= 42 ? RED : WHITE);
-            tv.setText((showFps ? "FPS " + fs + "   " : "") + String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%   %dm", pg, gb, t, pct, mins));
+        int fc = fps < 0 ? (fpsNote.isEmpty() ? WHITE : AMBER) : fps < 30 ? RED : fps < 50 ? AMBER : WHITE;   // FPS: kuning < 50, merah < 30
+        SpannableStringBuilder sb = new SpannableStringBuilder();
+        if (showFps) {
+            sb.append("FPS ");
+            int a = sb.length();
+            sb.append(fs);
+            sb.setSpan(new ForegroundColorSpan(fc), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sb.append("   ");
         }
+        sb.append(String.format(Locale.US, "PING %s   RAM %.1fG   %.0f\u00B0C   %d%%   %dm", pg, gb, t, pct, mins));
+        tv.setTextColor(t >= 42 ? RED : WHITE);
+        tv.setText(sb);
     }
 
     boolean hasUsage() {
@@ -268,75 +239,7 @@ public class OverlayService extends Service {
 
     void setShown(boolean on) {
         shown = on;
-        if (tv != null) tv.setVisibility(on && mon ? View.VISIBLE : View.GONE);
-        if (xh != null) xh.setVisibility(on ? View.VISIBLE : View.GONE);
-    }
-
-    // Crosshair: tembus sentuhan, di tengah layar
-    void applyXh() {
-        if (wm == null) return;
-        if (xhStyle == 0) {
-            if (xh != null) { try { wm.removeView(xh); } catch (Exception e) { } xh = null; }
-            return;
-        }
-        float k = xhSize == 0 ? 0.8f : xhSize == 2 ? 1.35f : 1f;
-        int px = (int) (46 * getResources().getDisplayMetrics().density * k);
-        if (xh == null) {
-            xh = new XhView(this);
-            xlp = new WindowManager.LayoutParams(px, px,
-                Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-                    | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                PixelFormat.TRANSLUCENT);
-            xlp.gravity = Gravity.CENTER;
-            xh.cfg(xhStyle, XHC[xhColor], k);
-            try { wm.addView(xh, xlp); } catch (Exception e) { xh = null; return; }
-        } else {
-            xlp.width = px; xlp.height = px;
-            xh.cfg(xhStyle, XHC[xhColor], k);
-            try { wm.updateViewLayout(xh, xlp); } catch (Exception e) { }
-        }
-        xh.setVisibility(shown ? View.VISIBLE : View.GONE);
-    }
-
-    static final class XhView extends View {
-        int style = 1, color = 0xFFFF0A3C;
-        float k = 1f;
-        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        XhView(Context c) { super(c); }
-        void cfg(int s, int c, float kk) { style = s; color = c; k = kk; invalidate(); }
-        void arms(Canvas c, float cx, float cy, float a, float b) {
-            c.drawLine(cx - b, cy, cx - a, cy, p); c.drawLine(cx + a, cy, cx + b, cy, p);
-            c.drawLine(cx, cy - b, cx, cy - a, p); c.drawLine(cx, cy + a, cx, cy + b, p);
-        }
-        @Override protected void onDraw(Canvas c) {
-            float d = getResources().getDisplayMetrics().density * k;
-            float cx = getWidth() / 2f, cy = getHeight() / 2f;
-            for (int pass = 0; pass < 2; pass++) {
-                boolean dark = pass == 0;
-                p.setColor(dark ? 0xCC000000 : color);
-                p.setStrokeWidth((dark ? 4.4f : 2f) * d);
-                p.setStrokeCap(Paint.Cap.ROUND);
-                if (style == 1) {
-                    p.setStyle(Paint.Style.FILL);
-                    c.drawCircle(cx, cy, (dark ? 4f : 2.6f) * d, p);
-                } else if (style == 2) {
-                    p.setStyle(Paint.Style.STROKE);
-                    arms(c, cx, cy, 4f * d, 13f * d);
-                } else if (style == 3) {
-                    p.setStyle(Paint.Style.STROKE);
-                    c.drawCircle(cx, cy, 11f * d, p);
-                    p.setStyle(Paint.Style.FILL);
-                    c.drawCircle(cx, cy, (dark ? 3.2f : 1.8f) * d, p);
-                } else {
-                    p.setStyle(Paint.Style.STROKE);
-                    c.drawCircle(cx, cy, 8f * d, p);
-                    arms(c, cx, cy, 11f * d, 19f * d);
-                    p.setStyle(Paint.Style.FILL);
-                    c.drawCircle(cx, cy, (dark ? 3.2f : 1.6f) * d, p);
-                }
-            }
-        }
+        if (tv != null) tv.setVisibility(on ? View.VISIBLE : View.GONE);
     }
 
     // Laporan sesi: dirata-rata selama overlay tampil, disimpan ke prefs "rep" (dibaca JS saat kembali ke aplikasi)
@@ -556,7 +459,6 @@ public class OverlayService extends Service {
     @Override public void onDestroy() {
         alive = false;
         repSave();
-        if (xh != null) { try { wm.removeView(xh); } catch (Exception e) { } xh = null; }
         if (inst == this) inst = null;
         h.removeCallbacks(tick);
         try { wm.removeView(tv); } catch (Exception e) { }
