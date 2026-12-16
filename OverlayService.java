@@ -41,6 +41,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 public class OverlayService extends Service {
@@ -54,7 +57,8 @@ public class OverlayService extends Service {
     volatile int fps = -1;
     boolean showFps = false, fpsBusy = false;
     String layer = null;
-    long layerTry = 0;
+    long layerTry = 0, lastScan = 0, lastMaxTs = 0, lastMaxChange = 0;
+    volatile String fpsNote = "";
     int fn = 0;
     boolean alive = true;
     String game = "";
@@ -87,7 +91,7 @@ public class OverlayService extends Service {
         alpha = i != null ? Math.max(30, Math.min(100, i.getIntExtra("alpha", 100))) : 100;
         start = System.currentTimeMillis();
         showFps = pr().getBoolean("ovfps", false);
-        fps = -1; layer = null; layerTry = 0;
+        fps = -1; fpsNote = ""; layer = null; layerTry = 0; lastScan = 0; lastMaxTs = 0; lastMaxChange = 0;
         usageFrom = start - 5000; fg = ""; seen = false; miss = 0; awaySince = 0;
         setShown(true);
         applyStyle();
@@ -214,8 +218,8 @@ public class OverlayService extends Service {
         int state = t >= 42 ? RED : t >= 38 ? AMBER : CYAN;   // warna tepi ikut kondisi (Aura)
         bg.setStroke(2, state);
         String pg = ping > 0 ? ping + "ms" : "-";
-        String fs = fps >= 0 ? String.valueOf(fps) : "--";
-        int fc = fps < 0 ? WHITE : fps < 30 ? RED : fps < 50 ? AMBER : WHITE;
+        String fs = fps >= 0 ? String.valueOf(fps) : (fpsNote.isEmpty() ? "--" : fpsNote);
+        int fc = fps < 0 ? (fpsNote.isEmpty() ? WHITE : AMBER) : fps < 30 ? RED : fps < 50 ? AMBER : WHITE;
         if (skin == 1) {
             SpannableStringBuilder sb = new SpannableStringBuilder();
             if (showFps) add(sb, "FPS  ", fs, fc, true);
@@ -284,70 +288,124 @@ public class OverlayService extends Service {
 
     void setFps(boolean on) {
         showFps = on;
-        if (!on) fps = -1;
+        if (!on) { fps = -1; fpsNote = ""; }
         if (shown) update();
     }
 
     // FPS game lewat SurfaceFlinger (butuh Shizuku). Upaya terbaik: tergantung versi Android dan jenis rendering game.
+    // Bila gagal, fpsNote berisi alasannya (tampil di overlay menggantikan "--").
+    void setFpsState(int v, String note) {
+        boolean ch = v != fps || !note.equals(fpsNote);
+        fps = v; fpsNote = note;
+        if (ch && alive && shown) update();
+    }
+
     void sampleFps() {
         if (fpsBusy) return;
-        if (game.isEmpty() || game.equals("__test__") || !Shell.ready()) {
-            if (fps != -1) { fps = -1; update(); }
-            return;
-        }
+        if (game.isEmpty() || game.equals("__test__")) { setFpsState(-1, ""); return; }
+        if (!Shell.ready()) { setFpsState(-1, "Shizuku"); return; }
         fpsBusy = true;
         final String g = game;
         new Thread(() -> {
-            int v = -1;
+            int v = -1; String note = "";
             try {
                 long now = System.currentTimeMillis();
-                if (layer == null && now - layerTry > 4000) { layerTry = now; layer = findLayer(g); }
-                if (layer != null) {
-                    v = readFps(layer);
-                    if (v < 0) layer = null;   // layer berganti (mis. game dibuka ulang): cari lagi
+                boolean rescan = layer == null ? now - layerTry > 3000
+                    : (now - lastScan > 15000 || (fps >= 0 && fps <= 2 && now - lastScan > 4000));
+                if (rescan) {
+                    layerTry = now; lastScan = now;
+                    String[] r = pickLayer(g);
+                    layer = r[0];
+                    if (layer == null) note = r[1];
+                    else { v = Integer.parseInt(r[1]); lastMaxTs = 0; lastMaxChange = now; }
+                } else if (layer != null) {
+                    Sample sm = sample(layer);
+                    if (sm == null) { layer = null; note = "data"; }   // layer berganti (mis. game dibuka ulang): cari lagi
+                    else {
+                        if (sm.max != lastMaxTs) { lastMaxTs = sm.max; lastMaxChange = now; }
+                        v = now - lastMaxChange > 2000 ? 0 : fpsOf(sm);   // tak ada frame baru > 2 dtk
+                    }
+                } else {
+                    note = fpsNote;   // menunggu jeda sebelum mencari layer lagi
                 }
-            } catch (Throwable e) { }
-            fps = v;
+            } catch (Throwable e) { note = "error"; }
+            final int fv = v; final String fn2 = note;
             fpsBusy = false;
-            h.post(() -> { if (alive && shown) update(); });
+            h.post(() -> { if (alive) setFpsState(fv, fn2); });
         }).start();
     }
 
-    static String findLayer(String pkg) {
+    static final class Sample { long max, min; int n; }
+
+    // Daftar layer milik game, diurutkan dari yang paling mungkin (SurfaceView + BLAST di depan).
+    static List<String> findLayers(String pkg) {
         String[] ls = Shell.run("dumpsys SurfaceFlinger --list").out.split("\n");
-        String best = null; int bestScore = 0;
+        final List<String[]> found = new ArrayList<>();
         for (String raw : ls) {
             String l = raw.trim();
-            if (!l.contains(pkg) || l.contains("'") || l.startsWith("Background for") || l.startsWith("Bounds for")) continue;
+            if (!l.contains(pkg) || l.contains("'")) continue;
+            if (l.startsWith("Background for") || l.startsWith("Bounds for") || l.contains("Splash Screen")
+                || l.contains("ActivityRecordInputSink") || l.contains("Letterbox") || l.startsWith("Task=")) continue;
             int score = 1;
             if (l.contains("(BLAST)")) score += 1;
             if (l.startsWith("SurfaceView")) score += 2;
-            if (score > bestScore) { bestScore = score; best = l; }
+            found.add(new String[]{String.valueOf(9 - score), l});
         }
-        return best;
+        Collections.sort(found, (x, y) -> x[0].compareTo(y[0]));
+        List<String> out = new ArrayList<>();
+        for (String[] f : found) { if (!out.contains(f[1])) out.add(f[1]); if (out.size() >= 6) break; }
+        return out;
     }
 
-    // Hitung FPS dari cap waktu "actualPresent" 1 detik terakhir. Mengembalikan -1 bila layer tak terbaca.
-    static int readFps(String layer) {
+    // Coba beberapa kandidat lalu pilih yang FPS-nya tertinggi (layer gambar game, bukan jendela UI).
+    // Hasil: {layer atau null, fps atau alasan gagal}
+    static String[] pickLayer(String pkg) {
+        List<String> cs = findLayers(pkg);
+        if (cs.isEmpty()) return new String[]{null, "layer"};
+        Sample[] sm = new Sample[cs.size()];
+        long gmax = 0;
+        for (int i = 0; i < cs.size(); i++) { sm[i] = sample(cs.get(i)); if (sm[i] != null) gmax = Math.max(gmax, sm[i].max); }
+        int bi = -1, bf = -1;
+        for (int i = 0; i < cs.size(); i++) {
+            if (sm[i] == null) continue;
+            int f = gmax - sm[i].max > 2_000_000_000L ? 0 : fpsOf(sm[i]);   // layer yang berhenti menggambar dianggap 0
+            if (f > bf) { bf = f; bi = i; }
+        }
+        if (bi < 0) return new String[]{null, "data"};
+        return new String[]{cs.get(bi), String.valueOf(bf)};
+    }
+
+    // Baca cap waktu frame dari "--latency". Kolom actualPresent dipakai dulu; bila kosong, frameReady atau desiredPresent.
+    static Sample sample(String layer) {
         String[] ls = Shell.run("dumpsys SurfaceFlinger --latency '" + layer + "'").out.split("\n");
-        long[] ts = new long[ls.length];
-        int c = 0;
+        long[][] cols = new long[3][ls.length];
+        int[] cnt = new int[3];
         for (int i = 1; i < ls.length; i++) {
             String[] p = ls[i].trim().split("\\s+");
             if (p.length < 3) continue;
-            try {
-                long t = Long.parseLong(p[1]);
-                if (t > 0 && t != Long.MAX_VALUE) ts[c++] = t;
-            } catch (NumberFormatException e) { }
+            for (int k = 0; k < 3; k++) {
+                try {
+                    long t = Long.parseLong(p[k]);
+                    if (t > 0 && t != Long.MAX_VALUE) cols[k][cnt[k]++] = t;
+                } catch (NumberFormatException e) { }
+            }
         }
-        if (c == 0) return -1;
-        long max = 0;
-        for (int i = 0; i < c; i++) max = Math.max(max, ts[i]);
-        if (System.nanoTime() - max > 2_000_000_000L) return 0;   // tidak ada frame baru
-        long min = max; int n = 0;
-        for (int i = 0; i < c; i++) if (ts[i] >= max - 1_000_000_000L) { n++; min = Math.min(min, ts[i]); }
-        if (n < 2 || max == min) return 0;
-        return (int) Math.min(240, Math.round((n - 1) * 1e9 / (max - min)));
+        int[] order = {1, 2, 0};
+        for (int k : order) {
+            if (cnt[k] < 2) continue;
+            long max = 0;
+            for (int i = 0; i < cnt[k]; i++) max = Math.max(max, cols[k][i]);
+            Sample s = new Sample();
+            s.max = max; s.min = max;
+            for (int i = 0; i < cnt[k]; i++) if (cols[k][i] >= max - 1_000_000_000L) { s.n++; s.min = Math.min(s.min, cols[k][i]); }
+            return s;
+        }
+        return null;
+    }
+
+    static int fpsOf(Sample s) {
+        if (s.n < 2 || s.max == s.min) return 0;
+        return (int) Math.min(240, Math.round((s.n - 1) * 1e9 / (s.max - s.min)));
     }
 
     void probe() {
