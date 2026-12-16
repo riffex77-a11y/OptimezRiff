@@ -3,6 +3,10 @@ package com.optimezriff.app;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.os.Environment;
@@ -20,12 +24,23 @@ public class OptimezTile extends TileService {
     final Handler h = new Handler(Looper.getMainLooper());
     boolean busy = false;
 
+    Icon bolt() {
+        Bitmap bm = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFFFFFFFF);
+        Path pa = new Path();
+        pa.moveTo(52, 8); pa.lineTo(16, 56); pa.lineTo(40, 56); pa.lineTo(36, 88); pa.lineTo(72, 40); pa.lineTo(48, 40);
+        pa.close();
+        new Canvas(bm).drawPath(pa, p);
+        return Icon.createWithBitmap(bm);
+    }
+
     void set(int state, String label) {
         Tile t = getQsTile();
         if (t == null) return;
         t.setState(state);
         t.setLabel(label);
-        t.setIcon(Icon.createWithResource(this, R.drawable.ic_tile));
+        t.setIcon(bolt());
         t.updateTile();
     }
 
@@ -34,7 +49,7 @@ public class OptimezTile extends TileService {
     @Override public void onClick() {
         if (busy) return;
         busy = true;
-        set(Tile.STATE_ACTIVE, "Memproses…");
+        set(Tile.STATE_ACTIVE, "Memproses...");
         final Context c = getApplicationContext();
         new Thread(() -> {
             String res;
@@ -75,7 +90,6 @@ public class OptimezTile extends TileService {
         }
     }
 
-    // Android 8+: meminta ruang besar membuat sistem membuang cache aplikasi lain
     static void trim(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
         File f = new File(c.getCacheDir(), "trim.tmp");

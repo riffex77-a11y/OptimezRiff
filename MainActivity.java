@@ -474,10 +474,8 @@ public class MainActivity extends Activity {
                         String p = getPackageName();
                         String[][] c = {
                             {"WRITE_SECURE_SETTINGS", "pm grant " + p + " android.permission.WRITE_SECURE_SETTINGS"},
-                            {"SYSTEM_ALERT_WINDOW", "appops set " + p + " SYSTEM_ALERT_WINDOW allow"},
                             {"WRITE_SETTINGS", "appops set " + p + " WRITE_SETTINGS allow"},
-                            {"DND", "cmd notification allow_dnd " + p},
-                            {"USAGE_STATS", "appops set " + p + " GET_USAGE_STATS allow"}};
+                            {"DND", "cmd notification allow_dnd " + p}};
                         for (String[] x : c) {
                             Sh s = run(x[1]);
                             r.put(st(x[0], s.rc == 0, s.out.trim()));
@@ -857,50 +855,6 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception e) { }
             return "";
-        }
-
-        @JavascriptInterface public boolean canOverlay() { return Settings.canDrawOverlays(MainActivity.this); }
-        @JavascriptInterface public void askOverlay() {
-            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        }
-        @JavascriptInterface public void overlay(boolean on, String pkg, int size, int alpha) {
-            String pk = pkg == null ? "" : pkg;
-            if (!pk.isEmpty() && !pk.equals("__test__") && !PKG_OK.matcher(pk).matches()) return;
-            Intent i = new Intent(MainActivity.this, OverlayService.class).putExtra("pkg", pk)
-                .putExtra("size", Math.max(0, Math.min(2, size))).putExtra("alpha", Math.max(30, Math.min(100, alpha)));
-            if (on) { if (Settings.canDrawOverlays(MainActivity.this)) startService(i); }
-            else stopService(i);
-        }
-
-        // Laporan sesi terakhir dari overlay (JSON), dan penghapusnya
-        @JavascriptInterface public String report() { return pr().getString("rep", "{}"); }
-        @JavascriptInterface public void repClear() { pr().edit().remove("rep").apply(); }
-
-        // FPS di overlay (butuh Shizuku). Disimpan agar dipakai overlay yang dimulai berikutnya.
-        @JavascriptInterface public void ovFps(boolean on) {
-            pr().edit().putBoolean("ovfps", on).apply();
-            final OverlayService o = OverlayService.inst;
-            if (o != null) o.h.post(() -> o.setFps(on));
-        }
-
-        @JavascriptInterface public void ovReset() {
-            pr().edit().remove("ovx").remove("ovy").apply();
-            final OverlayService o = OverlayService.inst;
-            if (o != null) o.h.post(o::resetPos);
-        }
-
-        @JavascriptInterface public boolean hasUsage() {
-            try {
-                AppOpsManager a = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
-                int m = a.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), getPackageName());
-                return m == AppOpsManager.MODE_ALLOWED
-                    || (m == AppOpsManager.MODE_DEFAULT && checkSelfPermission("android.permission.PACKAGE_USAGE_STATS") == PackageManager.PERMISSION_GRANTED);
-            } catch (Throwable e) { return false; }
-        }
-        @JavascriptInterface public void askUsage() {
-            Intent i = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:" + getPackageName()));
-            try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
-            catch (Exception e) { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
         }
 
         @JavascriptInterface public boolean hasDnd() {

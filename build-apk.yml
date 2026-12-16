@@ -19,7 +19,7 @@ jobs:
           mkdir -p app/src/main/java/com/optimezriff/app app/src/main/assets app/src/main/res/drawable
           mv_if() { if [ -f "$1" ]; then mv -f "$1" "$2"; echo "dipindah: $1 -> $2"; fi; return 0; }
           mv_if MainActivity.java app/src/main/java/com/optimezriff/app/MainActivity.java
-          mv_if OverlayService.java app/src/main/java/com/optimezriff/app/OverlayService.java
+          mv_if OptimezTile.java app/src/main/java/com/optimezriff/app/OptimezTile.java
           mv_if Shell.java app/src/main/java/com/optimezriff/app/Shell.java
           mv_if index.html app/src/main/assets/index.html
           mv_if AndroidManifest.xml app/src/main/AndroidManifest.xml
