@@ -1277,7 +1277,7 @@ public class MainActivity extends Activity {
                 new Intent(this, GameSpaceService.class).setAction(ACT_STOP),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
-            b.setSmallIcon(android.R.drawable.ic_menu_compass)
+            b.setSmallIcon(R.drawable.ic_launcher)
                 .setContentTitle("Game Space aktif")
                 .setContentText(gameName.isEmpty() ? "Ketuk tombol di tepi layar untuk membuka panel" : gameName)
                 .setOngoing(true)

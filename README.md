@@ -2,7 +2,7 @@
 Game lobby dan monitor performa untuk Android.
 
 ## Perubahan merek
-- Aplikasi dinamai ulang menjadi **DragonRiff** dengan logo baru (naga + huruf R). Ikon aplikasi kini memakai `ic_launcher.png` transparan. Logo transparan yang sama juga dipakai pada animasi pembuka. File sumber logo tersedia sebagai `dragonriff-logo.png`.
+- Aplikasi dinamai ulang menjadi **DragonRiff** dengan logo naga merah transparan. `ic_launcher.png` menjadi satu-satunya sumber ikon: dipakai untuk ikon launcher Android, emblem di konsol Game Space, ikon ubin Quick Settings, dan ikon notifikasi Game Space. Ubin Quick Settings diberi label **Game Space**.
 - Nama paket (`com.optimezriff.app`), kunci penyimpanan data, dan keystore sengaja tidak diubah supaya update menimpa versi lama dan data pengguna tetap aman. Nama fitur **OPTIMEZ** tidak berubah.
 
 ## Baru di 2.15.6 (perbaikan teknis)
