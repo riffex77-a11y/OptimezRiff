@@ -1385,7 +1385,19 @@ public class MainActivity extends Activity {
         }
 
         // ===== panel OptimezRiff =====
-        void togglePanel() { if (panelOn) hidePanel(); else showPanel(); }
+        boolean closing = false;
+
+        void togglePanel() { if (closing) return; if (panelOn) closePanel(); else showPanel(); }
+
+        // tutup panel dengan animasi (hanya untuk penutupan oleh pengguna)
+        void closePanel() {
+            if (!panelOn) return;
+            if (console == null || closing) { hidePanel(); return; }
+            closing = true;
+            if (sBr != null) sBr.animate().alpha(0f).setDuration(120).start();
+            if (sVol != null) sVol.animate().alpha(0f).setDuration(120).start();
+            console.play(false, () -> { closing = false; hidePanel(); });
+        }
 
         void showPanel() {
             if (panelOn) return;
@@ -1413,6 +1425,8 @@ public class MainActivity extends Activity {
         void hidePanel() {
             if (!panelOn) return;
             panelOn = false;
+            closing = false;
+            if (console != null && console.va != null) console.va.cancel();
             h.removeCallbacks(clockR);
             try { wm.removeView(panelRoot); } catch (Throwable e) { }
             panelRoot = null;
@@ -1525,15 +1539,17 @@ public class MainActivity extends Activity {
             tvCpu = null; tvRam = null; tvPing = null; tvTemp = null; tvBat = null; xChip = null;
             FrameLayout root = new FrameLayout(this);
             root.setBackgroundColor(0x00000000);
-            root.setOnClickListener(v -> hidePanel());
+            root.setOnClickListener(v -> closePanel());
             for (int i = 0; i < NT; i++) T[i] = new Tile(this, i);
             console = new Console(this);
             int pw = Math.min(s[0] - dp(8), Math.round(s[0] * 0.875f));
             int ph = Math.round(pw * 300f / 1400f);
             root.addView(console, new FrameLayout.LayoutParams(pw, ph, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
-            console.setTranslationY(ph * 0.6f);
+            console.slide = ph * 0.45f;
+            console.anim = 0f;
             console.setAlpha(0f);
-            console.animate().translationY(0f).alpha(1f).setDuration(220).start();
+            console.setTranslationY(console.slide);
+            console.play(true, null);
 
             // slider kecerahan (kiri) dan suara (kanan), sejajar tepi atas konsol seperti di Game Corner
             sBr = new Slider(this, S_BR); sVol = new Slider(this, S_VOL);
@@ -1645,14 +1661,22 @@ public class MainActivity extends Activity {
             return null; // tidak bisa mendeteksi (tanpa Shizuku dan tanpa Akses Penggunaan)
         }
 
+        static final java.util.regex.Pattern SYS_OK = java.util.regex.Pattern.compile(
+            "(?i)^(android|com\\.android\\.(systemui|settings|permissioncontroller|packageinstaller)|com\\.google\\.android\\.(packageinstaller|permissioncontroller)"
+            + "|.*(screenshot|screencap|screenrecord|inputmethod|keyboard|gboard|smartcapture).*)$");
+        long missSince = 0;
+
         void onFg(String f) {
             if (!watching || trig == null || f == null) return;
             long now = System.currentTimeMillis();
-            if (f.equals(pkg)) { seenGame = true; miss = 0; return; }
-            if (now < graceUntil || f.equals("com.android.systemui") || f.equals("com.android.settings")
-                || f.equals("com.google.android.packageinstaller") || f.equals("com.android.permissioncontroller")) return;
+            if (f.equals(pkg)) { seenGame = true; miss = 0; missSince = 0; return; }
+            // layar sistem sementara (screenshot, keyboard, izin, bilah status) bukan tanda keluar game
+            if (now < graceUntil || SYS_OK.matcher(f).matches()) return;
             if (!seenGame) { if (now - watchStart > 45000) closeGs(); return; } // game tak pernah terbuka
-            if (++miss >= 2) closeGs();
+            if (missSince == 0) missSince = now;
+            miss++;
+            // keluar bila aplikasi lain di depan terus-menerus >= 1,3 dtk dan terbaca minimal 2 kali berturut-turut
+            if (miss >= 2 && now - missSince >= 1300) closeGs();
         }
 
         void closeGs() {
@@ -1770,6 +1794,13 @@ public class MainActivity extends Activity {
                     if (!ok && Shell.ready()) Shell.run("settings put system show_touches " + v);
                 }
             } catch (Throwable e) { }
+            try {
+                if (prefs.contains("o_vol")) {
+                    AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                    int mx = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(0, Math.min(mx, Integer.parseInt(prefs.getString("o_vol", "0")))), 0);
+                }
+            } catch (Throwable e) { }
             // setelan sisi aplikasi (profil game / Mode X di Lobi): kembalikan ke kondisi sebelum game dibuka,
             // tanpa menunggu aplikasi dibuka lagi
             if (full && prefs.getBoolean("a_snap", false)) {
@@ -1787,7 +1818,7 @@ public class MainActivity extends Activity {
                 prefs.edit().remove("a_snap").remove("a_dnd").remove("a_hzmn").remove("a_hzpk").apply();
             }
             prefs.edit().remove("o_hzmn").remove("o_hzpk").remove("o_dnsm").remove("o_dnss").remove("o_rot")
-                .remove("o_dnd").remove("o_lp").remove("o_tp").apply();
+                .remove("o_dnd").remove("o_lp").remove("o_tp").remove("o_vol").apply();
         }
 
         // Game Space ditutup: kembalikan mode kecerahan (otomatis/manual) seperti sebelum sesi, termasuk bila Kunci Kecerahan aktif
@@ -1815,7 +1846,11 @@ public class MainActivity extends Activity {
                 AudioManager a = (AudioManager) getSystemService(AUDIO_SERVICE);
                 int mx = a.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
                 int v = Math.round(Math.max(0f, Math.min(1f, f)) * mx);
-                if (v != a.getStreamVolume(AudioManager.STREAM_MUSIC)) a.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0);
+                int cur = a.getStreamVolume(AudioManager.STREAM_MUSIC);
+                if (v != cur) {
+                    if (!prefs.contains("o_vol")) prefs.edit().putString("o_vol", String.valueOf(cur)).apply();
+                    a.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0);
+                }
             } catch (Throwable e) { }
         }
 
@@ -1955,7 +1990,30 @@ public class MainActivity extends Activity {
             final SimpleDateFormat clock = new SimpleDateFormat("a hh:mm", Locale.US);
             float sc = 1f;
 
+            float anim = 1f, slide = 0f;
+            android.animation.ValueAnimator va;
+
             Console(Context c) { super(c); setWillNotDraw(false); setClickable(true); }
+
+            // animasi masuk (in = true) atau keluar; end dipanggil bila selesai tanpa dibatalkan
+            void play(final boolean in, final Runnable end) {
+                if (va != null) va.cancel();
+                va = android.animation.ValueAnimator.ofFloat(anim, in ? 1f : 0f);
+                va.setDuration(in ? 320 : 190);
+                va.setInterpolator(in ? new android.view.animation.DecelerateInterpolator(1.6f) : new android.view.animation.AccelerateInterpolator());
+                va.addUpdateListener(a -> {
+                    anim = (Float) a.getAnimatedValue();
+                    setAlpha(Math.min(1f, anim * 1.8f));
+                    setTranslationY(slide * (1f - anim));
+                    invalidate();
+                });
+                va.addListener(new android.animation.AnimatorListenerAdapter() {
+                    boolean cancelled = false;
+                    @Override public void onAnimationCancel(android.animation.Animator an) { cancelled = true; }
+                    @Override public void onAnimationEnd(android.animation.Animator an) { if (!cancelled && end != null) end.run(); }
+                });
+                va.start();
+            }
 
             float[] mir(float[] a) {
                 float[] b = new float[a.length];
@@ -2020,17 +2078,27 @@ public class MainActivity extends Activity {
 
                 // sayap kiri dan kanan (semi transparan) + pita CPU / RAM
                 float[] wr = mir(WING);
-                fill(c, WING, 0xCC0D0D13); fill(c, wr, 0xCC0D0D13);
+                float off = (1f - anim) * 230f * sc; // sayap meluncur dari tepi saat konsol muncul / hilang
+                c.save(); c.translate(-off, 0);
+                fill(c, WING, 0xCC0D0D13);
                 p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.2f * sc); p.setColor(0x26FFFFFF);
-                c.drawLine(200 * sc, 40 * sc, 540 * sc, 40 * sc, p); c.drawLine(860 * sc, 40 * sc, 1200 * sc, 40 * sc, p);
-                hatch(c, WING); hatch(c, wr);
-                line(c, WING, al(accent, 0x55), 1.2f); line(c, wr, al(accent, 0x55), 1.2f);
+                c.drawLine(140 * sc, 50 * sc, 540 * sc, 50 * sc, p);
+                hatch(c, WING);
+                line(c, WING, al(accent, 0x55), 1.2f);
                 stripes(c, false, sCpu);
-                stripes(c, true, sRam);
                 text(c, "CPU", 112, 242, 27, 0xFFFF2A22, true, 0);
-                text(c, "RAM", 1288, 242, 27, 0xFFFF2A22, true, 0);
                 text(c, sCpu >= 0 ? sCpu + "%" : "–", 112, 218, 17, 0xFFFFFFFF, true, 0);
+                c.restore();
+                c.save(); c.translate(off, 0);
+                fill(c, wr, 0xCC0D0D13);
+                p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.2f * sc); p.setColor(0x26FFFFFF);
+                c.drawLine(860 * sc, 50 * sc, 1260 * sc, 50 * sc, p);
+                hatch(c, wr);
+                line(c, wr, al(accent, 0x55), 1.2f);
+                stripes(c, true, sRam);
+                text(c, "RAM", 1288, 242, 27, 0xFFFF2A22, true, 0);
                 text(c, sRam + "%", 1288, 218, 17, 0xFFFFFFFF, true, 0);
+                c.restore();
 
                 // tengah: dua garis merah tipis yang menyempit ke atas
                 // badan tengah: hitam transparan menyatu dengan tombol MODE X
@@ -2215,7 +2283,7 @@ public class MainActivity extends Activity {
                     hitTest(x, y);
                     if (hitType != t || hitR != r0 || hitK != k0) return true;
                     if (t == 1) toggleX();
-                    else if (t == 2) hidePanel();
+                    else if (t == 2) closePanel();
                     else if (t == 4) toast("Tahan roda gigi untuk menutup Game Space");
                     else {
                         int id = CELLS[r0][k0];

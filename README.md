@@ -1,6 +1,12 @@
-# OptimezRiff v2.15.4
+# OptimezRiff v2.15.5
 Game lobby dan monitor performa untuk Android.
 
+## Baru di 2.15.5
+- **Volume dipulihkan**: bila kamu mengubah volume lewat slider Game Space, volume media dikembalikan ke nilai awal saat Game Space ditutup (hanya bila slider dipakai).
+- **Deteksi keluar game lebih akurat**: layar sistem sementara (screenshot berbagai merek, keyboard, izin, pemasang aplikasi, bilah status) diabaikan. Keluar baru dianggap terjadi bila aplikasi lain di depan terus-menerus minimal 1,3 detik dan terbaca 2 kali berturut-turut.
+- **Animasi konsol**: saat dibuka, sayap kiri dan kanan meluncur dari tepi sambil konsol naik; saat ditutup (ketuk panah, ketuk di luar, atau tombol pemicu) animasi berjalan terbalik dengan sliders memudar. Penutupan otomatis saat keluar game tetap seketika.
+
+## Baru di 2.15.4
 ## Baru di 2.15.4
 - **Pita CPU/RAM lebih presisi**: bentuk sayap dan 6 pita jajargenjang diukur langsung dari foto referensi (garis tepi lurus ke ujung runcing, pita ke-5 berujung panah, pita ke-6 miring ke bawah). Gradasi merah → ungu, menyala dari bawah sesuai beban, pita mati tampak redup. Sayap kanan (RAM) merupakan cermin sayap kiri.
 
