@@ -6,7 +6,9 @@ Game lobby dan monitor performa untuk Android.
 - **Garis Pindai CRT selalu aktif**: sakelarnya dihapus. Animasi garis pindai tetap bisa dihentikan lewat **Kurangi Animasi**.
 - **Crosshair dihapus total**: kartu di Game-Labs, pilihan per game di ⚙, kode native (`XhView`), dan setelan tersimpan. Overlay kini hanya muncul bila **Overlay Monitor** aktif di profil game (atau lewat Mode X dan profil Performa).
 - **Skin Overlay dihapus**: HUD dan Bar dibuang, tampilan Minimal (satu baris) jadi satu-satunya tampilan. Kartu di Game-Labs berganti nama menjadi **Overlay Monitor** dan hanya berisi Ukuran dan Transparansi. FPS di overlay tetap berwarna (kuning di bawah 50, merah di bawah 30).
-- **Perpustakaan Game dipindah ke atas** di Lobi, tepat di bawah panel OPTIMEZ. Profil Armoury, Mode X, dan Telemetri kini ada di bawah daftar game.
+- **Perpustakaan Game dipindah ke atas** di Lobi, tepat di bawah panel OPTIMEZ dan satu baris Armoury. Telemetri ada di bawah daftar game.
+- **Mode X digabung ke Armoury**: tombol Mode X besar dihapus karena sama dengan **Turbo**. Ketuk Turbo untuk menyalakan, ketuk lagi untuk mematikan. Tombol Shizuku dan Kembalikan Normal dijadikan satu baris.
+- **Perbaikan layar hitam saat scroll**: garis CRT digerakkan lewat transform (bukan `top`) dan diberi lapisan sendiri, blur pada bar navigasi dihapus, dan lapisan latar diberi `will-change`.
 - **Native**: bridge `overlay` dan `overlayX` digabung menjadi `overlay(on, pkg, size, alpha)`. Workflow build tidak berubah.
 - **Migrasi otomatis**: setelan lama (`skin`, `xh`, `xhc`, `xhs`, sakelar `snd` dan `crt`, serta pilihan skin/crosshair per game) dibersihkan saat aplikasi dibuka dan saat Pulihkan cadangan, jadi cadangan dari versi lama tetap bisa dipulihkan.
 
