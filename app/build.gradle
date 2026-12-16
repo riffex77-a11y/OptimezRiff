@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+
+// Tanda tangan rilis: diisi lewat variabel lingkungan (GitHub Secrets). Tanpa itu, APK debug biasa dibuat.
+def ksPath = System.getenv('KEYSTORE_FILE')
+def hasKs = ksPath != null && file(ksPath).exists()
+
+android {
+    namespace 'com.optimezriff.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.optimezriff.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 20
+        versionName '2.8.0'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    signingConfigs {
+        if (hasKs) {
+            release {
+                storeFile file(ksPath)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            // Sengaja tanpa R8/minify: Shizuku dipanggil lewat refleksi (newProcess)
+            minifyEnabled false
+            if (hasKs) signingConfig signingConfigs.release
+        }
+        debug {
+            // Dengan keystore tetap, APK debug pun bisa menimpa versi sebelumnya
+            if (hasKs) signingConfig signingConfigs.release
+        }
+    }
+}
+dependencies {
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+}

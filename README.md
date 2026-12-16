@@ -1,5 +1,11 @@
-# OptimezRiff v2.7.1
+# OptimezRiff v2.8.0
 Game lobby dan monitor performa untuk Android.
+
+## Baru di 2.8.0
+- **FPS di overlay**: sakelar **FPS di Overlay** di Game-Labs menambahkan angka FPS game di ketiga skin (kuning di bawah 50, merah di bawah 30). Dibaca lewat SurfaceFlinger, jadi **butuh Shizuku**; tanpa Shizuku tampil `--`. Ini upaya terbaik: hasilnya bergantung versi Android dan cara game menggambar. Bila layar game tidak ditemukan, angka tetap `--`.
+- **Update menimpa versi lama**: APK kini bisa ditandatangani dengan keystore tetap lewat GitHub Secrets (lihat bagian Build). Tanpa itu build tetap jalan dengan APK debug seperti sebelumnya.
+- **Struktur proyek standar** (`app/src/main/...`), bisa dibuka langsung di Android Studio. Workflow tidak lagi memindah-mindahkan file.
+- Perintah shell dipusatkan di `Shell.java` agar dipakai bersama oleh Activity dan Service.
 
 ## Baru di 2.7.1 (perbaikan dan pengerasan)
 - **Overlay kini jalan di Android 7.0/7.1**: sebelumnya memakai tipe jendela yang hanya ada di Android 8+, sehingga overlay gagal muncul diam-diam di versi lama.
@@ -124,6 +130,13 @@ Game lobby dan monitor performa untuk Android.
 Hapus sampah (cache aplikasi sendiri dan trik sistem Android 8+) dan tutup aplikasi latar tetap jalan. Animasi, log, dan Mode Game butuh Shizuku.
 
 ## Build
-Upload semua file ke root repo, boleh rata, workflow merapikan strukturnya otomatis.
-Tab Actions > Build OptimezRiff APK > Run workflow > unduh APK dari Artifacts.
+Unggah **seluruh isi zip dengan struktur foldernya** ke repo GitHub (jangan diratakan), lalu tab Actions > Build OptimezRiff APK > Run workflow > unduh APK dari Artifacts.
 Build memerlukan internet untuk mengunduh library Shizuku (dev.rikka.shizuku:api dan provider 13.1.5).
+
+### Tanda tangan tetap (agar update bisa menimpa versi lama, tanpa hapus data)
+1. Jalankan `./buat-keystore.sh` sekali di PC atau Termux (butuh JDK/keytool). Skrip membuat `optimezriff.jks` dan `keystore-rahasia.txt`.
+2. Di GitHub: Settings > Secrets and variables > Actions, buat 4 secret dari isi `keystore-rahasia.txt`: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+3. Cadangkan `optimezriff.jks` di tempat aman dan hapus `keystore-rahasia.txt`. Jangan unggah keduanya ke repo (sudah ada di `.gitignore`). Kalau keystore hilang, update tidak bisa lagi menimpa aplikasi terpasang.
+4. Jalankan workflow lagi. Dengan secret terisi, workflow membuat APK rilis bertanda tangan tetap (`app-release.apk`).
+
+Catatan: sekali ini perlu **uninstall versi lama** karena tanda tangannya berbeda. Setelah itu update berikutnya langsung menimpa. Gunakan Cadangan data di Profil sebelum uninstall.
