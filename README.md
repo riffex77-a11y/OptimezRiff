@@ -1,5 +1,11 @@
-# OptimezRiff v2.14.1
+# OptimezRiff v2.14.2
 Game lobby dan monitor performa untuk Android.
+
+## Baru di 2.14.2 (Game Space)
+- **Badan tengah hitam transparan** di bawah tombol MODE X (menyatu dengan tombol), berisi jam, baterai, baris CPU/RAM/PING/WAKTU yang dibingkai garis merah, judul, suhu dan ping, seperti di Game Corner.
+- **Game Space tertutup otomatis saat keluar dari game** (Home, ganti aplikasi, atau game ditutup). Pengawas membaca aplikasi di depan tiap 2 detik lewat **Shizuku**, atau lewat **Akses Penggunaan** bila tanpa Shizuku (tombol baru di Game-Labs > Game Space, opsional). Tanpa keduanya, penutupan otomatis tidak bisa mendeteksi dan Game Space tetap bisa ditutup manual (tahan tombol 1 detik). Layar izin, bilah status, dan notifikasi tidak dianggap keluar game; butuh dua kali pembacaan berturut-turut sebelum menutup.
+- **MODE X ikut dimatikan saat Game Space tertutup**, jadi Jangan Ganggu dan refresh rate kembali ke setelan semula (sebelumnya tetap menyala sampai dimatikan manual).
+- Izin opsional baru: `PACKAGE_USAGE_STATS` (Akses Penggunaan).
 
 ## Baru di 2.14.1 (Game Space)
 - **Slider Kecerahan dan Suara** seperti Game Corner: dua belah ketupat merah di atas konsol (kiri = kecerahan dengan ikon matahari, kanan = suara dengan ikon not). Geser untuk mengubah, persen tampil saat digeser. Posisi ikut tersinkron bila volume atau kecerahan diubah dari tombol HP. Di layar potret, dua slider ada di bawah baris statistik.

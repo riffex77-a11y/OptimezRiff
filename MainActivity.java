@@ -1014,6 +1014,10 @@ public class MainActivity extends Activity {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
         @JavascriptInterface public boolean gsOn() { return GameSpaceService.running; }
+        @JavascriptInterface public boolean usageCan() { return GameSpaceService.usageOk(MainActivity.this); }
+        @JavascriptInterface public void usageAsk() {
+            try { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable t) { }
+        }
         @JavascriptInterface public boolean gsStart(String pkg, String accent) {
             if (!Settings.canDrawOverlays(MainActivity.this)) return false;
             try {
@@ -1131,6 +1135,7 @@ public class MainActivity extends Activity {
                 if (trig == null) buildTrigger();
                 else { trig.invalidate(); if (panelOn) { hidePanel(); showPanel(); } }
                 running = true;
+                startWatch();
             } catch (Throwable e) {
                 toast("Gagal menampilkan overlay");
                 stopSelf();
@@ -1158,10 +1163,13 @@ public class MainActivity extends Activity {
             removeMon();
             removeCross();
             restoreBrightnessMode();
+            watching = false;
             if (trig != null) {
                 try { wm.removeView(trig); } catch (Throwable e) { }
                 trig = null;
             }
+            // keluar dari game: MODE X ikut dimatikan agar DND dan refresh rate kembali normal
+            if (prefs.getBoolean("x", false)) { try { toggleX(); } catch (Throwable e) { } }
             super.onDestroy();
         }
 
@@ -1511,6 +1519,94 @@ public class MainActivity extends Activity {
         }
 
 
+
+        // ===== tutup otomatis saat keluar dari game =====
+        long watchStart = 0, graceUntil = 0, usageFrom = 0;
+        boolean watching = false, seenGame = false;
+        int miss = 0;
+        String usageFg = null;
+        volatile boolean fgBusy = false;
+
+        static boolean usageOk(Context c) {
+            try {
+                AppOpsManager ao = (AppOpsManager) c.getSystemService(Context.APP_OPS_SERVICE);
+                return ao.checkOpNoThrow("android:get_usage_stats", android.os.Process.myUid(), c.getPackageName()) == AppOpsManager.MODE_ALLOWED;
+            } catch (Throwable e) { return false; }
+        }
+
+        void startWatch() {
+            h.removeCallbacks(watchR);
+            watching = false;
+            if (pkg == null || pkg.isEmpty()) return; // Uji Overlay tanpa game: tidak diawasi
+            watching = true; seenGame = false; miss = 0; usageFg = null; usageFrom = 0;
+            watchStart = System.currentTimeMillis();
+            h.postDelayed(watchR, 4000);
+        }
+
+        final Runnable watchR = new Runnable() {
+            @Override public void run() {
+                if (!watching || trig == null) return;
+                checkFg();
+                h.postDelayed(this, 2000);
+            }
+        };
+
+        void checkFg() {
+            if (fgBusy) return;
+            fgBusy = true;
+            new Thread(() -> {
+                String fg = null;
+                try { fg = foregroundPkg(); } catch (Throwable e) { }
+                final String f = fg;
+                fgBusy = false;
+                h.post(() -> onFg(f));
+            }).start();
+        }
+
+        String foregroundPkg() {
+            if (Shell.ready()) {
+                Shell.R r = Shell.run("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity|ResumedActivity:' | head -n 3");
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\bu\\d+\\s+([A-Za-z0-9_.]+)/").matcher(r.out);
+                if (m.find()) return m.group(1);
+                r = Shell.run("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -n 2");
+                m = java.util.regex.Pattern.compile("\\bu\\d+\\s+([A-Za-z0-9_.]+)/").matcher(r.out);
+                if (m.find()) return m.group(1);
+            }
+            if (usageOk(this)) {
+                android.app.usage.UsageStatsManager u = (android.app.usage.UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
+                if (u != null) {
+                    long now = System.currentTimeMillis();
+                    android.app.usage.UsageEvents ev = u.queryEvents(usageFrom == 0 ? now - 6 * 3600000L : usageFrom, now);
+                    usageFrom = now - 1000;
+                    android.app.usage.UsageEvents.Event e = new android.app.usage.UsageEvents.Event();
+                    while (ev != null && ev.hasNextEvent()) {
+                        ev.getNextEvent(e);
+                        int t = e.getEventType();
+                        if (t == 1) usageFg = e.getPackageName();            // MOVE_TO_FOREGROUND / ACTIVITY_RESUMED
+                        else if (t == 2 && e.getPackageName() != null && e.getPackageName().equals(usageFg)) usageFg = null; // ke latar
+                    }
+                    return usageFg;
+                }
+            }
+            return null; // tidak bisa mendeteksi (tanpa Shizuku dan tanpa Akses Penggunaan)
+        }
+
+        void onFg(String f) {
+            if (!watching || trig == null || f == null) return;
+            long now = System.currentTimeMillis();
+            if (f.equals(pkg)) { seenGame = true; miss = 0; return; }
+            if (now < graceUntil || f.equals("com.android.systemui") || f.equals("com.android.settings")
+                || f.equals("com.google.android.packageinstaller") || f.equals("com.android.permissioncontroller")) return;
+            if (!seenGame) { if (now - watchStart > 45000) closeGs(); return; } // game tak pernah terbuka
+            if (++miss >= 2) closeGs();
+        }
+
+        void closeGs() {
+            watching = false;
+            toast("Keluar dari game, Game Space ditutup");
+            stopSelf();
+        }
+
         // ===== slider kecerahan & suara =====
         final Runnable clockR = new Runnable() {
             @Override public void run() {
@@ -1701,6 +1797,7 @@ public class MainActivity extends Activity {
             final float[] TABI = {638, 13, 762, 13, 878, 50, 840, 83, 560, 83, 522, 50};
             final Typeface tfB = Typeface.create("sans-serif", Typeface.BOLD), tfM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
             final float[] MID = {600, 104, 800, 104, 900, 300, 500, 300};
+            final float[] BODY = {556, 90, 844, 90, 800, 104, 900, 300, 500, 300, 600, 104};
             int al(int col, int a) { return (col & 0x00FFFFFF) | (a << 24); }
             final SimpleDateFormat clock = new SimpleDateFormat("a hh:mm", Locale.US);
             float sc = 1f;
@@ -1783,7 +1880,11 @@ public class MainActivity extends Activity {
                 text(c, sRam + "%", 1288, 218, 17, 0xFFFFFFFF, true, 0);
 
                 // tengah: dua garis merah tipis yang menyempit ke atas
-                fill(c, MID, 0x33000000);
+                // badan tengah: hitam transparan menyatu dengan tombol MODE X
+                p.setShader(new LinearGradient(0, 90 * sc, 0, 300 * sc, 0x99000000, 0xD6000000, Shader.TileMode.CLAMP));
+                p.setStyle(Paint.Style.FILL);
+                poly(c, BODY);
+                p.setShader(null);
                 p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.BUTT);
                 p.setColor(accent); p.setStrokeWidth(1.6f * sc);
                 c.drawLine(600 * sc, 104 * sc, 500 * sc, 300 * sc, p);
@@ -1871,11 +1972,14 @@ public class MainActivity extends Activity {
                 float[] sx = {611, 664, 716, 784};
                 float[] sw = {46, 46, 46, 68};
                 for (int i = 0; i < 4; i++) {
-                    text(c, sl[i], sx[i], 133, 10, 0xAAB9BDC9, false, sw[i]);
+                    text(c, sl[i], sx[i], 133, 10, 0xCCC9CCD8, false, sw[i]);
                     text(c, sv[i], sx[i], 150, 14, scol[i], true, sw[i]);
                 }
                 p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1f * sc); p.setColor(0x30FFFFFF);
                 for (float dx : new float[]{637, 690, 744}) c.drawLine(dx * sc, 122 * sc, dx * sc, 154 * sc, p);
+                p.setColor(al(accent, 0x77)); p.setStrokeWidth(1.2f * sc);
+                c.drawLine(582 * sc, 119 * sc, 818 * sc, 119 * sc, p);
+                c.drawLine(578 * sc, 158 * sc, 822 * sc, 158 * sc, p);
                 if (pDown == 1) fill(c, TAB, 0x33FFFFFF);
                 if (pDown == 4) { p.setShader(null); p.setStyle(Paint.Style.FILL); p.setColor(0x33FFFFFF); c.drawCircle(846 * sc, 254 * sc, 24 * sc, p); }
 
@@ -2173,6 +2277,7 @@ public class MainActivity extends Activity {
         boolean canWrite() { return Settings.System.canWrite(this); }
 
         void need(Intent i, String msg) {
+            graceUntil = System.currentTimeMillis() + 90000;
             hidePanel();
             toast(msg);
             try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable e) { }
