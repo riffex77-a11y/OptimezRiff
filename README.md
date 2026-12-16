@@ -1,6 +1,10 @@
-# OptimezRiff v2.15.3
+# OptimezRiff v2.15.4
 Game lobby dan monitor performa untuk Android.
 
+## Baru di 2.15.4
+- **Pita CPU/RAM lebih presisi**: bentuk sayap dan 6 pita jajargenjang diukur langsung dari foto referensi (garis tepi lurus ke ujung runcing, pita ke-5 berujung panah, pita ke-6 miring ke bawah). Gradasi merah → ungu, menyala dari bawah sesuai beban, pita mati tampak redup. Sayap kanan (RAM) merupakan cermin sayap kiri.
+
+## Baru di 2.15.3
 ## Baru di 2.15.3
 - **Pita CPU dan RAM kotak-kotak kembali** di sayap kiri/kanan konsol (lengkap dengan label dan persen). Baris statistik, suhu, ping, dan lama bermain tetap tidak ada.
 - **Latar hitam transparan di bawah MODE X** dibuat lebih padat (hitam transparan + arsiran halus) sehingga tidak tembus ke tampilan di belakangnya.

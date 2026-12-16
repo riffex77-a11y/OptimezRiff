@@ -1937,14 +1937,15 @@ public class MainActivity extends Activity {
             final float[] COLX = {223, 336, 449, 952, 1065, 1178};
             final int[][] CELLS = {{HZ, MON, DNS, XH, BOOST, EXIT}, {ROT, DND, BR, TOUCH, SHOT, TAPS}};
             final float[] ROWY = {97, 204};
-            final float[] WING = {200, 40, 540, 40, 600, 104, 500, 300, 130, 300, 100, 258, 62, 232, 44, 212};
+            // bentuk sayap dan 6 pita CPU/RAM diukur dari foto referensi (kanvas 1400 x 300)
+            final float[] WING = {140, 50, 540, 50, 600, 104, 500, 300, 63, 300, 2, 239};
             final float[][] BARS = {
-                {145, 42, 200, 42, 167, 76, 115, 76},
-                {105, 84, 162, 84, 130, 120, 70, 120},
-                {87, 127, 130, 127, 100, 162, 55, 162},
-                {55, 171, 97, 171, 62, 206, 20, 206},
-                {62, 212, 2, 227, 17, 250, 62, 250, 45, 231},
-                {42, 257, 100, 257, 130, 292, 72, 292}};
+                {140, 50, 203, 50, 172, 85, 117, 85},
+                {111, 93, 165, 93, 139, 128, 84, 128},
+                {75, 136, 131, 136, 107, 171, 52, 171},
+                {42, 179, 97, 179, 66, 213, 19, 213},
+                {35, 222, 63, 222, 63, 257, 30, 257, 2, 239},
+                {30, 265, 60, 265, 97, 300, 63, 300}};
             final float[] TAB = {628, 6, 772, 6, 890, 48, 846, 90, 554, 90, 510, 48};
             final float[] TABI = {638, 13, 762, 13, 878, 50, 840, 83, 560, 83, 522, 50};
             final Typeface tfB = Typeface.create("sans-serif", Typeface.BOLD), tfM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
@@ -2006,7 +2007,7 @@ public class MainActivity extends Activity {
             void stripes(Canvas c, boolean mirror, int pct) {
                 int lit = Math.max(1, Math.min(6, (int) Math.ceil(Math.max(0, pct) * 6 / 100.0) + 1));
                 for (int i = 0; i < 6; i++) {
-                    int col = mix(accent, 0xFF8040F5, i / 5f);
+                    int col = mix(accent, 0xFF7A3CFF, i / 5f);
                     boolean on = i >= 6 - lit;
                     fill(c, mirror ? mir(BARS[i]) : BARS[i], on ? col : al(col, 0x45));
                 }
