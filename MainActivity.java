@@ -1206,6 +1206,7 @@ public class MainActivity extends Activity {
             hidePanel();
             removeMon();
             removeCross();
+            removeRing();
             restoreBrightnessMode();
             watching = false;
             if (trig != null) {
@@ -1560,6 +1561,7 @@ public class MainActivity extends Activity {
         long watchStart = 0, graceUntil = 0, usageFrom = 0;
         boolean watching = false, seenGame = false;
         int miss = 0, watchN = 0;
+        volatile boolean slowFg = false;
         String usageFg = null;
         volatile boolean fgBusy = false;
 
@@ -1598,7 +1600,7 @@ public class MainActivity extends Activity {
                 if (!watching || trig == null) return;
                 if ((watchN++ % 3) == 0) heatCheck();
                 checkFg();
-                h.postDelayed(this, 600);
+                h.postDelayed(this, slowFg ? 1200 : 600);
             }
         };
 
@@ -1628,10 +1630,11 @@ public class MainActivity extends Activity {
                         if (t == 1) usageFg = e.getPackageName();            // MOVE_TO_FOREGROUND / ACTIVITY_RESUMED
                         else if (t == 2 && e.getPackageName() != null && e.getPackageName().equals(usageFg)) usageFg = null; // ke latar
                     }
-                    if (usageFg != null) return usageFg;
+                    if (usageFg != null) { slowFg = false; return usageFg; }
                 }
             }
             if (Shell.ready()) {
+                slowFg = true;
                 Shell.R r = Shell.run("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity|ResumedActivity:' | head -n 3");
                 java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\bu\\d+\\s+([A-Za-z0-9_.]+)/").matcher(r.out);
                 if (m.find()) return m.group(1);
@@ -1917,6 +1920,8 @@ public class MainActivity extends Activity {
             }
         }
 
+        int al(int col, int a) { return (col & 0x00FFFFFF) | (a << 24); }
+
         int mix(int a, int b, float t) {
             int r = Math.round(Color.red(a) + (Color.red(b) - Color.red(a)) * t);
             int g = Math.round(Color.green(a) + (Color.green(b) - Color.green(a)) * t);
@@ -2012,7 +2017,7 @@ public class MainActivity extends Activity {
 
                 // tengah: dua garis merah tipis yang menyempit ke atas
                 // badan tengah: hitam transparan menyatu dengan tombol MODE X
-                p.setShader(new LinearGradient(0, 90 * sc, 0, 300 * sc, 0x99000000, 0xD6000000, Shader.TileMode.CLAMP));
+                p.setShader(new LinearGradient(0, 90 * sc, 0, 300 * sc, 0xB8000000, 0xE6000000, Shader.TileMode.CLAMP));
                 p.setStyle(Paint.Style.FILL);
                 poly(c, BODY);
                 p.setShader(null);
@@ -2572,13 +2577,113 @@ public class MainActivity extends Activity {
             }).start();
         }
 
-        void boost() {
-            toast("Boost berjalan…");
+        // Boost dari MODE X: berjalan diam-diam
+        void boostQuiet() {
             new Thread(() -> {
                 String r;
                 try { r = boostRun(); } catch (Throwable e) { r = "gagal"; }
                 toast("Boost: " + r);
             }).start();
+        }
+
+        // Boost Cepat: overlay Game Space disembunyikan, cincin animasi tampil selama pembersihan, lalu overlay muncul lagi
+        BoostRing ring;
+        boolean boosting = false;
+
+        void boost() {
+            if (boosting) return;
+            boosting = true;
+            graceUntil = System.currentTimeMillis() + 20000; miss = 0;
+            hidePanel();
+            setOverlayVisible(false);
+            showRing();
+            final long t0 = System.currentTimeMillis();
+            new Thread(() -> {
+                String r;
+                try { r = boostRun(); } catch (Throwable e) { r = "gagal"; }
+                long wait = 2400 - (System.currentTimeMillis() - t0);
+                if (wait > 0) { try { Thread.sleep(wait); } catch (InterruptedException ie) { } }
+                final String res = r;
+                h.post(() -> {
+                    if (ring != null) { ring.done = true; ring.msg = res; ring.invalidate(); }
+                    h.postDelayed(() -> {
+                        removeRing();
+                        boosting = false;
+                        if (!running) return;
+                        graceUntil = System.currentTimeMillis() + 3000; miss = 0;
+                        setOverlayVisible(true);
+                        if (trig != null) { trig.setAlpha(1f); fade(); }
+                    }, 1000);
+                });
+            }).start();
+        }
+
+        void showRing() {
+            try {
+                ring = new BoostRing(this);
+                int sz = dp(190);
+                WindowManager.LayoutParams lp = new WindowManager.LayoutParams(sz, sz, ot(),
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT);
+                lp.gravity = Gravity.CENTER;
+                lp.alpha = 0.8f;
+                cutout(lp);
+                wm.addView(ring, lp);
+            } catch (Throwable e) { ring = null; }
+        }
+
+        void removeRing() {
+            if (ring != null) { try { wm.removeView(ring); } catch (Throwable e) { } ring = null; }
+        }
+
+        class BoostRing extends View {
+            final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            final RectF rf = new RectF();
+            final long t0 = System.currentTimeMillis();
+            boolean done = false;
+            String msg = "";
+
+            BoostRing(Context c) { super(c); }
+
+            void arc(Canvas c, float cx, float cy, float r, float start, float sweep, int col, float w) {
+                rf.set(cx - r, cy - r, cx + r, cy + r);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND);
+                p.setStrokeWidth(w); p.setColor(col);
+                c.drawArc(rf, start, sweep, false, p);
+            }
+
+            @Override protected void onDraw(Canvas c) {
+                float cx = getWidth() / 2f, cy = getHeight() / 2f, R = Math.min(cx, cy) - dp(6);
+                long t = System.currentTimeMillis() - t0;
+                p.setShader(null);
+                p.setStyle(Paint.Style.FILL); p.setColor(0xC0000000);
+                c.drawCircle(cx, cy, R, p);
+                int col = done ? 0xFF2BE36E : accent;
+                if (!done) {
+                    float ph = (t % 1200) / 1200f; // gelombang denyut mengembang
+                    p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(2));
+                    p.setColor((col & 0x00FFFFFF) | ((int) (0x70 * (1f - ph)) << 24));
+                    c.drawCircle(cx, cy, R * (0.45f + 0.55f * ph), p);
+                    arc(c, cx, cy, R, 0, 360, 0x33FFFFFF, dp(3));
+                    arc(c, cx, cy, R, (t * 0.36f) % 360f, 110, col, dp(4));
+                    arc(c, cx, cy, R * 0.78f, 360f - (t * 0.55f) % 360f, 80, mix(col, 0xFFFFFFFF, 0.5f), dp(3));
+                    arc(c, cx, cy, R * 0.56f, (t * 0.9f) % 360f, 60, al(col, 0xCC), dp(2.5f));
+                } else {
+                    arc(c, cx, cy, R, 0, 360, col, dp(4));
+                    arc(c, cx, cy, R * 0.78f, 0, 360, al(col, 0x66), dp(2));
+                }
+                p.setStyle(Paint.Style.FILL);
+                p.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD_ITALIC));
+                p.setTextAlign(Paint.Align.CENTER);
+                p.setColor(0xFFFFFFFF); p.setTextSize(dp(24));
+                c.drawText("BOOST", cx, cy + dp(2), p);
+                p.setTextSize(dp(11)); p.setColor(0xFFD2D4DC);
+                String sub = done ? msg : "Membersihkan…";
+                float ts = dp(11);
+                while (p.measureText(sub) > R * 1.5f && ts > dp(7)) { ts -= 1; p.setTextSize(ts); }
+                c.drawText(sub, cx, cy + dp(22), p);
+                if (isAttachedToWindow()) postInvalidateOnAnimation();
+            }
         }
 
         String boostRun() {
@@ -2594,9 +2699,14 @@ public class MainActivity extends Activity {
         }
         wipeDir(c.getCacheDir());
         wipeDir(c.getExternalCacheDir());
+        if (Shell.ready()) {
+            // Shizuku: buang cache semua aplikasi dan sisa file sementara
+            try { Shell.run("pm trim-caches 999G"); } catch (Throwable e) { }
+            try { Shell.run("rm -rf /sdcard/Android/data/*/cache/* 2>/dev/null; rm -rf /data/local/tmp/*.tmp 2>/dev/null"); } catch (Throwable e) { }
+        }
         try { Thread.sleep(700); } catch (InterruptedException e) { }
         am.getMemoryInfo(mi);
-        return "RAM +" + Math.max(0, (mi.availMem - before) >> 20) + " MB";
+        return "RAM +" + Math.max(0, (mi.availMem - before) >> 20) + " MB" + (Shell.ready() ? " · cache bersih" : "");
     }
 
     void wipeDir(File d) {
@@ -2610,6 +2720,7 @@ public class MainActivity extends Activity {
 
     void shot() {
             if (!Shell.ready()) { toast("Tangkapan layar butuh Shizuku aktif"); return; }
+            graceUntil = System.currentTimeMillis() + 12000; miss = 0;
             hidePanel();
             setOverlayVisible(false);
             h.postDelayed(() -> new Thread(() -> {
@@ -2620,7 +2731,9 @@ public class MainActivity extends Activity {
                 final boolean ok = r.rc == 0;
                 h.post(() -> {
                     if (!running) return;
+                    graceUntil = System.currentTimeMillis() + 3000; miss = 0;
                     setOverlayVisible(true);
+                    if (trig != null) { trig.setAlpha(1f); fade(); }
                     toast(ok ? "Tersimpan di Pictures/GameSpace" : "Tangkapan layar gagal");
                 });
             }).start(), 400);
@@ -2706,7 +2819,7 @@ public class MainActivity extends Activity {
                     if (r.rc != 0 || r.out.toLowerCase(Locale.US).contains("unknown")) Shell.run("cmd game mode performance " + gp);
                 }).start();
             }
-            boost();
+            boostQuiet();
             String miss = (!dndOk ? "Jangan Ganggu " : "") + (!wr ? "Ubah Setelan" : "");
             toast(miss.isEmpty() ? "MODE X aktif" : "MODE X aktif, izin belum ada: " + miss.trim());
             refreshTiles();

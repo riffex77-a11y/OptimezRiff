@@ -1,5 +1,11 @@
-# OptimezRiff v2.15.1
+# OptimezRiff v2.15.2
 Game lobby dan monitor performa untuk Android.
+
+## Baru di 2.15.2
+- **Badan hitam transparan di bawah tombol MODE X tetap ada** (dibuat sedikit lebih pekat agar jelas terlihat).
+- **Tangkapan layar**: overlay disembunyikan saat memotret lalu muncul lagi, termasuk logo/tombol pemicu. Penyebab Game Space ikut tertutup: pengawas keluar-game menganggap layar screenshot sistem sebagai "keluar game". Kini ada masa tenggang selama proses.
+- **Boost Cepat**: overlay Game Space disembunyikan, **cincin animasi** tampil di tengah (denyut + cincin berputar, lalu hijau saat selesai), lalu overlay muncul lagi otomatis. Pembersihan: proses latar (game dilewati), cache aplikasi sendiri, dan dengan Shizuku juga cache semua aplikasi (`pm trim-caches`) serta cache eksternal.
+- **Optimasi**: pengawas game memakai interval 0,6 dtk bila Akses Penggunaan aktif, dan 1,2 dtk bila lewat Shizuku (lebih hemat CPU saat bermain); pengecekan suhu lebih jarang.
 
 ## Baru di 2.15.1
 - **Telemetri Real-time dihapus**: kartu grafik di Lobi, kodenya, dan sakelar **Grafik Telemetri** di Game-Labs.
