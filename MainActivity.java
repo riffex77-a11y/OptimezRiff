@@ -1770,12 +1770,38 @@ public class MainActivity extends Activity {
             toast("Boost berjalan…");
             new Thread(() -> {
                 String r;
-                try { r = OptimezTile.optimize(getApplicationContext()); } catch (Throwable e) { r = "gagal"; }
+                try { r = boostRun(); } catch (Throwable e) { r = "gagal"; }
                 toast("Boost: " + r);
             }).start();
         }
 
-        void shot() {
+        String boostRun() {
+        Context c = getApplicationContext();
+        ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        am.getMemoryInfo(mi);
+        long before = mi.availMem;
+        for (ApplicationInfo a : c.getPackageManager().getInstalledApplications(0)) {
+            if ((a.flags & ApplicationInfo.FLAG_SYSTEM) != 0 || a.packageName.equals(c.getPackageName())) continue;
+            am.killBackgroundProcesses(a.packageName);
+        }
+        wipeDir(c.getCacheDir());
+        wipeDir(c.getExternalCacheDir());
+        try { Thread.sleep(700); } catch (InterruptedException e) { }
+        am.getMemoryInfo(mi);
+        return "RAM +" + Math.max(0, (mi.availMem - before) >> 20) + " MB";
+    }
+
+    void wipeDir(File d) {
+        File[] k = d == null ? null : d.listFiles();
+        if (k == null) return;
+        for (File f : k) {
+            if (f.isDirectory()) wipeDir(f);
+            f.delete();
+        }
+    }
+
+    void shot() {
             if (!Shell.ready()) { toast("Tangkapan layar butuh Shizuku aktif"); return; }
             hidePanel();
             setOverlayVisible(false);
