@@ -1401,7 +1401,7 @@ public class MainActivity extends Activity {
                 panelOn = true;
                 if (trig != null) trig.setAlpha(1f);
                 refreshTiles();
-                readBat();
+                startTick();
                 h.removeCallbacks(clockR);
                 h.postDelayed(clockR, 1000);
             } catch (Throwable e) {
@@ -2002,6 +2002,16 @@ public class MainActivity extends Activity {
                 c.drawText(t, x * sc, y * sc, p);
             }
 
+            // 6 batang bergradasi merah-ungu; menyala dari bawah sesuai beban (mirror = true untuk sisi kanan)
+            void stripes(Canvas c, boolean mirror, int pct) {
+                int lit = Math.max(1, Math.min(6, (int) Math.ceil(Math.max(0, pct) * 6 / 100.0) + 1));
+                for (int i = 0; i < 6; i++) {
+                    int col = mix(accent, 0xFF8040F5, i / 5f);
+                    boolean on = i >= 6 - lit;
+                    fill(c, mirror ? mir(BARS[i]) : BARS[i], on ? col : al(col, 0x45));
+                }
+            }
+
             @Override protected void onDraw(Canvas c) {
                 sc = getWidth() / 1400f;
                 boolean xon = prefs.getBoolean("x", false);
@@ -2014,13 +2024,21 @@ public class MainActivity extends Activity {
                 c.drawLine(200 * sc, 40 * sc, 540 * sc, 40 * sc, p); c.drawLine(860 * sc, 40 * sc, 1200 * sc, 40 * sc, p);
                 hatch(c, WING); hatch(c, wr);
                 line(c, WING, al(accent, 0x55), 1.2f); line(c, wr, al(accent, 0x55), 1.2f);
+                stripes(c, false, sCpu);
+                stripes(c, true, sRam);
+                text(c, "CPU", 112, 242, 27, 0xFFFF2A22, true, 0);
+                text(c, "RAM", 1288, 242, 27, 0xFFFF2A22, true, 0);
+                text(c, sCpu >= 0 ? sCpu + "%" : "–", 112, 218, 17, 0xFFFFFFFF, true, 0);
+                text(c, sRam + "%", 1288, 218, 17, 0xFFFFFFFF, true, 0);
 
                 // tengah: dua garis merah tipis yang menyempit ke atas
                 // badan tengah: hitam transparan menyatu dengan tombol MODE X
-                p.setShader(new LinearGradient(0, 90 * sc, 0, 300 * sc, 0xB8000000, 0xE6000000, Shader.TileMode.CLAMP));
+                fill(c, BODY, 0xC4000000);
+                p.setShader(new LinearGradient(0, 90 * sc, 0, 300 * sc, 0x33000000, 0x66000000, Shader.TileMode.CLAMP));
                 p.setStyle(Paint.Style.FILL);
                 poly(c, BODY);
                 p.setShader(null);
+                hatch(c, BODY);
                 p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.BUTT);
                 p.setColor(accent); p.setStrokeWidth(1.6f * sc);
                 c.drawLine(600 * sc, 104 * sc, 500 * sc, 300 * sc, p);
@@ -2621,11 +2639,12 @@ public class MainActivity extends Activity {
         void showRing() {
             try {
                 ring = new BoostRing(this);
-                int sz = dp(190);
+                int sz = dp(112);
                 WindowManager.LayoutParams lp = new WindowManager.LayoutParams(sz, sz, ot(),
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT);
                 lp.gravity = Gravity.CENTER;
+                lp.y = dp(52);
                 lp.alpha = 0.8f;
                 cutout(lp);
                 wm.addView(ring, lp);
@@ -2638,50 +2657,65 @@ public class MainActivity extends Activity {
 
         class BoostRing extends View {
             final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            final RectF rf = new RectF();
+            final Path hex = new Path();
             final long t0 = System.currentTimeMillis();
             boolean done = false;
             String msg = "";
 
             BoostRing(Context c) { super(c); }
 
-            void arc(Canvas c, float cx, float cy, float r, float start, float sweep, int col, float w) {
-                rf.set(cx - r, cy - r, cx + r, cy + r);
-                p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND);
-                p.setStrokeWidth(w); p.setColor(col);
-                c.drawArc(rf, start, sweep, false, p);
+            void hexPath(float cx, float cy, float r) {
+                hex.reset();
+                for (int i = 0; i < 6; i++) {
+                    double a = Math.toRadians(30 + 60 * i);
+                    float x = cx + (float) Math.cos(a) * r, y = cy + (float) Math.sin(a) * r;
+                    if (i == 0) hex.moveTo(x, y); else hex.lineTo(x, y);
+                }
+                hex.close();
             }
 
             @Override protected void onDraw(Canvas c) {
-                float cx = getWidth() / 2f, cy = getHeight() / 2f, R = Math.min(cx, cy) - dp(6);
+                float cx = getWidth() / 2f, cy = getHeight() / 2f, R = Math.min(cx, cy) - dp(3);
                 long t = System.currentTimeMillis() - t0;
-                p.setShader(null);
-                p.setStyle(Paint.Style.FILL); p.setColor(0xC0000000);
-                c.drawCircle(cx, cy, R, p);
                 int col = done ? 0xFF2BE36E : accent;
-                if (!done) {
-                    float ph = (t % 1200) / 1200f; // gelombang denyut mengembang
-                    p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(2));
-                    p.setColor((col & 0x00FFFFFF) | ((int) (0x70 * (1f - ph)) << 24));
-                    c.drawCircle(cx, cy, R * (0.45f + 0.55f * ph), p);
-                    arc(c, cx, cy, R, 0, 360, 0x33FFFFFF, dp(3));
-                    arc(c, cx, cy, R, (t * 0.36f) % 360f, 110, col, dp(4));
-                    arc(c, cx, cy, R * 0.78f, 360f - (t * 0.55f) % 360f, 80, mix(col, 0xFFFFFFFF, 0.5f), dp(3));
-                    arc(c, cx, cy, R * 0.56f, (t * 0.9f) % 360f, 60, al(col, 0xCC), dp(2.5f));
-                } else {
-                    arc(c, cx, cy, R, 0, 360, col, dp(4));
-                    arc(c, cx, cy, R * 0.78f, 0, 360, al(col, 0x66), dp(2));
+                p.setShader(null);
+                // bingkai heksagon hitam transparan
+                hexPath(cx, cy, R);
+                p.setStyle(Paint.Style.FILL); p.setColor(0xCC050508);
+                c.drawPath(hex, p);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeJoin(Paint.Join.MITER);
+                p.setStrokeWidth(dp(1.6f)); p.setColor(col);
+                c.drawPath(hex, p);
+                hexPath(cx, cy, R * 0.9f);
+                p.setStrokeWidth(dp(0.8f)); p.setColor(al(col, 0x55));
+                c.drawPath(hex, p);
+                // 24 batang melingkar, kepala terang berputar (gaya Aura ROG)
+                float head = (t * 0.32f) % 360f;
+                p.setStrokeCap(Paint.Cap.BUTT); p.setStrokeWidth(dp(2.4f));
+                for (int i = 0; i < 24; i++) {
+                    float ang = i * 15f;
+                    int a;
+                    if (done) a = 0xFF;
+                    else {
+                        float d = (head - ang + 360f) % 360f;
+                        a = d < 150f ? 0x40 + (int) (0xBF * (1f - d / 150f)) : 0x30;
+                    }
+                    p.setColor(al(col, a));
+                    double r = Math.toRadians(ang);
+                    float cs = (float) Math.cos(r), sn = (float) Math.sin(r);
+                    c.drawLine(cx + cs * R * 0.56f, cy + sn * R * 0.56f, cx + cs * R * 0.74f, cy + sn * R * 0.74f, p);
                 }
+                // tulisan
                 p.setStyle(Paint.Style.FILL);
                 p.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD_ITALIC));
                 p.setTextAlign(Paint.Align.CENTER);
-                p.setColor(0xFFFFFFFF); p.setTextSize(dp(24));
+                p.setColor(0xFFFFFFFF); p.setTextSize(dp(15));
                 c.drawText("BOOST", cx, cy + dp(2), p);
-                p.setTextSize(dp(11)); p.setColor(0xFFD2D4DC);
-                String sub = done ? msg : "Membersihkan…";
-                float ts = dp(11);
-                while (p.measureText(sub) > R * 1.5f && ts > dp(7)) { ts -= 1; p.setTextSize(ts); }
-                c.drawText(sub, cx, cy + dp(22), p);
+                String sub = done ? (msg.contains(" · ") ? msg.substring(0, msg.indexOf(" · ")) : msg) : "CLEANING";
+                float ts = dp(8.5f);
+                p.setTextSize(ts); p.setColor(done ? 0xFF2BE36E : 0xFFD2D4DC);
+                while (p.measureText(sub) > R * 1.0f && ts > dp(6)) { ts -= 0.5f; p.setTextSize(ts); }
+                c.drawText(sub, cx, cy + dp(14), p);
                 if (isAttachedToWindow()) postInvalidateOnAnimation();
             }
         }
@@ -2944,7 +2978,7 @@ public class MainActivity extends Activity {
         final Runnable tickR = new Runnable() {
             @Override public void run() {
                 if (!running && trig == null) { tickOn = false; return; }
-                if (!monOn) { tickOn = false; return; }
+                if (!(panelOn || monOn)) { tickOn = false; return; }
                 sample();
                 h.postDelayed(this, 2000);
             }

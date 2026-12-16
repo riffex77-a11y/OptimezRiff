@@ -1,6 +1,12 @@
-# OptimezRiff v2.15.2
+# OptimezRiff v2.15.3
 Game lobby dan monitor performa untuk Android.
 
+## Baru di 2.15.3
+- **Pita CPU dan RAM kotak-kotak kembali** di sayap kiri/kanan konsol (lengkap dengan label dan persen). Baris statistik, suhu, ping, dan lama bermain tetap tidak ada.
+- **Latar hitam transparan di bawah MODE X** dibuat lebih padat (hitam transparan + arsiran halus) sehingga tidak tembus ke tampilan di belakangnya.
+- **Cincin Boost Cepat** dibuat kecil, sedikit di bawah tengah layar, bergaya ROG: bingkai heksagon, 24 batang melingkar dengan kepala terang berputar, berubah hijau saat selesai.
+
+## Baru di 2.15.2
 ## Baru di 2.15.2
 - **Badan hitam transparan di bawah tombol MODE X tetap ada** (dibuat sedikit lebih pekat agar jelas terlihat).
 - **Tangkapan layar**: overlay disembunyikan saat memotret lalu muncul lagi, termasuk logo/tombol pemicu. Penyebab Game Space ikut tertutup: pengawas keluar-game menganggap layar screenshot sistem sebagai "keluar game". Kini ada masa tenggang selama proses.
