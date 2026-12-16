@@ -1036,9 +1036,9 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Game Space: tombol pemicu mengambang di tepi layar. Ketuk untuk membuka panel GAME CORNER
+     * Game Space: tombol pemicu mengambang di tepi layar. Ketuk untuk membuka panel OptimezRiff
      * (refresh rate, monitor, DNS, crosshair, boost, kunci rotasi, DND, kunci kecerahan, respons sentuh,
-     * tangkapan layar, tampilan ketukan, X-MODE). Tahan lama tombol pemicu untuk menutup Game Space.
+     * tangkapan layar, tampilan ketukan, MODE X). Tahan lama tombol pemicu untuk menutup Game Space.
      * Tanpa iklan, tanpa jaringan selain ping ke 8.8.8.8:53 untuk monitor.
      */
     public static class GameSpaceService extends Service {
@@ -1069,6 +1069,17 @@ public class MainActivity extends Activity {
         final Tile[] T = new Tile[NT];
         TextView tvCpu, tvRam, tvPing, tvTemp, tvBat, xChip;
         Console console;
+        long startedAt = 0;
+        SensorManager gyroSm;
+        SensorEventListener gyroL;
+        String ctxLine() {
+            long m = Math.max(0, (System.currentTimeMillis() - startedAt) / 60000);
+            String t = m >= 60 ? (m / 60) + " j " + (m % 60) + " mnt" : m + " mnt";
+            return (gameName.isEmpty() ? "GAME SPACE" : gameName) + "  ·  " + t;
+        }
+        void cutout(WindowManager.LayoutParams lp) {
+            if (Build.VERSION.SDK_INT >= 28) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        }
         boolean gyroBusy = false;
         String gyroSub = "";
 
@@ -1094,6 +1105,7 @@ public class MainActivity extends Activity {
             wm = (WindowManager) getSystemService(WINDOW_SERVICE);
             prefs = getSharedPreferences("gs", MODE_PRIVATE);
             dn = getResources().getDisplayMetrics().density;
+            startedAt = System.currentTimeMillis();
         }
 
         @Override public int onStartCommand(Intent in, int flags, int id) {
@@ -1137,6 +1149,8 @@ public class MainActivity extends Activity {
         @Override public void onDestroy() {
             running = false;
             h.removeCallbacksAndMessages(null);
+            if (gyroSm != null && gyroL != null) { try { gyroSm.unregisterListener(gyroL); } catch (Throwable e) { } }
+            gyroSm = null; gyroL = null; gyroBusy = false;
             hidePanel();
             removeMon();
             removeCross();
@@ -1200,6 +1214,7 @@ public class MainActivity extends Activity {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT);
             tlp.gravity = Gravity.TOP | Gravity.START;
+            cutout(tlp);
             placeTrigger(prefs.getInt("side", 0), prefs.getFloat("fy", 0.38f));
             trig.setAlpha(0.9f);
             trig.setOnTouchListener(touch);
@@ -1309,7 +1324,7 @@ public class MainActivity extends Activity {
             }
         }
 
-        // ===== panel GAME CORNER =====
+        // ===== panel OptimezRiff =====
         void togglePanel() { if (panelOn) hidePanel(); else showPanel(); }
 
         void showPanel() {
@@ -1321,6 +1336,7 @@ public class MainActivity extends Activity {
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                     PixelFormat.TRANSLUCENT);
+                cutout(lp);
                 wm.addView(panelRoot, lp);
                 panelOn = true;
                 if (trig != null) trig.setAlpha(1f);
@@ -1395,10 +1411,10 @@ public class MainActivity extends Activity {
             head.setGravity(Gravity.CENTER_VERTICAL);
             LinearLayout tcol = new LinearLayout(this);
             tcol.setOrientation(LinearLayout.VERTICAL);
-            tcol.addView(tv("GAME CORNER", 16, accent, true));
+            tcol.addView(tv("OptimezRiff", 16, accent, true));
             tcol.addView(tv(gameName.isEmpty() ? "Game Space" : gameName, 10, 0xFF9EA7BF, false));
             head.addView(tcol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            xChip = tv("X-MODE", 12, 0xFFFFFFFF, true);
+            xChip = tv("MODE X", 12, 0xFFFFFFFF, true);
             xChip.setPadding(dp(14), dp(7), dp(14), dp(7));
             xChip.setOnClickListener(v -> toggleX());
             head.addView(xChip);
@@ -1439,7 +1455,7 @@ public class MainActivity extends Activity {
         }
 
 
-        // ===== panel GAME CORNER lanskap (gaya AX-MODE) =====
+        // ===== panel OptimezRiff lanskap =====
         final String[] LABELS_L = {"Refresh Rate", "Information\nMonitor", "Tuner DNS", "Crosshair", "Boost Cepat", "Kunci Rotasi",
             "Jangan\nGanggu", "Kunci\nKecerahan", "Akselerasi\nSentuhan", "Tangkapan\nLayar", "Tampilan\nKetukan", "Kalibrasi Gyro"};
 
@@ -1467,7 +1483,7 @@ public class MainActivity extends Activity {
             return Color.rgb(r, g, bl);
         }
 
-        /** Konsol lebar bergaya ROG/Axeron. Semua digambar di kanvas pada ruang desain 1400 x 300. */
+        /** Konsol lebar bergaya ROG. Semua digambar di kanvas pada ruang desain 1400 x 300. */
         class Console extends View {
             final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             final Path path = new Path();
@@ -1503,6 +1519,19 @@ public class MainActivity extends Activity {
                 for (int i = 2; i < a.length; i += 2) path.lineTo(a[i] * sc, a[i + 1] * sc);
                 path.close();
                 c.drawPath(path, p);
+            }
+
+            // arsiran diagonal halus di dalam sayap (gaya ROG)
+            void hatch(Canvas c, float[] a) {
+                path.reset();
+                path.moveTo(a[0] * sc, a[1] * sc);
+                for (int i = 2; i < a.length; i += 2) path.lineTo(a[i] * sc, a[i + 1] * sc);
+                path.close();
+                c.save();
+                c.clipPath(path);
+                p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1f * sc); p.setColor(0x0DFFFFFF);
+                for (float xx = -300; xx < 1400; xx += 12) c.drawLine(xx * sc, 300 * sc, (xx + 300) * sc, 0, p);
+                c.restore();
             }
 
             void fill(Canvas c, float[] a, int col) { p.setShader(null); p.setStyle(Paint.Style.FILL); p.setColor(col); poly(c, a); }
@@ -1544,6 +1573,8 @@ public class MainActivity extends Activity {
                 fill(c, WING, 0xCC0D0D13); fill(c, wr, 0xCC0D0D13);
                 p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.2f * sc); p.setColor(0x26FFFFFF);
                 c.drawLine(200 * sc, 40 * sc, 540 * sc, 40 * sc, p); c.drawLine(860 * sc, 40 * sc, 1200 * sc, 40 * sc, p);
+                hatch(c, WING); hatch(c, wr);
+                line(c, WING, al(accent, 0x55), 1.2f); line(c, wr, al(accent, 0x55), 1.2f);
                 stripes(c, false, sCpu);
                 stripes(c, true, sRam);
                 text(c, "CPU", 112, 242, 27, 0xFFFF2A22, true, 0);
@@ -1573,8 +1604,8 @@ public class MainActivity extends Activity {
                 text(c, sBat + "%", 768, 110, 17, 0xFFB9BDC9, false, 50);
 
                 // judul
-                text(c, "AXERON", 700, 178, 16, 0xFFD2D4DC, true, 0);
-                text(c, "GAME CORNER", 700, 216, 36, 0xFFE9E5EA, true, 236);
+                text(c, ctxLine(), 700, 178, 16, 0xFFD2D4DC, true, 230);
+                text(c, "OptimezRiff", 700, 216, 36, 0xFFE9E5EA, true, 236);
 
                 // suhu + ping di bawah tengah
                 text(c, String.format(Locale.US, "%.1f°C   %s", sTemp, sPing > 0 ? sPing + " ms" : "– ms"), 700, 259, 15,
@@ -1584,7 +1615,7 @@ public class MainActivity extends Activity {
                 hexLogo(c, 555, 254);
                 gear(c, 846, 254);
 
-                // tombol AX-MODE (semi transparan, sudut bawah dipotong)
+                // tombol MODE X (semi transparan, sudut bawah dipotong)
                 p.setStyle(Paint.Style.FILL);
                 p.setShader(new LinearGradient(0, 0, 0, 88 * sc, al(accent, 0xE8), al(xon ? accent : dark, 0xE8), Shader.TileMode.CLAMP));
                 poly(c, TAB);
@@ -1593,7 +1624,7 @@ public class MainActivity extends Activity {
                 p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3f * sc); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(0xFFE9E5EA);
                 path.reset(); path.moveTo(686 * sc, 17 * sc); path.lineTo(700 * sc, 8 * sc); path.lineTo(714 * sc, 17 * sc);
                 c.drawPath(path, p);
-                text(c, "AX-MODE", 700, 66, 28, 0xFFFFFFFF, true, 170);
+                text(c, "MODE X", 700, 66, 28, 0xFFFFFFFF, true, 170);
                 if (xon) text(c, "AKTIF", 700, 82, 12, 0xFFFFE0E4, true, 0);
                 if (pDown == 1) fill(c, TAB, 0x33FFFFFF);
                 if (pDown == 4) { p.setShader(null); p.setStyle(Paint.Style.FILL); p.setColor(0x33FFFFFF); c.drawCircle(846 * sc, 254 * sc, 24 * sc, p); }
@@ -2127,9 +2158,11 @@ public class MainActivity extends Activity {
                 }
                 @Override public void onAccuracyChanged(Sensor sn, int a) { }
             };
+            gyroSm = sm; gyroL = l;
             sm.registerListener(l, g, SensorManager.SENSOR_DELAY_GAME);
             h.postDelayed(() -> {
                 try { sm.unregisterListener(l); } catch (Throwable e) { }
+                gyroSm = null; gyroL = null;
                 gyroBusy = false;
                 if (acc[3] < 5) {
                     gyroSub = "Gagal";
@@ -2146,23 +2179,40 @@ public class MainActivity extends Activity {
             }, 3000);
         }
 
-        // X-MODE: DND + refresh rate maksimal + boost
+        // MODE X: DND + refresh rate maksimal + boost. Setelan lama disimpan dan dipulihkan saat dimatikan.
         void toggleX() {
             boolean on = !prefs.getBoolean("x", false);
-            prefs.edit().putBoolean("x", on).apply();
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            boolean dndOk = nm.isNotificationPolicyAccessGranted(), wr = canWrite();
+            SharedPreferences.Editor ed = prefs.edit();
             try {
-                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                if (nm.isNotificationPolicyAccessGranted())
-                    nm.setInterruptionFilter(on ? NotificationManager.INTERRUPTION_FILTER_PRIORITY : NotificationManager.INTERRUPTION_FILTER_ALL);
-                if (canWrite()) {
-                    float mx = maxHz();
-                    ContentResolver cr = getContentResolver();
-                    Settings.System.putFloat(cr, "min_refresh_rate", on ? mx : 0f);
-                    Settings.System.putFloat(cr, "peak_refresh_rate", mx);
+                ContentResolver cr = getContentResolver();
+                if (on) {
+                    if (dndOk) {
+                        ed.putInt("xf", Math.max(NotificationManager.INTERRUPTION_FILTER_ALL, nm.getCurrentInterruptionFilter()));
+                        nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY);
+                    }
+                    if (wr) {
+                        float mx = maxHz();
+                        ed.putFloat("xmn", Settings.System.getFloat(cr, "min_refresh_rate", 0f));
+                        ed.putFloat("xpk", Settings.System.getFloat(cr, "peak_refresh_rate", 0f));
+                        Settings.System.putFloat(cr, "min_refresh_rate", mx);
+                        Settings.System.putFloat(cr, "peak_refresh_rate", mx);
+                    }
+                    ed.putBoolean("xd", dndOk).putBoolean("xw", wr);
+                } else {
+                    if (prefs.getBoolean("xd", false) && dndOk)
+                        nm.setInterruptionFilter(prefs.getInt("xf", NotificationManager.INTERRUPTION_FILTER_ALL));
+                    if (prefs.getBoolean("xw", false) && wr) {
+                        Settings.System.putFloat(cr, "min_refresh_rate", prefs.getFloat("xmn", 0f));
+                        Settings.System.putFloat(cr, "peak_refresh_rate", prefs.getFloat("xpk", 0f));
+                    }
                 }
             } catch (Throwable e) { }
+            ed.putBoolean("x", on).apply();
             if (on) boost();
-            toast(on ? "X-MODE aktif" : "X-MODE mati");
+            String miss = (!dndOk ? "Jangan Ganggu " : "") + (!wr ? "Ubah Setelan" : "");
+            toast(on ? (miss.isEmpty() ? "MODE X aktif" : "MODE X aktif, izin belum ada: " + miss.trim()) : "MODE X mati, setelan lama dipulihkan");
             refreshTiles();
         }
 
@@ -2188,6 +2238,8 @@ public class MainActivity extends Activity {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT);
             mlp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            mlp.alpha = 0.8f; // Android 12+: sentuhan tembus ke game hanya bila alpha window <= 0,8
+            cutout(mlp);
             mlp.y = dp(6);
             try { wm.addView(mon, mlp); } catch (Throwable e) { mon = null; monOn = false; toast("Gagal menampilkan monitor"); }
         }
@@ -2206,6 +2258,8 @@ public class MainActivity extends Activity {
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                     PixelFormat.TRANSLUCENT);
                 clp.gravity = Gravity.CENTER;
+                clp.alpha = 0.8f;
+                cutout(clp);
                 try { wm.addView(cross, clp); } catch (Throwable e) { cross = null; crossStyle = 0; toast("Gagal menampilkan crosshair"); }
             } else cross.invalidate();
         }
@@ -2278,6 +2332,7 @@ public class MainActivity extends Activity {
                         sBat = sc > 0 ? b.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / sc : 0;
                         sTemp = b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0;
                     }
+                    if (lastCpu == null) { readCpu(); try { Thread.sleep(500); } catch (InterruptedException ie) { } }
                     sCpu = readCpu();
                     if (doPing) sPing = pingMs();
                 } catch (Throwable e) { }
