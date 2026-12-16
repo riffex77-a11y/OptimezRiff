@@ -10,6 +10,7 @@ button{cursor:pointer}
 body{padding:18px 16px 130px;min-height:100vh;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:-10% -25% auto -25%;height:75vh;z-index:-1;pointer-events:none;background:radial-gradient(48% 52% at 28% 32%,var(--ag),transparent 70%),radial-gradient(40% 45% at 80% 16%,rgba(96,112,255,.2),transparent 70%);animation:drift 16s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate3d(7%,9%,0) scale(1.12)}}
+body.oled,body.oled html{background:#000}body.oled::before{display:none}
 .pg{display:none}.pg.on{display:block;animation:pgin .45s var(--ease) both}
 @keyframes pgin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 header{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 20px}
@@ -123,6 +124,7 @@ code{font-size:11.5px;color:var(--b);word-break:break-all;display:block;margin-t
 /* ===== ROG THEME ===== */
 body::before{background:radial-gradient(50% 50% at 14% 8%,var(--ag),transparent 70%),radial-gradient(38% 40% at 96% 4%,var(--ah),transparent 70%)}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.022) 46px 48px)}
+body.oled::after{display:none}
 h1,.lbl,.sec,.big,.lvv,.pill,nav button,.btn,.fc,.sg,.shz,.tg,.kv b{font-family:var(--fh)}
 h1{text-transform:uppercase;font-style:italic;letter-spacing:1px;font-weight:800}
 header h1::before{content:"";display:inline-block;width:7px;height:.78em;background:var(--a);transform:skew(-20deg);margin-right:10px;box-shadow:0 0 14px var(--a)}
@@ -284,7 +286,7 @@ body .edit .game{border-left-color:#ff3b5c;background:repeating-linear-gradient(
 <div class="ub" id="ub"><span class="rng"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/></svg></span><div class="rnt"><b id="ubT"></b><small id="ubS"></small></div><button class="btn" id="ubB">Batalkan</button><i class="rnl"></i></div>
 
 <section class="pg" id="me">
- <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v2.10.0</div></header>
+ <header><div><h1>Profil</h1><div class="sub" id="model"></div></div><div class="pill">v2.9.0</div></header>
  <div class="card"><div class="lbl">ID PERANGKAT</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
   <div class="sub" id="spec" style="margin-top:6px"></div>
@@ -373,10 +375,10 @@ const N=window.Native||{ // pratinjau di browser
  stats:()=>JSON.stringify({ramT:8e9,ramA:3.6e9,stT:224e9,stF:181e9,cpu:1.2e6,cpuMax:2.5e6,cores:8,model:"Pratinjau Browser"}),
  apps:()=>setTimeout(()=>onApps([{p:"a.b",n:"Free Fire",i:""},{p:"c.d",n:"Mobile Legends",i:""},{p:"e.f",n:"Chrome",i:""}]),300),
  launch:()=>true,clean:()=>12,ping:()=>setTimeout(()=>onPing(15+Math.floor(Math.random()*30)),200),awake:()=>{}};
-let S={id:Math.random().toString(16).slice(2,10),games:[],lab:{lat:false,mon:true,clean:true,awake:false,live:true,hap:true},last:null,play:null};
+let S={id:Math.random().toString(16).slice(2,10),games:[],lab:{lat:false,mon:true,clean:true,awake:false,oled:false,live:true,hap:true},last:null,play:null};
 const safeAssign=(t,s)=>{for(const k of Object.keys(s))if(k!=="__proto__"&&k!=="constructor"&&k!=="prototype")t[k]=s[k];return t};
 try{const r=localStorage.getItem("optimezriff2");if(r)S=safeAssign(S,JSON.parse(r))}catch(e){}
-if(S.lab.live===undefined)S.lab.live=true;if(S.lab.hap===undefined)S.lab.hap=true;delete S.lab.oled;delete S.lab.aura;S.set=Object.assign({osz:1,oal:100,host:0,sort:0},S.set||{});if(S.accV!==2){S.acc=0;S.accV=2}
+if(S.lab.live===undefined)S.lab.live=true;if(S.lab.hap===undefined)S.lab.hap=true;if(S.lab.aura===undefined)S.lab.aura=true;S.set=Object.assign({osz:1,oal:100,host:0,sort:0},S.set||{});if(S.accV!==2){S.acc=0;S.accV=2}
 const sv=()=>{try{localStorage.setItem("optimezriff2",JSON.stringify(S))}catch(e){}};
 let ST={},hist=[],ping=-1,APPS=[],filt="all";
 const toast=(t,ms)=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",ms||2400)};
@@ -389,7 +391,8 @@ const FEATS=[
  {k:"fps",c:"cfg",n:"FPS di Overlay",d:"Tampilkan FPS game di overlay monitor (butuh Shizuku)"},
  {k:"live",c:"vis",n:"Panel Real-time",d:"Tampilkan CPU, RAM, ping, baterai, dan suhu di Lobi"},
  {k:"hap",c:"vis",n:"Getaran Halus",d:"Getar singkat saat OPTIMEZ ditekan dan selesai"},
- {k:"awake",c:"vis",n:"Layar Selalu Menyala",d:"Cegah layar mati saat OptimezRiff terbuka"}];
+ {k:"awake",c:"vis",n:"Layar Selalu Menyala",d:"Cegah layar mati saat OptimezRiff terbuka"},
+ {k:"oled",c:"vis",n:"Mode Hitam Pekat",d:"Latar hitam murni, hemat daya di layar OLED"}];
 let cpuLoad=-1;
 window.onCpu=v=>{if(v===-2)return;cpuLoad=v;renderCpu()};
 function renderCpu(){const has=cpuLoad>=0,g=ST.cpu>0?ST.cpu/1e6:0,mx=ST.cpuMax>0?ST.cpuMax/1e6:0,bar=$("cr");
@@ -498,7 +501,7 @@ function renderFeat(){$("feat").innerHTML="";let on=0;
   const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${f.n}</b><small>${f.d}</small></div><button class="sw ${S.lab[f.k]?"on":""}" aria-label="${f.n}"></button>`;
   r.querySelector(".sw").onclick=()=>{S.lab[f.k]=!S.lab[f.k];sv();apply();renderFeat();onPing(ping)};$("feat").appendChild(r)});
  $("labst").textContent=on+" aktif";document.querySelectorAll(".cfgc").forEach(e=>e.hidden=filt==="vis")}
-function apply(){$("live").hidden=S.lab.live===false;$("top").classList.toggle("solo",S.lab.live===false);try{N.awake(!!S.lab.awake)}catch(e){}renderLast()}
+function apply(){$("live").hidden=S.lab.live===false;$("top").classList.toggle("solo",S.lab.live===false);document.body.classList.toggle("oled",!!S.lab.oled);try{N.awake(!!S.lab.awake)}catch(e){}renderLast()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
  document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t));document.body.dataset.t=b.dataset.t;if(b.dataset.t==="me"||b.dataset.t==="lobi"){readStats();N.ping();N.cpu()}scrollTo(0,0)});
 document.querySelectorAll(".fc").forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll(".fc").forEach(x=>x.classList.toggle("on",x===b));renderFeat()});
@@ -686,11 +689,12 @@ const _r3=renderExtra;renderExtra=function(){_r3();renderMore()};
 renderPower();
 
 // ================= ROG DEEP =================
+FEATS.push({k:"aura",c:"vis",n:"Efek Aura",d:"Cahaya RGB di tepi layar: cyan saat dingin, kuning hangat, merah saat panas atau RAM penuh"});
 // --- Aura ---
 const AUC=[["#22d3ee","#7c5cff"],["#ffb02e","#ff6a1a"],["#ff0a3c","#ff2d55"]];
 function auraState(){const tp=window.TEMP||0,rp=ST.ramT?Math.round((1-ST.ramA/ST.ramT)*100):0;return tp>=42||rp>=80?2:tp>=38||rp>=60?1:0}
 function auraUpdate(){const b=document.body,run=$("orb").classList.contains("run"),st=S.x?2:auraState(),c=S.x?PAL[S.acc??0].slice(1,3):AUC[st],r=document.documentElement.style;
- b.classList.add("aura");
+ b.classList.toggle("aura",S.lab.aura!==false);
  r.setProperty("--au1",run?"#ffffff":c[0]);r.setProperty("--au2",run?"#ff0a3c":c[1]);
  r.setProperty("--aus",(run?.8:S.x?1.6:st===2?2.5:st===1?4:7)+"s")}
 new MutationObserver(auraUpdate).observe($("orb"),{attributes:true,attributeFilter:["class"]});
