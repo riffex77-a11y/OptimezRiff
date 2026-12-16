@@ -1,5 +1,12 @@
-# OptimezRiff v2.15.5
+# OptimezRiff v2.15.6
 Game lobby dan monitor performa untuk Android.
+
+## Baru di 2.15.6 (perbaikan teknis)
+- **Izin notifikasi Android 13+**: `POST_NOTIFICATIONS` ditambahkan dan diminta saat Game Space pertama kali dinyalakan, supaya notifikasi layanan (tombol Tutup) tampil.
+- **targetSdk 35 (compileSdk 35, AGP 8.6.1)**: tampilan tepi-ke-tepi Android 15 ditangani lewat sisipan bilah sistem, notch, dan keyboard pada WebView, sehingga konten tidak tertutup bilah status/navigasi.
+- **Backup Google dimatikan**: `allowBackup=false` plus `data_extraction_rules.xml` (berkas baru, unggah ulang seluruh isi zip). Gunakan Cadangan data di Profil untuk memindahkan data.
+- **Refresh rate lebih andal**: selain `min/peak_refresh_rate`, Game Space kini juga meminta refresh rate lewat jendela overlay (`preferredRefreshRate`) sebagai cadangan di perangkat yang mengabaikan setelan sistem. Dilepas saat MODE X mati atau Game Space ditutup.
+- **Pengawas game lebih hemat baterai**: pemeriksaan dijeda saat layar mati, dan melambat (0,9 dtk Akses Penggunaan, 2 dtk Shizuku) saat game sudah stabil di depan lebih dari 8 detik. Begitu aplikasi lain terdeteksi, kembali ke interval cepat. Pengecekan suhu kini tiap 5 detik berbasis waktu.
 
 ## Baru di 2.15.5
 - **Volume dipulihkan**: bila kamu mengubah volume lewat slider Game Space, volume media dikembalikan ke nilai awal saat Game Space ditutup (hanya bila slider dipakai).
@@ -7,16 +14,13 @@ Game lobby dan monitor performa untuk Android.
 - **Animasi konsol**: saat dibuka, sayap kiri dan kanan meluncur dari tepi sambil konsol naik; saat ditutup (ketuk panah, ketuk di luar, atau tombol pemicu) animasi berjalan terbalik dengan sliders memudar. Penutupan otomatis saat keluar game tetap seketika.
 
 ## Baru di 2.15.4
-## Baru di 2.15.4
 - **Pita CPU/RAM lebih presisi**: bentuk sayap dan 6 pita jajargenjang diukur langsung dari foto referensi (garis tepi lurus ke ujung runcing, pita ke-5 berujung panah, pita ke-6 miring ke bawah). Gradasi merah → ungu, menyala dari bawah sesuai beban, pita mati tampak redup. Sayap kanan (RAM) merupakan cermin sayap kiri.
 
-## Baru di 2.15.3
 ## Baru di 2.15.3
 - **Pita CPU dan RAM kotak-kotak kembali** di sayap kiri/kanan konsol (lengkap dengan label dan persen). Baris statistik, suhu, ping, dan lama bermain tetap tidak ada.
 - **Latar hitam transparan di bawah MODE X** dibuat lebih padat (hitam transparan + arsiran halus) sehingga tidak tembus ke tampilan di belakangnya.
 - **Cincin Boost Cepat** dibuat kecil, sedikit di bawah tengah layar, bergaya ROG: bingkai heksagon, 24 batang melingkar dengan kepala terang berputar, berubah hijau saat selesai.
 
-## Baru di 2.15.2
 ## Baru di 2.15.2
 - **Badan hitam transparan di bawah tombol MODE X tetap ada** (dibuat sedikit lebih pekat agar jelas terlihat).
 - **Tangkapan layar**: overlay disembunyikan saat memotret lalu muncul lagi, termasuk logo/tombol pemicu. Penyebab Game Space ikut tertutup: pengawas keluar-game menganggap layar screenshot sistem sebagai "keluar game". Kini ada masa tenggang selama proses.

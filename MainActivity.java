@@ -110,6 +110,21 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(0xFF050507);
         web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
+        // targetSdk 35: Android 15 memaksa tampilan tepi-ke-tepi, jadi sisipan bilah sistem ditangani sendiri
+        getWindow().getDecorView().setBackgroundColor(0xFF050507);
+        web.setOnApplyWindowInsetsListener((v, ins) -> {
+            int l, t, r, bt;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets si = ins.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                android.graphics.Insets ime = ins.getInsets(android.view.WindowInsets.Type.ime());
+                l = si.left; t = si.top; r = si.right; bt = Math.max(si.bottom, ime.bottom);
+            } else {
+                l = ins.getSystemWindowInsetLeft(); t = ins.getSystemWindowInsetTop();
+                r = ins.getSystemWindowInsetRight(); bt = ins.getSystemWindowInsetBottom();
+            }
+            v.setPadding(l, t, r, bt);
+            return ins;
+        });
         setContentView(web);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -1046,6 +1061,10 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public boolean gsStart(String pkg, String accent) {
             if (!Settings.canDrawOverlays(MainActivity.this)) return false;
+            // Android 13+: tanpa izin notifikasi, notifikasi layanan (tombol Tutup) tidak tampil
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread(() -> { try { requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 77); } catch (Throwable t) { } });
+            }
             try {
                 Intent i = new Intent(MainActivity.this, GameSpaceService.class)
                     .putExtra("pkg", pkg != null && PKG_OK.matcher(pkg).matches() ? pkg : "")
@@ -1577,6 +1596,7 @@ public class MainActivity extends Activity {
         long watchStart = 0, graceUntil = 0, usageFrom = 0;
         boolean watching = false, seenGame = false;
         int miss = 0, watchN = 0;
+        long lastHeatChk = 0, fgSince = 0;
         volatile boolean slowFg = false;
         String usageFg = null;
         volatile boolean fgBusy = false;
@@ -1614,9 +1634,15 @@ public class MainActivity extends Activity {
         final Runnable watchR = new Runnable() {
             @Override public void run() {
                 if (!watching || trig == null) return;
-                if ((watchN++ % 3) == 0) heatCheck();
+                long now = System.currentTimeMillis();
+                if (now - lastHeatChk >= 5000) { lastHeatChk = now; heatCheck(); }
+                boolean on = true;
+                try { on = ((android.os.PowerManager) getSystemService(Context.POWER_SERVICE)).isInteractive(); } catch (Throwable e) { }
+                if (!on) { h.postDelayed(this, 3000); return; } // layar mati: tidak perlu memeriksa
                 checkFg();
-                h.postDelayed(this, slowFg ? 1200 : 600);
+                // game stabil di depan: periksa lebih jarang; begitu ada aplikasi lain, kembali cepat
+                boolean steady = seenGame && miss == 0 && missSince == 0 && now - fgSince > 8000;
+                h.postDelayed(this, slowFg ? (steady ? 2000 : 1200) : (steady ? 900 : 600));
             }
         };
 
@@ -1669,11 +1695,12 @@ public class MainActivity extends Activity {
         void onFg(String f) {
             if (!watching || trig == null || f == null) return;
             long now = System.currentTimeMillis();
-            if (f.equals(pkg)) { seenGame = true; miss = 0; missSince = 0; return; }
+            if (f.equals(pkg)) { if (!seenGame || miss > 0 || missSince != 0 || fgSince == 0) fgSince = now; seenGame = true; miss = 0; missSince = 0; return; }
             // layar sistem sementara (screenshot, keyboard, izin, bilah status) bukan tanda keluar game
             if (now < graceUntil || SYS_OK.matcher(f).matches()) return;
             if (!seenGame) { if (now - watchStart > 45000) closeGs(); return; } // game tak pernah terbuka
             if (missSince == 0) missSince = now;
+            fgSince = 0;
             miss++;
             // keluar bila aplikasi lain di depan terus-menerus >= 1,3 dtk dan terbaca minimal 2 kali berturut-turut
             if (miss >= 2 && now - missSince >= 1300) closeGs();
@@ -2508,6 +2535,15 @@ public class MainActivity extends Activity {
         // simpan nilai asli sekali per sesi agar bisa dipulihkan saat keluar game
         void keep(String k, String v) { if (!prefs.contains(k)) prefs.edit().putString(k, v == null ? "" : v).apply(); }
 
+        // Cadangan bila setelan sistem diabaikan perangkat: minta refresh rate lewat jendela overlay yang terlihat
+        void hzHint(float hz) {
+            try {
+                if (trig == null || tlp == null) return;
+                tlp.preferredRefreshRate = hz;
+                wm.updateViewLayout(trig, tlp);
+            } catch (Throwable e) { }
+        }
+
         void hz() {
             if (!canWrite()) { askWrite(); return; }
             try {
@@ -2526,6 +2562,7 @@ public class MainActivity extends Activity {
                 Settings.System.putFloat(cr, "min_refresh_rate", a);
                 Settings.System.putFloat(cr, "peak_refresh_rate", b);
             } catch (Throwable e) { toast("Gagal mengubah refresh rate"); }
+            hzHint(a >= mx - 1 ? mx : (b > 0 && b <= 61 ? 60f : 0f));
         }
 
         // DNS pribadi: Otomatis -> Google -> Cloudflare -> AdGuard -> Otomatis
@@ -2911,6 +2948,7 @@ public class MainActivity extends Activity {
                     ed.putFloat("xmn", omn).putFloat("xpk", opk);
                     Settings.System.putFloat(cr, "min_refresh_rate", mx);
                     Settings.System.putFloat(cr, "peak_refresh_rate", mx);
+                    hzHint(mx);
                 }
                 ed.putBoolean("xd", dndOk).putBoolean("xw", wr);
             } catch (Throwable e) { }
@@ -2940,6 +2978,7 @@ public class MainActivity extends Activity {
                 if (prefs.getBoolean("xw", false) && wr) {
                     Settings.System.putFloat(cr, "min_refresh_rate", prefs.getFloat("xmn", 0f));
                     Settings.System.putFloat(cr, "peak_refresh_rate", prefs.getFloat("xpk", 0f));
+                    hzHint(0f);
                 }
             } catch (Throwable e) { }
             prefs.edit().putBoolean("x", false).remove("xd").remove("xw").remove("xf").remove("xmn").remove("xpk").apply();

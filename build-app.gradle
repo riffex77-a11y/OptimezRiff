@@ -6,13 +6,13 @@ def hasKs = ksPath != null && file(ksPath).exists()
 
 android {
     namespace 'com.optimezriff.app'
-    compileSdk 34
+    compileSdk 35
     defaultConfig {
         applicationId 'com.optimezriff.app'
         minSdk 24
-        targetSdk 34
-        versionCode 35
-        versionName '2.15.5'
+        targetSdk 35
+        versionCode 36
+        versionName '2.15.6'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     signingConfigs {

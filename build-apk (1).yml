@@ -16,12 +16,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Rapikan struktur proyek
         run: |
-          mkdir -p app/src/main/java/com/optimezriff/app app/src/main/assets app/src/main/res/drawable
+          mkdir -p app/src/main/java/com/optimezriff/app app/src/main/assets app/src/main/res/drawable app/src/main/res/xml
           mv_if() { if [ -f "$1" ]; then mv -f "$1" "$2"; echo "dipindah: $1 -> $2"; fi; return 0; }
           for f in *.java; do [ -f "$f" ] && mv_if "$f" "app/src/main/java/com/optimezriff/app/$f"; done
           mv_if index.html app/src/main/assets/index.html
           mv_if AndroidManifest.xml app/src/main/AndroidManifest.xml
           mv_if ic_launcher.xml app/src/main/res/drawable/ic_launcher.xml
+          mv_if data_extraction_rules.xml app/src/main/res/xml/data_extraction_rules.xml
           mv_if build-app.gradle app/build.gradle
           echo "Versi di app/build.gradle:"; grep -n "versionName" app/build.gradle
       - uses: actions/setup-java@v4
