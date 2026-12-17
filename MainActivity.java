@@ -1103,7 +1103,7 @@ public class MainActivity extends Activity {
             "Jangan Ganggu", "Kunci Kecerahan", "Respons Sentuh", "Tangkapan Layar", "Tampilan Ketukan", "Keluar"};
         static final String[] DNS_H = {"dns.google", "one.one.one.one", "dns.adguard.com"};
         static final String[] DNS_N = {"Google", "Cloudflare", "AdGuard"};
-        static final String[] XH_N = {"Mati", "Titik", "Plus", "Cincin"};
+        static final String[] XH_N = {"Mati", "Plus", "Celah", "Taktis", "Titik", "Target"};
 
         final Handler h = new Handler(Looper.getMainLooper());
         WindowManager wm;
@@ -1141,15 +1141,20 @@ public class MainActivity extends Activity {
         CrossView cross;
         WindowManager.LayoutParams clp;
         int crossStyle = 0;
-        static final int[] XH_COL = {0, 0xFF22E06B, 0xFFFFE23A, 0xFF22D3FF, 0xFFFFFFFF};
-        static final String[] XH_COLN = {"Warna tema", "Hijau", "Kuning", "Cyan", "Putih"};
-        int crossCol = 0;
+        static final int[] XH_COL = {0xFFFFFFFF, 0xFFFF1A1A, 0xFFFF8A00, 0xFFFFC21A, 0xFF22E06B, 0xFF22D3FF};
+        static final String[] XH_COLN = {"Putih", "Merah", "Oranye", "Kuning", "Hijau", "Cyan"};
+        int crossCol = 1;
+        // pengaturan editor crosshair
+        int xhShape = 1, xhX = 0, xhY = 0, xhSize = 100, xhAlpha = 100;
+        XhPanel xhPanel;
+        WindowManager.LayoutParams xlp;
 
         void cycleCrossColor() {
             crossCol = (crossCol + 1) % XH_COL.length;
-            prefs.edit().putInt("xhc", crossCol).apply();
+            prefs.edit().putInt("xhc2", crossCol).apply();
             toast("Warna crosshair: " + XH_COLN[crossCol]);
             if (cross != null) cross.invalidate();
+            if (xhPanel != null) xhPanel.invalidate();
         }
 
         volatile int sCpu = -1, sRam = 0, sPing = -1, sBat = 0;
@@ -1167,7 +1172,11 @@ public class MainActivity extends Activity {
             prefs = getSharedPreferences("gs", MODE_PRIVATE);
             dn = getResources().getDisplayMetrics().density;
             startedAt = System.currentTimeMillis();
-            crossCol = Math.max(0, Math.min(XH_COL.length - 1, prefs.getInt("xhc", 0)));
+            crossCol = Math.max(0, Math.min(XH_COL.length - 1, prefs.getInt("xhc2", 1)));
+            xhShape = Math.max(1, Math.min(5, prefs.getInt("xhs", 1)));
+            xhX = prefs.getInt("xhx", 0); xhY = prefs.getInt("xhy", 0);
+            xhSize = Math.max(50, Math.min(200, prefs.getInt("xhz", 100)));
+            xhAlpha = Math.max(10, Math.min(100, prefs.getInt("xha", 100)));
             // sisa sesi lama (aplikasi dimatikan paksa saat di game): kembalikan dulu sebelum sesi baru
             boolean stale = prefs.getBoolean("x", false);
             for (String k : prefs.getAll().keySet()) if (k.startsWith("o_")) stale = true;
@@ -1214,6 +1223,7 @@ public class MainActivity extends Activity {
                 placeTrigger(prefs.getInt("side", 0), prefs.getFloat("fy", 0.38f));
                 try { wm.updateViewLayout(trig, tlp); } catch (Throwable e) { }
                 trig.invalidate();
+                removeEditor();
                 if (panelOn) { hidePanel(); showPanel(); }
             }, 350);
         }
@@ -1225,6 +1235,7 @@ public class MainActivity extends Activity {
             gyroSm = null; gyroL = null; gyroBusy = false;
             hidePanel();
             removeMon();
+            removeEditor();
             removeCross();
             removeRing();
             restoreBrightnessMode();
@@ -1724,7 +1735,7 @@ public class MainActivity extends Activity {
             watching = false;
             h.removeCallbacks(watchR);
             // sembunyikan overlay seketika, jangan menunggu service dihancurkan
-            try { hidePanel(); removeMon(); removeCross(); } catch (Throwable e) { }
+            try { hidePanel(); removeMon(); removeEditor(); removeCross(); } catch (Throwable e) { }
             if (trig != null) { try { wm.removeView(trig); } catch (Throwable e) { } trig = null; }
             toast("Keluar dari game, Game Space ditutup");
             stopSelf();
@@ -2514,7 +2525,7 @@ public class MainActivity extends Activity {
                 case HZ: hz(); break;
                 case MON: toggleMon(); break;
                 case DNS: dns(); break;
-                case XH: cycleCross(); break;
+                case XH: openXhEditor(); break;
                 case BOOST: boost(); break;
                 case ROT: rot(); break;
                 case DND: dnd(); break;
@@ -2911,6 +2922,7 @@ public class MainActivity extends Activity {
             if (trig != null) trig.setVisibility(vis);
             if (mon != null) mon.setVisibility(vis);
             if (cross != null) cross.setVisibility(vis);
+            if (xhPanel != null) xhPanel.setVisibility(vis);
         }
 
         // Kalibrasi Gyro: ukur drift sensor gyro selama 3 detik saat HP diam
@@ -3052,19 +3064,30 @@ public class MainActivity extends Activity {
         }
 
         // ===== crosshair =====
-        void cycleCross() {
-            crossStyle = (crossStyle + 1) % 4;
-            if (crossStyle == 0) { removeCross(); return; }
+        static final float XW = 330f, XHT = 252f; // ukuran editor (dp)
+
+        void openXhEditor() {
+            closePanel();
+            h.postDelayed(this::showEditor, 380);
+        }
+
+        void ensureCross() {
+            if (crossStyle == 0) return;
             if (cross == null) {
                 cross = new CrossView(this);
-                clp = new WindowManager.LayoutParams(dp(44), dp(44), ot(),
+                clp = new WindowManager.LayoutParams(dp(116), dp(116), ot(),
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                     PixelFormat.TRANSLUCENT);
                 clp.gravity = Gravity.CENTER;
-                clp.alpha = 0.8f;
+                clp.alpha = 0.8f; // Android 12+: sentuhan tembus ke game hanya bila alpha window <= 0,8
                 cutout(clp);
+                clp.x = xhX; clp.y = xhY;
                 try { wm.addView(cross, clp); } catch (Throwable e) { cross = null; crossStyle = 0; toast("Gagal menampilkan crosshair"); }
-            } else cross.invalidate();
+            } else {
+                clp.x = xhX; clp.y = xhY;
+                try { wm.updateViewLayout(cross, clp); } catch (Throwable e) { }
+                cross.invalidate();
+            }
         }
 
         void removeCross() {
@@ -3072,34 +3095,262 @@ public class MainActivity extends Activity {
             if (cross != null) { try { wm.removeView(cross); } catch (Throwable e) { } cross = null; }
         }
 
+        void saveCross() {
+            prefs.edit().putInt("xhs", xhShape).putInt("xhx", xhX).putInt("xhy", xhY)
+                .putInt("xhz", xhSize).putInt("xha", xhAlpha).putInt("xhc2", crossCol).apply();
+        }
+
+        // bentuk crosshair: u = ukuran satuan (piksel per "dp" desain). Warna dan lebar garis diatur pemanggil.
+        void shapeDraw(Canvas c, int s, float cx, float cy, float u, Paint p, boolean outline) {
+            float o = outline ? 0.9f : 0f;
+            p.setStyle(Paint.Style.STROKE);
+            switch (s) {
+                case 1:
+                    c.drawLine(cx - 11 * u, cy, cx + 11 * u, cy, p);
+                    c.drawLine(cx, cy - 11 * u, cx, cy + 11 * u, p);
+                    break;
+                case 2:
+                    c.drawLine(cx - 11 * u, cy, cx - 4 * u, cy, p); c.drawLine(cx + 4 * u, cy, cx + 11 * u, cy, p);
+                    c.drawLine(cx, cy - 11 * u, cx, cy - 4 * u, p); c.drawLine(cx, cy + 4 * u, cx, cy + 11 * u, p);
+                    p.setStyle(Paint.Style.FILL); c.drawCircle(cx, cy, (1.3f + o) * u, p);
+                    break;
+                case 3:
+                    c.drawLine(cx - 12 * u, cy, cx - 3 * u, cy, p); c.drawLine(cx + 3 * u, cy, cx + 12 * u, cy, p);
+                    c.drawLine(cx, cy + 3 * u, cx, cy + 9 * u, p);
+                    p.setStyle(Paint.Style.FILL); c.drawCircle(cx, cy, (1.1f + o) * u, p);
+                    break;
+                case 4:
+                    p.setStyle(Paint.Style.FILL); c.drawCircle(cx, cy, (2.6f + o) * u, p);
+                    break;
+                default:
+                    c.drawCircle(cx, cy, 7 * u, p);
+                    c.drawLine(cx - 12 * u, cy, cx - 4 * u, cy, p); c.drawLine(cx + 4 * u, cy, cx + 12 * u, cy, p);
+                    c.drawLine(cx, cy - 12 * u, cx, cy - 4 * u, p); c.drawLine(cx, cy + 4 * u, cx, cy + 12 * u, p);
+                    p.setStyle(Paint.Style.FILL); c.drawCircle(cx, cy, (1.2f + o) * u, p);
+            }
+        }
+
         class CrossView extends View {
             final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 
             CrossView(Context c) { super(c); }
 
-            void shape(Canvas c, float cx, float cy, boolean ring) {
-                if (crossStyle == 1) { p.setStyle(Paint.Style.FILL); c.drawCircle(cx, cy, dn * 2.6f, p); return; }
-                p.setStyle(Paint.Style.STROKE);
-                if (crossStyle == 2) {
-                    c.drawLine(cx - dn * 11, cy, cx - dn * 3, cy, p); c.drawLine(cx + dn * 3, cy, cx + dn * 11, cy, p);
-                    c.drawLine(cx, cy - dn * 11, cx, cy - dn * 3, p); c.drawLine(cx, cy + dn * 3, cx, cy + dn * 11, p);
-                } else {
-                    c.drawCircle(cx, cy, dn * 9, p);
-                    p.setStyle(Paint.Style.FILL);
-                    c.drawCircle(cx, cy, dn * 1.8f, p);
+            @Override protected void onDraw(Canvas c) {
+                if (crossStyle == 0) return;
+                float cx = getWidth() / 2f, cy = getHeight() / 2f;
+                float u = dn * xhSize / 100f;
+                int al = Math.round(255f * xhAlpha / 100f);
+                p.setStrokeCap(Paint.Cap.ROUND);
+                p.setColor((al << 24));
+                p.setStrokeWidth(u * 3.4f);
+                shapeDraw(c, crossStyle, cx, cy, u, p, true);
+                p.setColor((XH_COL[crossCol] & 0x00FFFFFF) | (al << 24));
+                p.setStrokeWidth(u * 1.7f);
+                shapeDraw(c, crossStyle, cx, cy, u, p, false);
+            }
+        }
+
+        // ===== editor crosshair =====
+        void showEditor() {
+            if (xhPanel != null) return;
+            try {
+                if (crossStyle == 0) { crossStyle = xhShape; ensureCross(); }
+                xhPanel = new XhPanel(this);
+                int[] s = scr();
+                float sc = Math.min(1f, Math.min((s[0] - dp(16)) / (XW * dn), (s[1] - dp(16)) / (XHT * dn)));
+                int wpx = Math.round(XW * dn * sc), hpx = Math.round(XHT * dn * sc);
+                xlp = new WindowManager.LayoutParams(wpx, hpx, ot(),
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+                    PixelFormat.TRANSLUCENT);
+                xlp.gravity = Gravity.TOP | Gravity.START;
+                cutout(xlp);
+                if (s[0] > s[1]) { xlp.x = s[0] - wpx - dp(12); xlp.y = (s[1] - hpx) / 2; }
+                else { xlp.x = (s[0] - wpx) / 2; xlp.y = s[1] - hpx - dp(40); }
+                wm.addView(xhPanel, xlp);
+                if (trig != null) trig.setAlpha(0.5f);
+            } catch (Throwable e) {
+                xhPanel = null;
+                toast("Gagal membuka editor crosshair");
+            }
+        }
+
+        void removeEditor() {
+            if (xhPanel == null) return;
+            saveCross();
+            try { wm.removeView(xhPanel); } catch (Throwable e) { }
+            xhPanel = null;
+            fade();
+        }
+
+        void xhSetShape(int s) {
+            xhShape = s; crossStyle = s; ensureCross(); saveCross();
+        }
+
+        void xhToggle() {
+            if (crossStyle > 0) removeCross(); else { crossStyle = xhShape; ensureCross(); }
+            saveCross();
+        }
+
+        void xhNudge(int dir, int step) {
+            int[] s = scr();
+            int mx = s[0] / 2, my = s[1] / 2;
+            if (dir == 0) xhY -= step; else if (dir == 1) xhX += step; else if (dir == 2) xhY += step; else xhX -= step;
+            xhX = Math.max(-mx, Math.min(mx, xhX)); xhY = Math.max(-my, Math.min(my, xhY));
+            if (crossStyle > 0) ensureCross();
+        }
+
+        class XhPanel extends View {
+            final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            final Path pa = new Path();
+            final RectF rf = new RectF();
+            // kontrol yang sedang ditekan: 0 tidak ada, 1 ukuran, 2 transparansi, 3 panah, 4 tengah, 5 tombol lain
+            int act = 0, arrow = -1;
+            long t0 = 0;
+            final Runnable rep = new Runnable() {
+                @Override public void run() {
+                    if (act != 3) return;
+                    long dt = System.currentTimeMillis() - t0;
+                    int base = Math.max(1, Math.round(dn * 0.5f));
+                    xhNudge(arrow, base * (dt > 2000 ? 6 : dt > 1000 ? 3 : 1));
+                    invalidate();
+                    h.postDelayed(this, 40);
                 }
+            };
+
+            XhPanel(Context c) { super(c); }
+
+            float sc() { return getWidth() / (XW * dn); }
+
+            void txt(Canvas c, String s, float x, float y, float size, int col, boolean bold, Paint.Align al) {
+                p.setStyle(Paint.Style.FILL); p.setColor(col); p.setTextSize(size); p.setTextAlign(al);
+                p.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+                c.drawText(s, x, y, p);
+            }
+
+            void tri(Canvas c, float x1, float y1, float x2, float y2, float x3, float y3, boolean on) {
+                pa.reset(); pa.moveTo(x1, y1); pa.lineTo(x2, y2); pa.lineTo(x3, y3); pa.close();
+                p.setStyle(Paint.Style.FILL); p.setColor(on ? 0xFFFF6A6A : 0xFFE81E25);
+                c.drawPath(pa, p);
             }
 
             @Override protected void onDraw(Canvas c) {
-                float cx = getWidth() / 2f, cy = getHeight() / 2f;
+                float s = sc() * dn;
+                c.scale(s, s);
+                final int RED = 0xFFE81E25;
                 p.setStrokeCap(Paint.Cap.ROUND);
-                p.setColor(0xFF000000);
-                p.setStrokeWidth(dn * 3.6f);
-                shape(c, cx, cy, true);
-                if (crossStyle == 1) { p.setStyle(Paint.Style.FILL); c.drawCircle(cx, cy, dn * 3.6f, p); }
-                p.setColor(crossCol == 0 ? accent : XH_COL[crossCol]);
-                p.setStrokeWidth(dn * 1.8f);
-                shape(c, cx, cy, false);
+                // latar
+                rf.set(0.5f, 0.5f, XW - 0.5f, XHT - 0.5f);
+                p.setStyle(Paint.Style.FILL); p.setColor(0xF0141418); c.drawRoundRect(rf, 14, 14, p);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1f); p.setColor(0x33FFFFFF); c.drawRoundRect(rf, 14, 14, p);
+                txt(c, "Crosshair", 16, 28, 15, 0xFFFFFFFF, true, Paint.Align.LEFT);
+                // tutup
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.8f); p.setColor(0xFFB8BCC8);
+                c.drawLine(240, 16, 252, 28, p); c.drawLine(252, 16, 240, 28, p);
+                // sakelar
+                boolean on = crossStyle > 0;
+                rf.set(266, 11, 314, 33);
+                p.setStyle(Paint.Style.FILL); p.setColor(on ? RED : 0xFF3A3A42); c.drawRoundRect(rf, 8, 8, p);
+                p.setColor(on ? 0xFF141418 : 0xFFB8BCC8);
+                rf.set(on ? 296 : 270, 15, on ? 310 : 284, 29); c.drawRoundRect(rf, 5, 5, p);
+                // bentuk
+                for (int i = 1; i <= 5; i++) {
+                    float cy = 60 + (i - 1) * 41;
+                    boolean sel = on && crossStyle == i;
+                    rf.set(20, cy - 17, 56, cy + 17);
+                    p.setStyle(Paint.Style.FILL); p.setColor(sel ? 0x33E81E25 : 0x14FFFFFF); c.drawRoundRect(rf, 10, 10, p);
+                    p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(sel ? 2f : 1f); p.setColor(sel ? RED : 0x33FFFFFF); c.drawRoundRect(rf, 10, 10, p);
+                    p.setStrokeWidth(1.4f); p.setColor(sel ? 0xFFFF5A5A : 0xFFE6E8EE);
+                    shapeDraw(c, i, 38, cy, 0.8f, p, false);
+                }
+                // pad posisi
+                float px = 190, py = 120;
+                txt(c, "X: " + Math.round(xhX / dn), 86, 62, 9, 0x99FFFFFF, false, Paint.Align.LEFT);
+                txt(c, "Y: " + Math.round(xhY / dn), 86, 75, 9, 0x99FFFFFF, false, Paint.Align.LEFT);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f); p.setColor(0x44FFFFFF); c.drawCircle(px, py, 62, p);
+                p.setStyle(Paint.Style.FILL); p.setColor(0xFF0E0E12); c.drawCircle(px, py, 24, p);
+                tri(c, px, py - 56, px - 17, py - 28, px + 17, py - 28, act == 3 && arrow == 0);
+                tri(c, px + 56, py, px + 28, py - 17, px + 28, py + 17, act == 3 && arrow == 1);
+                tri(c, px, py + 56, px - 17, py + 28, px + 17, py + 28, act == 3 && arrow == 2);
+                tri(c, px - 56, py, px - 28, py - 17, px - 28, py + 17, act == 3 && arrow == 3);
+                txt(c, "RESET", px, py + 3, 8, act == 4 ? 0xFFFF8A8A : RED, true, Paint.Align.CENTER);
+                // ukuran (vertikal)
+                txt(c, "Size", 296, 50, 9, 0x99FFFFFF, false, Paint.Align.CENTER);
+                txt(c, xhSize + "%", 296, 62, 9, 0xFFFFFFFF, true, Paint.Align.CENTER);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3f); p.setColor(0x44FFFFFF); c.drawLine(296, 78, 296, 176, p);
+                float ty = 176 - (xhSize - 50) / 150f * 98f;
+                p.setStyle(Paint.Style.FILL); p.setColor(act == 1 ? 0xFFFF6A6A : RED);
+                rf.set(288, ty - 5, 304, ty + 5); c.drawRoundRect(rf, 2, 2, p);
+                // transparansi (horizontal)
+                txt(c, "Alpha", 86, 166, 9, 0x99FFFFFF, false, Paint.Align.LEFT);
+                txt(c, xhAlpha + "%", 86, 178, 9, 0xFFFFFFFF, true, Paint.Align.LEFT);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3f); p.setColor(0x44FFFFFF); c.drawLine(88, 198, 276, 198, p);
+                float tx = 88 + (xhAlpha - 10) / 90f * 188f;
+                p.setStyle(Paint.Style.FILL); p.setColor(act == 2 ? 0xFFFF6A6A : RED);
+                rf.set(tx - 5, 190, tx + 5, 206); c.drawRoundRect(rf, 2, 2, p);
+                // warna
+                for (int i = 0; i < XH_COL.length; i++) {
+                    float cx = 100 + i * 38;
+                    rf.set(cx - 15, 209, cx + 15, 239);
+                    p.setStyle(Paint.Style.FILL); p.setColor(XH_COL[i]); c.drawRoundRect(rf, 9, 9, p);
+                    if (i == crossCol) {
+                        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.2f); p.setColor(0xFFFFFFFF);
+                        rf.set(cx - 18, 206, cx + 18, 242); c.drawRoundRect(rf, 11, 11, p);
+                    }
+                }
+            }
+
+            void slide(float x, float y) {
+                if (act == 1) xhSize = Math.max(50, Math.min(200, 50 + Math.round((176 - y) / 98f * 150f)));
+                else if (act == 2) xhAlpha = Math.max(10, Math.min(100, 10 + Math.round((x - 88) / 188f * 90f)));
+                if (crossStyle > 0) ensureCross();
+                invalidate();
+            }
+
+            @Override public boolean onTouchEvent(MotionEvent e) {
+                int a = e.getActionMasked();
+                if (a == MotionEvent.ACTION_OUTSIDE) { removeEditor(); return true; }
+                float s = sc() * dn;
+                float x = e.getX() / s, y = e.getY() / s;
+                if (a == MotionEvent.ACTION_DOWN) {
+                    act = 0; arrow = -1;
+                    if (Math.hypot(x - 246, y - 22) <= 17) { removeEditor(); return true; }
+                    if (x >= 262 && x <= 318 && y >= 6 && y <= 38) { xhToggle(); act = 5; invalidate(); return true; }
+                    if (x >= 16 && x <= 60) for (int i = 1; i <= 5; i++) {
+                        if (Math.abs(y - (60 + (i - 1) * 41)) <= 20) { xhSetShape(i); act = 5; invalidate(); return true; }
+                    }
+                    double d = Math.hypot(x - 190, y - 120);
+                    if (d <= 68) {
+                        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                        if (d <= 26) { xhX = 0; xhY = 0; act = 4; if (crossStyle > 0) ensureCross(); }
+                        else {
+                            float dx = x - 190, dy = y - 120;
+                            arrow = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+                            act = 3; t0 = System.currentTimeMillis();
+                            xhNudge(arrow, Math.max(1, Math.round(dn * 0.5f)));
+                            h.postDelayed(rep, 350);
+                        }
+                        invalidate(); return true;
+                    }
+                    if (x >= 276 && x <= 316 && y >= 66 && y <= 188) { act = 1; slide(x, y); return true; }
+                    if (y >= 184 && y <= 214 && x >= 78 && x <= 284) { act = 2; slide(x, y); return true; }
+                    for (int i = 0; i < XH_COL.length; i++) {
+                        if (Math.abs(x - (100 + i * 38)) <= 18 && Math.abs(y - 224) <= 19) {
+                            crossCol = i; act = 5;
+                            if (cross != null) cross.invalidate();
+                            invalidate(); return true;
+                        }
+                    }
+                    return true;
+                } else if (a == MotionEvent.ACTION_MOVE) {
+                    if (act == 1 || act == 2) slide(x, y);
+                } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                    h.removeCallbacks(rep);
+                    act = 0; arrow = -1;
+                    saveCross();
+                    invalidate();
+                }
+                return true;
             }
         }
 

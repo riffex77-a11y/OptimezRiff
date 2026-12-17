@@ -1,5 +1,13 @@
-# DragonRiff v2.15.7
+# DragonRiff v2.16.0
 Game lobby dan monitor performa untuk Android.
+
+## Baru di 2.16.0 (editor crosshair)
+- **Ketuk tile Crosshair** di Game Space untuk membuka editor crosshair (menutup konsol, lalu editor muncul di tepi kanan layar lanskap atau di bawah layar potret).
+- **5 bentuk**: Plus, Celah, Taktis, Titik, Target.
+- **Pad posisi**: ketuk atau tahan panah untuk menggeser crosshair (makin lama ditahan makin cepat), ketuk **RESET** di tengah untuk kembali ke tengah layar. Nilai X/Y ditampilkan.
+- **Slider Size** (50–200%) dan **Alpha** (10–100%), 6 pilihan warna (putih, merah, oranye, kuning, hijau, cyan), sakelar nyala/mati di kanan atas.
+- Semua pengaturan tersimpan. Ketuk di luar editor atau tombol ✕ untuk menutup. Tahan tile Crosshair 0,5 detik masih mengganti warna cepat.
+- Catatan: Android 12+ membatasi transparansi overlay maksimum 80% agar sentuhan tetap tembus ke game, jadi Alpha 100% tampil di sekitar 80%.
 
 ## Baru di 2.15.7 (logo)
 - **Logo baru** (naga + R + tulisan DragonRiff) dipakai di ikon aplikasi (adaptive icon), layar pembuka, konsol Game Space, ikon notifikasi, dan **tombol pemicu Game Space** di tepi layar (sebelumnya empat batang).
