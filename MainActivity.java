@@ -3106,6 +3106,7 @@ public class MainActivity extends Activity {
                 relayoutMon(false);
                 wm.addView(mon, mlp);
                 wm.addView(monH, hlp);
+                monTick = 0;
                 h.removeCallbacks(monR);
                 h.post(monR);
                 if ((monMask & (M_GPU | M_FPS)) != 0 && !Shell.ready()) toast("GPU dan FPS butuh Shizuku aktif. Buka Shizuku dan pastikan DragonRiff diizinkan");
@@ -3132,12 +3133,19 @@ public class MainActivity extends Activity {
             mon.invalidate();
         }
 
+        int monTick = 0;
+        boolean diagDone = false;
+
         // jam dan FPS diperbarui tiap 1 detik
         final Runnable monR = new Runnable() {
             @Override public void run() {
                 if (!monOn || mon == null) return;
                 mon.invalidate();
                 if ((monMask & M_FPS) != 0) readFpsAsync();
+                if (!diagDone && ++monTick >= 12 && (((monMask & M_GPU) != 0 && sGpu < 0) || ((monMask & M_FPS) != 0 && sFps < 0))) {
+                    diagDone = true;
+                    runDiag();
+                }
                 h.postDelayed(this, 1000);
             }
         };
@@ -3254,6 +3262,60 @@ public class MainActivity extends Activity {
                 if (v >= 0) { gpuPath = pth; gpuFail = 0; return Math.min(100, v); }
             }
             return -1;
+        }
+
+        // Diagnosa GPU/FPS: dijalankan sekali bila nilainya masih kosong. Laporan disalin ke clipboard
+        // dan (bila Shizuku aktif) disimpan di Download/DragonRiff-diag.txt
+        void runDiag() {
+            final String gp = pkg == null ? "" : pkg;
+            new Thread(() -> {
+                StringBuilder sb = new StringBuilder();
+                boolean sh = Shell.ready();
+                sb.append("DragonRiff diagnosa GPU/FPS (v2.17.2)\n");
+                sb.append("Perangkat: ").append(Build.MANUFACTURER).append(" ").append(Build.MODEL)
+                    .append(" | board ").append(Build.BOARD).append(" | hw ").append(Build.HARDWARE)
+                    .append(" | Android ").append(Build.VERSION.RELEASE).append(" (SDK ").append(Build.VERSION.SDK_INT).append(")\n");
+                sb.append("Game: ").append(gp.isEmpty() ? "(kosong)" : gp).append(" | Shizuku siap: ").append(sh).append("\n");
+                sb.append("sGpu=").append(sGpu).append(" sFps=").append(sFps).append(" gpuPath=").append(gpuPath)
+                    .append(" fpsLayer=").append(fpsLayer).append(" fpsMiss=").append(fpsMiss).append("\n");
+                if (sh) {
+                    try {
+                        sb.append("\n== layer game ==\n");
+                        String lst = Shell.run("dumpsys SurfaceFlinger --list 2>&1 | " + (gp.isEmpty() ? "head -n 15" : "grep -i '" + gp + "' | head -n 8")).out.trim();
+                        sb.append(lst.isEmpty() ? "(tidak ada layer cocok)" : lst).append("\n");
+                        String first = lst.isEmpty() ? "" : lst.split("\n")[0].trim().replace("'", "");
+                        if (!first.isEmpty()) {
+                            sb.append("\n== latency layer pertama ==\n");
+                            sb.append(Shell.run("dumpsys SurfaceFlinger --latency '" + first + "' 2>&1 | head -n 6").out.trim()).append("\n");
+                        }
+                        sb.append("\n== jalur GPU ==\n");
+                        for (String pth : GPU_PATHS) {
+                            String o = Shell.run("cat " + pth + " 2>&1 | head -c 70").out.trim().replace("\n", " ");
+                            sb.append(pth).append(" => ").append(o).append("\n");
+                        }
+                        sb.append("\n== isi folder ==\n");
+                        sb.append(Shell.run("ls /sys/class/devfreq /sys/class/kgsl /sys/kernel/ged/hal /sys/kernel/gpu 2>&1 | head -n 40").out.trim()).append("\n");
+                    } catch (Throwable e) { sb.append("galat: ").append(e).append("\n"); }
+                } else {
+                    sb.append("\nShizuku tidak aktif/diizinkan, jadi GPU dan FPS memang tidak bisa dibaca.\n");
+                }
+                final String rep = sb.toString();
+                boolean saved = false;
+                if (sh) {
+                    try {
+                        String b64 = android.util.Base64.encodeToString(rep.getBytes("UTF-8"), android.util.Base64.NO_WRAP);
+                        saved = Shell.run("mkdir -p /sdcard/Download; echo " + b64 + " | base64 -d > /sdcard/Download/DragonRiff-diag.txt").rc == 0;
+                    } catch (Throwable e) { }
+                }
+                final boolean sv = saved;
+                h.post(() -> {
+                    try {
+                        android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("DragonRiff diagnosa", rep));
+                    } catch (Throwable e) { }
+                    toast("Diagnosa GPU/FPS disalin ke clipboard" + (sv ? " dan disimpan di Download/DragonRiff-diag.txt" : "") + ". Tempel ke chat");
+                });
+            }).start();
         }
 
         // ----- batang monitor -----

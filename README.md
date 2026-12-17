@@ -12,6 +12,7 @@ Game lobby dan monitor performa untuk Android.
 - **Perbaikan build**: error `resource xml/data_extraction_rules not found` dihilangkan. Manifest tidak lagi merujuk `@xml/data_extraction_rules`; backup tetap mati lewat `allowBackup=false` dan `fullBackupContent=false`. `build-app.gradle` juga menyiapkan berkas itu otomatis bila ada yang masih memerlukannya.
 - **GPU lebih banyak terbaca**: ditambah jalur Adreno `gpubusy` (format "sibuk total" kini dihitung benar), MediaTek `ged`, dan Mali/Exynos `devfreq`.
 - **Petunjuk saat GPU/FPS kosong**: bila monitor dinyalakan dengan GPU atau FPS tetapi Shizuku belum aktif, muncul pemberitahuan. Bila Shizuku aktif tetapi layer game tidak ditemukan, FPS memberi tahu setelah beberapa kali gagal.
+- **Diagnosa otomatis GPU/FPS**: bila setelah 12 detik monitor menyala GPU atau FPS masih kosong, aplikasi membuat laporan (perangkat, status Shizuku, layer game di SurfaceFlinger, isi jalur GPU) lalu menyalinnya ke clipboard dan, bila Shizuku aktif, menyimpannya di `Download/DragonRiff-diag.txt`. Dijalankan sekali per sesi.
 - Versi build: versionName 2.17.2, versionCode 41.
 
 # DragonRiff v2.17.1
