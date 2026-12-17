@@ -1,3 +1,11 @@
+# DragonRiff v2.18.1
+
+## Baru di 2.18.1 (perbaikan ADB nirkabel)
+- **Pairing manual dihapus**: kolom port dan kode manual tidak ada lagi. Pairing hanya lewat tombol **Mulai Pairing** (port dicari otomatis) lalu balas notifikasi dengan 6 angka.
+- **FPS dan GPU terbaca lewat ADB nirkabel**: keluaran perintah shell kini dibaca utuh walau ADB menutup aliran dengan galat (sebelumnya hasilnya hilang dan semua perintah dianggap gagal). Perintah ADB juga dijalankan satu per satu dan tidak lagi dipanggil langsung dari thread utama (soket di thread utama ditolak Android).
+- **Refresh rate**: pemberitahuan galat palsu dihilangkan. Keberhasilan kini dinilai dari setelan setelah jeda singkat dan dari refresh rate layar yang sebenarnya, bukan dari pembacaan ulang setelan sesaat setelah ditulis. Penulisan dilakukan di thread latar.
+- Versi build: versionName 2.18.1, versionCode 48.
+
 Game lobby dan monitor performa untuk Android.
 
 # DragonRiff v2.18.0

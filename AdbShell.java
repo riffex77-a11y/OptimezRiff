@@ -243,38 +243,54 @@ final class AdbShell {
     }
 
     // ---------- eksekusi ----------
+    // Satu perintah pada satu waktu: FPS, GPU, dan CPU dibaca dari thread berbeda, dan antrean ini mencegah
+    // aliran ADB saling menimpa. Perintah yang menggantung dihentikan watchdog setelah 15 detik.
+    private static final java.util.concurrent.locks.ReentrantLock EXEC_LOCK = new java.util.concurrent.locks.ReentrantLock();
+
     static Shell.R exec(String line) {
         Shell.R r = new Shell.R();
         Mgr m = mgr;
         if (m == null || !connected()) { r.out = "ADB belum tersambung"; return r; }
+        boolean locked = false;
+        try { locked = EXEC_LOCK.tryLock(20, TimeUnit.SECONDS); } catch (InterruptedException e) { }
+        if (!locked) { r.out = "ADB sibuk"; return r; }
         AdbStream s = null;
         ScheduledFuture<?> dog = null;
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        String err = null;
         try {
             s = m.openStream("shell:(" + line + ") 2>&1; echo __RC:$?");
             final AdbStream fs = s;
-            // Perintah yang menggantung dihentikan setelah 30 detik
-            dog = WATCHDOG.schedule(() -> { try { fs.close(); } catch (Throwable t) { } }, 30, TimeUnit.SECONDS);
-            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            dog = WATCHDOG.schedule(() -> { try { fs.close(); } catch (Throwable t) { } }, 15, TimeUnit.SECONDS);
             InputStream in = s.openInputStream();
             byte[] b = new byte[4096];
-            int k;
-            while ((k = in.read(b, 0, b.length)) > 0) bo.write(b, 0, k);
-            // Layanan "shell:" klasik memakai PTY, jadi akhir baris berupa \r\n
-            String out = new String(bo.toByteArray(), StandardCharsets.UTF_8).replace("\r\n", "\n");
-            Matcher mt = RC.matcher(out);
-            if (mt.find()) {
-                r.rc = Integer.parseInt(mt.group(1));
-                out = out.substring(0, mt.start());
+            try {
+                int k;
+                // read() bisa mengembalikan -1 ATAU melempar IOException saat shell menutup aliran.
+                // Keduanya berarti selesai: keluaran yang sudah terkumpul tetap dipakai.
+                while ((k = in.read(b, 0, b.length)) != -1) { if (k > 0) bo.write(b, 0, k); }
+            } catch (java.io.IOException ioe) {
+                if (bo.size() == 0) err = String.valueOf(ioe.getMessage());
             }
-            r.out = out;
         } catch (Throwable e) {
-            r.out = String.valueOf(e.getMessage());
+            err = String.valueOf(e.getMessage());
             // Sambungan putus (Debugging nirkabel dimatikan atau WiFi berpindah): tandai supaya UI meminta sambung ulang
             try { if (!m.isConnected()) up = false; } catch (Throwable t) { }
         } finally {
             if (dog != null) dog.cancel(false);
             try { if (s != null) s.close(); } catch (Throwable t) { }
+            EXEC_LOCK.unlock();
         }
+        // Layanan "shell:" klasik memakai PTY, jadi akhir baris berupa \r\n
+        String out = new String(bo.toByteArray(), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        Matcher mt = RC.matcher(out);
+        if (mt.find()) {
+            try { r.rc = Integer.parseInt(mt.group(1)); } catch (Exception e) { }
+            out = out.substring(0, mt.start());
+        } else if (err != null && out.isEmpty()) {
+            out = err;
+        }
+        r.out = out;
         return r;
     }
 }

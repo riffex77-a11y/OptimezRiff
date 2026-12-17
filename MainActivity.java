@@ -176,6 +176,52 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    // ---- Refresh rate: tulis setelan, lalu cek hasilnya. Sebagian perangkat menormalkan atau menimpa nilai setelan
+    // (mis. min 0 dibaca ulang sebagai nilai lain), padahal layar sudah berubah. Karena itu keberhasilan juga dinilai
+    // dari refresh rate layar yang sebenarnya, dan pengecekan diberi jeda sampai nilainya menetap.
+    static float hzMaxOf(Context c) {
+        float m = 60;
+        try {
+            for (Display.Mode x : ((WindowManager) c.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getSupportedModes()) m = Math.max(m, x.getRefreshRate());
+        } catch (Throwable e) { }
+        return m;
+    }
+
+    static boolean hzOk(Context c, float min, float peak) {
+        try {
+            ContentResolver cr = c.getContentResolver();
+            float mn = Settings.System.getFloat(cr, "min_refresh_rate", -1f), pk = Settings.System.getFloat(cr, "peak_refresh_rate", -1f);
+            float mx = hzMaxOf(c);
+            boolean pkOk = Math.abs(pk - peak) < 0.5f || (peak >= mx - 1 && pk <= 0);
+            boolean mnOk = min <= 0 || Math.abs(mn - min) < 0.5f;
+            if (pkOk && mnOk) return true;
+            float cur = ((WindowManager) c.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRefreshRate();
+            if (min > 0 && min >= mx - 1) return cur >= mx - 1;
+            if (peak > 0 && peak <= 61) return cur <= 61.5f;
+        } catch (Throwable e) { }
+        return false;
+    }
+
+    /** Jangan panggil dari thread utama (ada jeda dan perintah shell). */
+    static boolean applyHz(Context c, float min, float peak) {
+        try {
+            ContentResolver cr = c.getContentResolver();
+            try {
+                Settings.System.putFloat(cr, "min_refresh_rate", min);
+                Settings.System.putFloat(cr, "peak_refresh_rate", peak);
+            } catch (Throwable e) { }
+            if (hzOk(c, min, peak)) return true;
+            if (Shell.ready()) {
+                Shell.run(String.format(Locale.US, "settings put system min_refresh_rate %.1f; settings put system peak_refresh_rate %.1f", min, peak));
+            }
+            for (int i = 0; i < 8; i++) {
+                if (hzOk(c, min, peak)) return true;
+                try { Thread.sleep(150); } catch (InterruptedException e) { break; }
+            }
+            return hzOk(c, min, peak);
+        } catch (Throwable e) { return false; }
+    }
+
     @Override protected void onDestroy() {
         stopBoot();
         try { web.removeJavascriptInterface("Native"); web.destroy(); } catch (Throwable e) { }
@@ -551,20 +597,6 @@ public class MainActivity extends Activity {
                     try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable e) { }
                 }
             });
-        }
-
-        // Pairing manual dari dalam aplikasi (cadangan bila notifikasi tidak muncul). port kosong = otomatis
-        @JavascriptInterface public void adbPair(String port, String code) {
-            final Context app = getApplicationContext();
-            int p = 0;
-            try { p = Integer.parseInt(port == null ? "" : port.trim()); } catch (Exception e) { p = 0; }
-            final int fp = p;
-            final String fc = code;
-            new Thread(() -> {
-                String r = AdbShell.pairAndConnect(app, fc, fp, 8000);
-                if ("ok".equals(r)) { AdbPairReceiver.clear(app); shzGrant(); }
-                adbDone(r);
-            }).start();
         }
 
         // Sambung ulang (sudah pernah pairing). Debugging nirkabel harus menyala dan WiFi aktif
@@ -1140,17 +1172,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean setHz(float min, float peak) {
             try {
                 if (!(min >= 0 && min <= 240 && peak >= 0 && peak <= 240)) return false;
-                ContentResolver cr = getContentResolver();
-                Settings.System.putFloat(cr, "min_refresh_rate", min);
-                Settings.System.putFloat(cr, "peak_refresh_rate", peak);
-                boolean ok = Math.abs(Settings.System.getFloat(cr, "min_refresh_rate", -1f) - min) < 0.5f
-                    && Math.abs(Settings.System.getFloat(cr, "peak_refresh_rate", -1f) - peak) < 0.5f;
-                if (!ok && Shell.ready()) {
-                    Shell.run(String.format(Locale.US, "settings put system min_refresh_rate %.1f; settings put system peak_refresh_rate %.1f", min, peak));
-                    ok = Math.abs(Settings.System.getFloat(cr, "min_refresh_rate", -1f) - min) < 0.5f
-                        && Math.abs(Settings.System.getFloat(cr, "peak_refresh_rate", -1f) - peak) < 0.5f;
-                }
-                return ok;
+                return applyHz(getApplicationContext(), min, peak);
             } catch (Exception e) { return false; }
         }
 
@@ -2822,23 +2844,16 @@ public class MainActivity extends Activity {
             } catch (Throwable e) { }
             float mx = maxHz();
             String m = hzMode();
-            float a, b;
+            final float a, b;
             if (m.equals("auto")) { a = mx; b = mx; hzSel = "max"; }
             else if (m.equals("max")) { a = 0; b = 60; hzSel = "60"; }
             else { a = 0; b = mx; hzSel = "auto"; }
-            try {
-                ContentResolver cr = getContentResolver();
-                Settings.System.putFloat(cr, "min_refresh_rate", a);
-                Settings.System.putFloat(cr, "peak_refresh_rate", b);
-                boolean ok = Math.abs(Settings.System.getFloat(cr, "min_refresh_rate", -1f) - a) < 0.5f
-                    && Math.abs(Settings.System.getFloat(cr, "peak_refresh_rate", -1f) - b) < 0.5f;
-                if (!ok && Shell.ready()) {
-                    Shell.run(String.format(Locale.US, "settings put system min_refresh_rate %.1f; settings put system peak_refresh_rate %.1f", a, b));
-                    ok = Math.abs(Settings.System.getFloat(cr, "min_refresh_rate", -1f) - a) < 0.5f
-                        && Math.abs(Settings.System.getFloat(cr, "peak_refresh_rate", -1f) - b) < 0.5f;
-                }
-                if (!ok) toast("Perangkat menolak mengubah refresh rate (setelan sistem ditimpa pabrikan)");
-            } catch (Throwable e) { toast("Gagal mengubah refresh rate"); }
+            final Context app = getApplicationContext();
+            // ditulis dan dicek di thread latar: jeda penetapan nilai dan perintah shell tidak boleh di thread utama
+            new Thread(() -> {
+                final boolean ok = applyHz(app, a, b);
+                if (!ok) h.post(() -> toast("Perangkat menolak mengubah refresh rate (setelan sistem ditimpa pabrikan)"));
+            }).start();
             hzHint(a >= mx - 1 ? mx : (b > 0 && b <= 61 ? 60f : 0f));
         }
 
@@ -3139,7 +3154,7 @@ public class MainActivity extends Activity {
     }
 
     void shot() {
-            if (!Shell.ready()) { toast("Tangkapan layar butuh Shizuku aktif"); return; }
+            if (!Shell.ready()) { toast("Tangkapan layar butuh Shizuku atau ADB nirkabel"); return; }
             graceUntil = System.currentTimeMillis() + 12000; miss = 0;
             hidePanel();
             setOverlayVisible(false);
@@ -3270,7 +3285,7 @@ public class MainActivity extends Activity {
                 monTick = 0;
                 h.removeCallbacks(monR);
                 h.post(monR);
-                if ((monMask & (M_GPU | M_FPS)) != 0 && !Shell.ready()) toast("GPU dan FPS butuh Shizuku aktif. Buka Shizuku dan pastikan DragonRiff diizinkan");
+                if ((monMask & (M_GPU | M_FPS)) != 0 && !Shell.ready()) toast("GPU dan FPS butuh Shizuku atau ADB nirkabel yang tersambung (tekan tombol status izin di Lobi)");
             } catch (Throwable e) { removeMon(); monOn = false; toast("Gagal menampilkan monitor"); }
         }
 
@@ -3932,7 +3947,7 @@ public class MainActivity extends Activity {
                     }
                     sw(c, 236, cy - 11, (monMask & id) != 0);
                 }
-                String hint = Shell.ready() ? "FPS dan GPU dibaca lewat Shizuku" : "FPS dan GPU butuh Shizuku aktif";
+                String hint = Shell.ready() ? "FPS dan GPU dibaca lewat izin shell (Shizuku/ADB nirkabel)" : "FPS dan GPU butuh Shizuku atau ADB nirkabel";
                 txt(c, hint, MW / 2f, MH - 8, 9, 0x77FFFFFF, false, Paint.Align.CENTER);
             }
 
@@ -4432,7 +4447,7 @@ public class MainActivity extends Activity {
                 T[BR].set(bl, bl ? "Terkunci" : "Otomatis");
                 boolean fast = lpNow() <= 300;
                 T[TOUCH].set(fast, fast ? "Cepat" : "Normal");
-                T[SHOT].set(false, Shell.ready() ? "" : "Butuh Shizuku");
+                T[SHOT].set(false, Shell.ready() ? "" : "Butuh Shizuku/ADB");
                 boolean tp = Settings.System.getInt(getContentResolver(), "show_touches", 0) == 1;
                 T[TAPS].set(tp, tp ? "ON" : "OFF");
                 T[EXIT].set(false, "");

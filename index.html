@@ -411,10 +411,6 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
   <div class="sub" style="margin:8px 2px 12px;line-height:1.6">1. Sambungkan WiFi, lalu tekan <b>Mulai Pairing</b>. Opsi Pengembang terbuka dan notifikasi DragonRiff muncul.<br>2. Nyalakan <b>Debugging nirkabel</b>, ketuk <b>Pairing perangkat dengan kode pairing</b>.<br>3. Balas notifikasi DragonRiff dengan <b>6 angka</b> kodenya. Selesai, tidak perlu diulang.</div>
   <button class="btn" id="adbGo" style="width:100%">Mulai Pairing</button>
   <button class="btn s" id="adbCon" style="width:100%;margin-top:8px" hidden>Sambungkan (sudah pernah pairing)</button>
-  <div class="sub" style="margin:16px 2px 0;line-height:1.5">Notifikasi tidak muncul? Isi manual. Port ada di jendela pairing sistem (gunakan layar terbagi atau jendela mengambang).</div>
-  <input id="adbPort" inputmode="numeric" placeholder="Port pairing (kosong = otomatis)">
-  <input id="adbCode" inputmode="numeric" maxlength="6" placeholder="Kode pairing 6 angka" style="margin-top:0">
-  <button class="btn s" id="adbPair" style="width:100%">Pairing Manual</button>
   <div class="sub" id="adbSt" style="margin:12px 2px 0;line-height:1.5"></div>
   <button class="btn s" id="adbOff" style="width:100%;margin-top:10px" hidden>Putuskan ADB Nirkabel</button>
  </div>
@@ -625,7 +621,6 @@ $("adbx").onclick=()=>$("adbm").classList.remove("on");
 $("adbShz").onclick=()=>{try{N.shzAsk()}catch(e){}};
 $("adbGo").onclick=()=>{try{N.adbGuide()}catch(e){}$("adbSt").textContent="Menunggu pairing… balas notifikasi DragonRiff dengan kode 6 angka."};
 $("adbCon").onclick=()=>{$("adbSt").textContent="Menyambungkan…";try{N.adbConnect()}catch(e){}};
-$("adbPair").onclick=()=>{$("adbSt").textContent="Memproses pairing…";try{N.adbPair($("adbPort").value,$("adbCode").value)}catch(e){}};
 $("adbOff").onclick=()=>{try{N.adbOff()}catch(e){}};
 window.onAdb=(msg,st)=>{renderAdb(msg);renderShz();renderPerm();if(msg==="ok"){toast("ADB nirkabel tersambung");$("adbm").classList.remove("on")}};
 $("shz").onclick=()=>{const s=renderShz();if(s<2){askShz()}else{try{N.shzGrant()}catch(e){}toast("Memberi izin otomatis…")}};
@@ -633,7 +628,7 @@ window.onShz=o=>{renderGs();const ok=o.r.filter(x=>x.ok).length;$("permAll").dis
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(renderShz,300)});
 $("copy").onclick=()=>{try{navigator.clipboard.writeText(S.id).then(()=>toast("ID disalin"),()=>toast(S.id))}catch(e){toast(S.id)}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)back()});addEventListener("focus",back);
-const MK={shz:()=>1,adb:()=>1,adbPaired:()=>false,adbGuide:()=>{},adbPair:()=>{},adbConnect:()=>{},adbOff:()=>{},shzAsk:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan",freed:192937984},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup",n:12},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5,"ma":820,"v":4120,"hl":2,"th":0}',hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
+const MK={shz:()=>1,adb:()=>1,adbPaired:()=>false,adbGuide:()=>{},adbConnect:()=>{},adbOff:()=>{},shzAsk:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan",freed:192937984},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup",n:12},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5,"ma":820,"v":4120,"hl":2,"th":0}',hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
 for(const k in MK)if(!N[k])N[k]=MK[k];
 function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  $("bp").innerHTML=(b.chg?"⚡":"")+(b.pct??"–")+"<small>%</small>";$("bbar").style.width=(b.pct||0)+"%";
