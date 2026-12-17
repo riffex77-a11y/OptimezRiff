@@ -1589,8 +1589,8 @@ public class MainActivity extends Activity {
             sl.setOrientation(LinearLayout.HORIZONTAL);
             sBr = new Slider(this, S_BR); sVol = new Slider(this, S_VOL);
             sBr.v = getBrightness01(); sVol.v = getVolume01();
-            sl.addView(sBr, new LinearLayout.LayoutParams(0, dp(44), 1f));
-            sl.addView(sVol, new LinearLayout.LayoutParams(0, dp(44), 1f));
+            sl.addView(sBr, new LinearLayout.LayoutParams(0, dp(44) + dp(26), 1f));
+            sl.addView(sVol, new LinearLayout.LayoutParams(0, dp(44) + dp(26), 1f));
             card.addView(sl, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
             // tile
@@ -1638,8 +1638,8 @@ public class MainActivity extends Activity {
             sBr.v = getBrightness01(); sVol.v = getVolume01();
             int hdp = dp(17);
             int trackW = Math.round(s[0] * 0.14f);
-            int sw = trackW + 2 * hdp, sh = dp(44);
-            int ty = Math.max(0, s[1] - ph - sh / 2);
+            int sw = trackW + 2 * hdp, sh = dp(44) + dp(26);
+            int ty = Math.max(0, s[1] - ph - (sh - dp(22)));
             FrameLayout.LayoutParams lb = new FrameLayout.LayoutParams(sw, sh, Gravity.TOP | Gravity.START);
             lb.leftMargin = Math.round(s[0] * 0.18f) - hdp; lb.topMargin = ty;
             FrameLayout.LayoutParams lv = new FrameLayout.LayoutParams(sw, sh, Gravity.TOP | Gravity.START);
@@ -2005,6 +2005,7 @@ public class MainActivity extends Activity {
             final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             final Path path = new Path();
             long lastApply = 0;
+            long showUntil = 0;
 
             Slider(Context c, int kind) { super(c); this.kind = kind; setClickable(true); }
 
@@ -2013,7 +2014,7 @@ public class MainActivity extends Activity {
             float x1() { return getWidth() - hd() - dp(2); }
 
             @Override protected void onDraw(Canvas c) {
-                float cy = getHeight() / 2f, a = x0(), b = x1(), hd = hd();
+                float cy = getHeight() - dp(22), a = x0(), b = x1(), hd = hd();
                 float hx = a + v * (b - a);
                 p.setShader(null);
                 p.setStyle(Paint.Style.STROKE);
@@ -2056,13 +2057,25 @@ public class MainActivity extends Activity {
                     c.drawLine(hx + hd * 0.05f, cy + hd * 0.26f, hx + hd * 0.05f, cy - hd * 0.42f, p);
                     c.drawLine(hx + hd * 0.05f, cy - hd * 0.42f, hx + hd * 0.3f, cy - hd * 0.2f, p);
                 }
-                if (drag) {
+                if (drag || System.currentTimeMillis() < showUntil) {
+                    String txt = Math.round(v * 100) + "%";
                     p.setStyle(Paint.Style.FILL);
                     p.setTextAlign(Paint.Align.CENTER);
                     p.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-                    p.setTextSize(dn * 11f);
+                    p.setTextSize(dn * 13f);
+                    float tw = p.measureText(txt);
+                    float bw = tw + dn * 14f, bh = dn * 22f;
+                    float bx = Math.max(bw / 2f, Math.min(getWidth() - bw / 2f, hx));
+                    float bt = Math.max(dn * 1f, cy - hd * 1.55f - bh - dn * 2f);
+                    p.setColor(0xEE101018);
+                    c.drawRoundRect(bx - bw / 2f, bt, bx + bw / 2f, bt + bh, dn * 6f, dn * 6f, p);
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(dn * 1.2f);
+                    p.setColor(accent);
+                    c.drawRoundRect(bx - bw / 2f, bt, bx + bw / 2f, bt + bh, dn * 6f, dn * 6f, p);
+                    p.setStyle(Paint.Style.FILL);
                     p.setColor(0xFFFFFFFF);
-                    c.drawText(Math.round(v * 100) + "%", hx, cy - hd - dn * 4, p);
+                    c.drawText(txt, bx, bt + bh / 2f + dn * 4.6f, p);
                 }
             }
 
@@ -2092,7 +2105,9 @@ public class MainActivity extends Activity {
                         if (kind == S_BR) setBrightness01(v); else setVolume01(v);
                     }
                     drag = false;
+                    showUntil = System.currentTimeMillis() + 1000;
                     invalidate();
+                    postDelayed(this::invalidate, 1050);
                 }
                 return true;
             }
@@ -2692,7 +2707,12 @@ public class MainActivity extends Activity {
             return m;
         }
 
+        // Pilihan terakhir dari tile (selama sesi). Dipakai karena sebagian perangkat menimpa balik
+        // min/peak_refresh_rate, sehingga pembacaan setelan selalu "auto" dan tile macet di Auto.
+        String hzSel = null;
+
         String hzMode() {
+            if (hzSel != null) return hzSel;
             ContentResolver cr = getContentResolver();
             float mx = maxHz();
             float mn = Settings.System.getFloat(cr, "min_refresh_rate", 0f), pk = Settings.System.getFloat(cr, "peak_refresh_rate", 0f);
@@ -2723,9 +2743,9 @@ public class MainActivity extends Activity {
             float mx = maxHz();
             String m = hzMode();
             float a, b;
-            if (m.equals("auto")) { a = mx; b = mx; }
-            else if (m.equals("max")) { a = 0; b = 60; }
-            else { a = 0; b = mx; }
+            if (m.equals("auto")) { a = mx; b = mx; hzSel = "max"; }
+            else if (m.equals("max")) { a = 0; b = 60; hzSel = "60"; }
+            else { a = 0; b = mx; hzSel = "auto"; }
             try {
                 ContentResolver cr = getContentResolver();
                 Settings.System.putFloat(cr, "min_refresh_rate", a);
@@ -3094,6 +3114,7 @@ public class MainActivity extends Activity {
                     ed.putFloat("xmn", omn).putFloat("xpk", opk);
                     Settings.System.putFloat(cr, "min_refresh_rate", mx);
                     Settings.System.putFloat(cr, "peak_refresh_rate", mx);
+                    hzSel = "max";
                     hzHint(mx);
                 }
                 ed.putBoolean("xd", dndOk).putBoolean("xw", wr);
@@ -3124,6 +3145,7 @@ public class MainActivity extends Activity {
                 if (prefs.getBoolean("xw", false) && wr) {
                     Settings.System.putFloat(cr, "min_refresh_rate", prefs.getFloat("xmn", 0f));
                     Settings.System.putFloat(cr, "peak_refresh_rate", prefs.getFloat("xpk", 0f));
+                    hzSel = null;
                     hzHint(0f);
                 }
             } catch (Throwable e) { }

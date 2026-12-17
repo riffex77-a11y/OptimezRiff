@@ -1,6 +1,13 @@
 Game lobby dan monitor performa untuk Android.
 
-# DragonRiff v2.17.6
+# DragonRiff v2.17.7
+
+## Baru di 2.17.8
+- **Game Space, slider kecerahan dan suara**: angka persen kini terlihat saat digeser (sebelumnya terpotong di atas tampilan). Angka muncul di gelembung di atas penggeser dan bertahan 1 detik setelah dilepas.
+
+## Baru di 2.17.7
+- **Game Space, Refresh Rate**: tile tidak lagi macet di "Auto". Pilihan terakhir diingat selama sesi, jadi siklus Auto, Maks, 60 Hz berjalan walau perangkat menimpa balik setelan refresh rate.
+- Versi build: versionName 2.17.7, versionCode 46.
 
 ## Baru di 2.17.6
 - **FPS lebih stabil**: angka dirata-rata dari 3 pembacaan terakhir, tidak lagi melompat-lompat.
