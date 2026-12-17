@@ -1041,9 +1041,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean setHz(float min, float peak) {
             try {
                 if (!(min >= 0 && min <= 240 && peak >= 0 && peak <= 240)) return false;
-                Settings.System.putFloat(getContentResolver(), "min_refresh_rate", min);
-                Settings.System.putFloat(getContentResolver(), "peak_refresh_rate", peak);
-                return true;
+                ContentResolver cr = getContentResolver();
+                Settings.System.putFloat(cr, "min_refresh_rate", min);
+                Settings.System.putFloat(cr, "peak_refresh_rate", peak);
+                boolean ok = Math.abs(Settings.System.getFloat(cr, "min_refresh_rate", -1f) - min) < 0.5f
+                    && Math.abs(Settings.System.getFloat(cr, "peak_refresh_rate", -1f) - peak) < 0.5f;
+                if (!ok && Shell.ready()) {
+                    Shell.run(String.format(Locale.US, "settings put system min_refresh_rate %.1f; settings put system peak_refresh_rate %.1f", min, peak));
+                    ok = Math.abs(Settings.System.getFloat(cr, "min_refresh_rate", -1f) - min) < 0.5f
+                        && Math.abs(Settings.System.getFloat(cr, "peak_refresh_rate", -1f) - peak) < 0.5f;
+                }
+                return ok;
             } catch (Exception e) { return false; }
         }
 
@@ -1135,7 +1143,7 @@ public class MainActivity extends Activity {
         static final int M_CPU = 1, M_GPU = 2, M_RAM = 4, M_BAT = 8, M_TEMP = 16, M_FPS = 32, M_CLK = 64, M_PING = 128;
         int monMask = 125, monRam = 0, monX = 0, monY = 0;
         volatile int sGpu = -1, sFps = -1;
-        boolean fpsBusy = false;
+        volatile boolean fpsBusy = false;
         String fpsLayer = null, gpuPath = null;
         int gpuFail = 0;
 
@@ -1181,7 +1189,8 @@ public class MainActivity extends Activity {
                 if (prefs.getBoolean("x", false)) { try { releaseX(false); } catch (Throwable e) { } }
                 final ContentResolver scr = getContentResolver();
                 final NotificationManager snm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                new Thread(() -> restoreSession(scr, snm, false)).start();
+                final java.util.Map<String, String> orig0 = takeOrig();
+                new Thread(() -> restoreSession(scr, snm, false, orig0)).start();
             }
         }
 
@@ -1228,6 +1237,7 @@ public class MainActivity extends Activity {
         @Override public void onDestroy() {
             running = false;
             h.removeCallbacksAndMessages(null);
+            try { fgEx.shutdownNow(); fpsEx.shutdownNow(); } catch (Throwable e) { }
             hidePanel();
             removeMon();
             removeEditor();
@@ -1243,7 +1253,8 @@ public class MainActivity extends Activity {
             if (prefs.getBoolean("x", false)) { try { releaseX(false); } catch (Throwable e) { } }
             final ContentResolver rcr = getContentResolver();
             final NotificationManager rnm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            new Thread(() -> restoreSession(rcr, rnm, true)).start();
+            final java.util.Map<String, String> orig1 = takeOrig();
+            new Thread(() -> restoreSession(rcr, rnm, true, orig1)).start();
             super.onDestroy();
         }
 
@@ -1392,13 +1403,22 @@ public class MainActivity extends Activity {
                 }
                 path.close();
                 p.setStyle(Paint.Style.FILL);
-                p.setColor(0xEE0B0B10);
+                p.setShader(new LinearGradient(0, 0, 0, hh, 0xF0202029, 0xF00A0A0E, Shader.TileMode.CLAMP));
                 c.drawPath(path, p);
+                p.setShader(null);
+                // cahaya tepi lembut lalu garis aksen
                 p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(dn * 4f);
+                p.setColor((accent & 0x00FFFFFF) | 0x30000000);
+                c.drawPath(path, p);
                 p.setStrokeWidth(dn * 1.6f);
                 p.setColor(accent);
                 c.drawPath(path, p);
+                // batang aksen di sisi yang menempel ke tepi layar
                 p.setStyle(Paint.Style.FILL);
+                p.setColor(accent);
+                if (side == 0) c.drawRect(0, k * 0.5f, dn * 2.5f, hh - k * 0.5f, p);
+                else c.drawRect(w - dn * 2.5f, k * 0.5f, w, hh - k * 0.5f, p);
                 try {
                     if (markBm == null) markBm = BitmapFactory.decodeResource(getResources(), R.drawable.dr_mark);
                     if (markBm != null) {
@@ -1620,6 +1640,9 @@ public class MainActivity extends Activity {
         volatile boolean slowFg = false;
         String usageFg = null;
         volatile boolean fgBusy = false;
+        // satu thread bersama (bukan thread baru tiap 0,6 detik) agar hemat CPU dan baterai saat bermain
+        final java.util.concurrent.ExecutorService fgEx = java.util.concurrent.Executors.newSingleThreadExecutor();
+        final java.util.concurrent.ExecutorService fpsEx = java.util.concurrent.Executors.newSingleThreadExecutor();
 
         static boolean usageOk(Context c) {
             try {
@@ -1669,13 +1692,15 @@ public class MainActivity extends Activity {
         void checkFg() {
             if (fgBusy) return;
             fgBusy = true;
-            new Thread(() -> {
-                String fg = null;
-                try { fg = foregroundPkg(); } catch (Throwable e) { }
-                final String f = fg;
-                fgBusy = false;
-                h.post(() -> onFg(f));
-            }).start();
+            try {
+                fgEx.execute(() -> {
+                    String fg = null;
+                    try { fg = foregroundPkg(); } catch (Throwable e) { }
+                    final String f = fg;
+                    fgBusy = false;
+                    h.post(() -> onFg(f));
+                });
+            } catch (Throwable e) { fgBusy = false; }
         }
 
         String foregroundPkg() {
@@ -1794,16 +1819,30 @@ public class MainActivity extends Activity {
             }
         }
 
-        void restoreSession(ContentResolver cr, NotificationManager nm, boolean full) {
+        // Ambil semua catatan setelan asli (o_*) dan hapus dari prefs SEKARANG (di thread pemanggil),
+        // sehingga pemulihan yang berjalan di latar tidak menghapus catatan milik sesi baru.
+        java.util.Map<String, String> takeOrig() {
+            java.util.Map<String, String> m = new java.util.HashMap<>();
+            SharedPreferences.Editor ed = prefs.edit();
+            for (java.util.Map.Entry<String, ?> en : prefs.getAll().entrySet()) {
+                if (en.getKey().startsWith("o_")) { m.put(en.getKey(), String.valueOf(en.getValue())); ed.remove(en.getKey()); }
+            }
+            ed.apply();
+            return m;
+        }
+
+        static String og(java.util.Map<String, String> o, String k, String d) { String v = o.get(k); return v == null ? d : v; }
+
+        void restoreSession(ContentResolver cr, NotificationManager nm, boolean full, final java.util.Map<String, String> o) {
             try {
-                if (prefs.contains("o_hzmn") && canWrite()) {
-                    Settings.System.putFloat(cr, "min_refresh_rate", Float.parseFloat(prefs.getString("o_hzmn", "0")));
-                    Settings.System.putFloat(cr, "peak_refresh_rate", Float.parseFloat(prefs.getString("o_hzpk", "0")));
+                if (o.containsKey("o_hzmn") && canWrite()) {
+                    Settings.System.putFloat(cr, "min_refresh_rate", Float.parseFloat(og(o, "o_hzmn", "0")));
+                    Settings.System.putFloat(cr, "peak_refresh_rate", Float.parseFloat(og(o, "o_hzpk", "0")));
                 }
             } catch (Throwable e) { }
             try {
-                if (prefs.contains("o_dnsm")) {
-                    String m = prefs.getString("o_dnsm", ""), sp = prefs.getString("o_dnss", "");
+                if (o.containsKey("o_dnsm")) {
+                    String m = og(o, "o_dnsm", ""), sp = og(o, "o_dnss", "");
                     if (m.isEmpty()) m = "opportunistic";
                     if (!m.matches("[a-z_]+")) m = "opportunistic";
                     boolean ok = false;
@@ -1818,34 +1857,34 @@ public class MainActivity extends Activity {
                 }
             } catch (Throwable e) { }
             try {
-                if (prefs.contains("o_rot") && canWrite())
-                    Settings.System.putInt(cr, Settings.System.ACCELEROMETER_ROTATION, Integer.parseInt(prefs.getString("o_rot", "1")));
+                if (o.containsKey("o_rot") && canWrite())
+                    Settings.System.putInt(cr, Settings.System.ACCELEROMETER_ROTATION, Integer.parseInt(og(o, "o_rot", "1")));
             } catch (Throwable e) { }
             try {
-                if (prefs.contains("o_dnd") && nm != null && nm.isNotificationPolicyAccessGranted())
-                    setDndVerified(nm, Integer.parseInt(prefs.getString("o_dnd", "1")));
+                if (o.containsKey("o_dnd") && nm != null && nm.isNotificationPolicyAccessGranted())
+                    setDndVerified(nm, Integer.parseInt(og(o, "o_dnd", "1")));
             } catch (Throwable e) { }
             try {
-                if (prefs.contains("o_lp")) {
-                    int v = Integer.parseInt(prefs.getString("o_lp", "400"));
+                if (o.containsKey("o_lp")) {
+                    int v = Integer.parseInt(og(o, "o_lp", "400"));
                     boolean ok = false;
                     try { ok = Settings.Secure.putInt(cr, "long_press_timeout", v); } catch (Throwable e) { }
                     if (!ok && Shell.ready()) Shell.run("settings put secure long_press_timeout " + v);
                 }
             } catch (Throwable e) { }
             try {
-                if (prefs.contains("o_tp")) {
-                    int v = Integer.parseInt(prefs.getString("o_tp", "0"));
+                if (o.containsKey("o_tp")) {
+                    int v = Integer.parseInt(og(o, "o_tp", "0"));
                     boolean ok = false;
                     try { if (canWrite()) { Settings.System.putInt(cr, "show_touches", v); ok = true; } } catch (Throwable e) { }
                     if (!ok && Shell.ready()) Shell.run("settings put system show_touches " + v);
                 }
             } catch (Throwable e) { }
             try {
-                if (prefs.contains("o_vol")) {
+                if (o.containsKey("o_vol")) {
                     AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
                     int mx = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-                    am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(0, Math.min(mx, Integer.parseInt(prefs.getString("o_vol", "0")))), 0);
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(0, Math.min(mx, Integer.parseInt(og(o, "o_vol", "0")))), 0);
                 }
             } catch (Throwable e) { }
             // setelan sisi aplikasi (profil game / Mode X di Lobi): kembalikan ke kondisi sebelum game dibuka,
@@ -1864,8 +1903,6 @@ public class MainActivity extends Activity {
                 try { if (pkg != null && !pkg.isEmpty() && Shell.ready()) Shell.run("cmd game reset " + pkg); } catch (Throwable e) { }
                 prefs.edit().remove("a_snap").remove("a_dnd").remove("a_hzmn").remove("a_hzpk").apply();
             }
-            prefs.edit().remove("o_hzmn").remove("o_hzpk").remove("o_dnsm").remove("o_dnss").remove("o_rot")
-                .remove("o_dnd").remove("o_lp").remove("o_tp").remove("o_vol").apply();
         }
 
         // Game Space ditutup: kembalikan mode kecerahan (otomatis/manual) seperti sebelum sesi, termasuk bila Kunci Kecerahan aktif
@@ -2367,16 +2404,41 @@ public class MainActivity extends Activity {
                 path.reset();
                 path.moveTo(k, 0); path.lineTo(w - k, 0); path.lineTo(w, k); path.lineTo(w, hh); path.lineTo(0, hh); path.lineTo(0, k);
                 path.close();
+                // badan: gradasi gelap dari atas ke bawah
                 p.setStyle(Paint.Style.FILL);
-                p.setColor(0xF2101015);
+                p.setShader(new LinearGradient(0, 0, 0, hh, 0xF71C1C25, 0xF70A0A0F, Shader.TileMode.CLAMP));
                 c.drawPath(path, p);
+                p.setShader(null);
+                c.save();
+                c.clipPath(path);
+                // arsiran diagonal halus
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dn * 1f); p.setColor(0x09FFFFFF);
+                for (float xx = -hh; xx < w; xx += dn * 10) c.drawLine(xx, hh, xx + hh, 0, p);
+                // cahaya aksen dari atas
+                p.setStyle(Paint.Style.FILL);
+                p.setShader(new LinearGradient(0, 0, 0, dn * 46, al(accent, 0x3A), al(accent, 0), Shader.TileMode.CLAMP));
+                c.drawRect(0, 0, w, dn * 46, p);
+                p.setShader(null);
+                c.restore();
+                // tepi
                 p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(dn * 1.5f);
-                p.setColor((accent & 0x00FFFFFF) | 0xAA000000);
+                p.setStrokeWidth(dn * 1.3f);
+                p.setColor(al(accent, 0x99));
                 c.drawPath(path, p);
+                // garis aksen atas (memudar ke ujung)
                 p.setStyle(Paint.Style.FILL);
-                p.setColor(accent);
+                p.setShader(new LinearGradient(k, 0, w - k, 0,
+                    new int[]{al(accent, 0x00), accent, accent, al(accent, 0x00)}, new float[]{0f, 0.25f, 0.75f, 1f}, Shader.TileMode.CLAMP));
+                c.drawRect(k, 0, w - k, dn * 2.5f, p);
+                // garis aksen bawah (memudar ke kanan)
+                p.setShader(new LinearGradient(0, 0, w, 0, accent, al(accent, 0x22), Shader.TileMode.CLAMP));
                 c.drawRect(0, hh - dn * 3, w, hh, p);
+                p.setShader(null);
+                // siku sudut bawah
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dn * 1.6f); p.setColor(0x88FFFFFF);
+                float t = dn * 9, m = dn * 5;
+                c.drawLine(m, hh - dn * 8 - t, m, hh - dn * 8, p); c.drawLine(m, hh - dn * 8, m + t, hh - dn * 8, p);
+                c.drawLine(w - m, hh - dn * 8 - t, w - m, hh - dn * 8, p); c.drawLine(w - m, hh - dn * 8, w - m - t, hh - dn * 8, p);
             }
         }
 
@@ -2398,22 +2460,41 @@ public class MainActivity extends Activity {
 
             void set(boolean o, String s) { on = o; sub = s == null ? "" : s; invalidate(); }
 
-            @Override public void setPressed(boolean pr) { super.setPressed(pr); setAlpha(pr ? 0.65f : 1f); }
+            @Override public void setPressed(boolean pr) { super.setPressed(pr); setAlpha(pr ? 0.8f : 1f); setScaleX(pr ? 0.95f : 1f); setScaleY(pr ? 0.95f : 1f); }
 
             @Override protected void onDraw(Canvas c) {
                 float w = getWidth(), hh = getHeight(), k = dn * 7;
                 path.reset();
                 path.moveTo(k, 0); path.lineTo(w, 0); path.lineTo(w, hh - k); path.lineTo(w - k, hh); path.lineTo(0, hh); path.lineTo(0, k);
                 path.close();
+                boolean act = id == BOOST || id == SHOT || id == EXIT; // tile aksi (tanpa status nyala/mati)
+                boolean ex = id == EXIT;
+                int edge = ex ? 0xFFFF4D5E : accent;
                 bg.setStyle(Paint.Style.FILL);
-                bg.setColor(on ? ((accent & 0x00FFFFFF) | 0x44000000) : 0xFF18181E);
+                bg.setShader(new LinearGradient(0, 0, 0, hh,
+                    on ? al(accent, 0x70) : (ex ? 0xFF2A161B : 0xFF22222B),
+                    on ? al(accent, 0x1C) : (ex ? 0xFF170D10 : 0xFF14141A), Shader.TileMode.CLAMP));
                 c.drawPath(path, bg);
+                bg.setShader(null);
                 bg.setStyle(Paint.Style.STROKE);
-                bg.setStrokeWidth(dn * 1.2f);
-                bg.setColor(on ? accent : 0x22FFFFFF);
+                bg.setStrokeWidth(dn * (on ? 1.5f : 1.1f));
+                bg.setColor(on ? accent : (ex ? 0x66FF4D5E : 0x2EFFFFFF));
                 c.drawPath(path, bg);
+                // penanda aksen di tepi atas
+                bg.setStyle(Paint.Style.FILL);
+                bg.setColor(on || ex ? edge : 0x40FFFFFF);
+                c.drawRect(k, 0, k + dn * 16, dn * 2.2f, bg);
+                // lampu status (hanya tile yang punya status)
+                if (!act) {
+                    float lx = w - dn * 9, ly = dn * 9;
+                    if (on) { bg.setColor(al(accent, 0x40)); c.drawCircle(lx, ly, dn * 5f, bg); }
+                    bg.setColor(on ? accent : 0x44FFFFFF);
+                    c.drawCircle(lx, ly, dn * 2.3f, bg);
+                }
+                // halo di belakang ikon
+                if (on) { bg.setColor(al(accent, 0x2A)); c.drawCircle(w / 2f, hh * 0.30f, dn * 16, bg); }
 
-                icon(c, id, w / 2f, hh * 0.30f, dn * 22, on ? 0xFFFFFFFF : 0xFFC9CEDB);
+                icon(c, id, w / 2f, hh * 0.30f, dn * 22, ex ? 0xFFFF8A94 : (on ? 0xFFFFFFFF : 0xFFC9CEDB));
 
                 float ts = dn * 10.5f;
                 tp.setTextSize(ts);
@@ -3067,14 +3148,16 @@ public class MainActivity extends Activity {
             if (!Shell.ready() || pkg == null || pkg.isEmpty()) { sFps = -1; return; }
             if (fpsBusy) return;
             fpsBusy = true;
-            new Thread(() -> {
-                try {
-                    int v = readFps();
-                    if (v > 0) { sFps = v; fpsMiss = 0; }
-                    else if (++fpsMiss >= 4) sFps = -1; // bertahan di angka terakhir beberapa detik, bukan langsung "—"
-                } catch (Throwable e) { if (++fpsMiss >= 4) sFps = -1; }
-                fpsBusy = false;
-            }).start();
+            try {
+                fpsEx.execute(() -> {
+                    try {
+                        int v = readFps();
+                        if (v > 0) { sFps = v; fpsMiss = 0; }
+                        else if (++fpsMiss >= 4) sFps = -1; // bertahan di angka terakhir beberapa detik, bukan langsung "—"
+                    } catch (Throwable e) { if (++fpsMiss >= 4) sFps = -1; }
+                    fpsBusy = false;
+                });
+            } catch (Throwable e) { fpsBusy = false; }
         }
 
         // daftar layer milik game, urut dari yang paling mungkin: SurfaceView BLAST, SurfaceView, lainnya

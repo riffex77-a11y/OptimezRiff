@@ -1,8 +1,20 @@
 Game lobby dan monitor performa untuk Android.
 
+# DragonRiff v2.17.2
+
+## Baru di 2.17.2 (fokus Game Space)
+- **Perbaikan bug pemulihan setelan**: saat Game Space ditutup, proses pemulihan (Jangan Ganggu, refresh rate, DNS, rotasi, respons sentuh, tampilan ketukan, volume) berjalan di latar dan di akhir menghapus semua catatan setelan asli. Bila kamu membuka game lagi dengan cepat, catatan milik sesi baru ikut terhapus sehingga setelanmu tidak bisa dipulihkan. Kini catatan diambil dan dihapus lebih dulu (sinkron), lalu pemulihan memakai salinannya, jadi sesi baru aman.
+- **Lebih hemat CPU dan baterai saat bermain**: pengawas keluar-game (tiap 0,6 dtk) dan pembaca FPS (tiap 1 dtk) sebelumnya membuat thread baru setiap kali jalan. Kini masing-masing memakai satu thread bersama yang dihentikan saat Game Space ditutup.
+- **Tampilan Game Space dipercantik** (panel potret dan tombol pemicu):
+  - Kartu panel: latar bergradasi dengan arsiran halus, cahaya aksen dari atas, garis aksen atas yang memudar di ujung, garis bawah bergradasi, dan siku di sudut bawah.
+  - Tile: latar bergradasi, penanda aksen di tepi atas, lampu status kecil di pojok kanan atas (nyala bila aktif), halo di belakang ikon saat aktif, dan efek mengecil saat ditekan. Tile **Hilangkan Game Space** diberi nuansa merah supaya jelas berbeda dari tile lain.
+  - Tombol pemicu di tepi layar: latar bergradasi, cahaya tepi lembut, dan batang aksen di sisi yang menempel ke tepi layar.
+- Versi build: versionName 2.17.2, versionCode 41.
+
 # DragonRiff v2.17.1
 
 ## Baru di 2.17.1
+- **Audit proyek**: versi build disamakan (versionName 2.17.1, versionCode 40, sebelumnya masih 2.17.0), `AndroidManifest.xml` kini memakai `data_extraction_rules.xml` yang selama ini hanya ada sebagai berkas, dan setelan refresh rate dari lobi kini diperiksa ulang (dicoba lewat Shizuku bila ditolak).
 - **Tombol "Tutup Game Space" menjadi "Hilangkan Game Space"** (fiturnya tetap ada, hanya namanya yang berubah, di layout lanskap dan potret).
 - **Batang monitor meniru acuan (diukur dari screenshot)**: tinggi batang 5,56% sisi pendek layar, hitam transparan sudut membulat tanpa garis tepi, ikon beige (CPU bergaris putus-putus, RAM chip terisi, baterai tegak dengan isi sesuai level, termometer berskala, lapisan FPS, jam), angka tebal condensed. Gagang: persegi merah bata bertepi merah muda dengan ikon empat panah berkepala segitiga, sama tinggi dengan batang.
 - **Saklar monitor sama dengan saklar crosshair**: blok bersudut potong dengan tiga lampu miring dan tulisan ON/OFF.
