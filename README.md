@@ -1,6 +1,11 @@
 Game lobby dan monitor performa untuk Android.
 
-# DragonRiff v2.17.2
+# DragonRiff v2.17.3
+
+## Baru di 2.17.3
+- **FPS di Android 16**: bila `dumpsys SurfaceFlinger --latency` kosong (layer BLAST), FPS kini dihitung dari TimeStats SurfaceFlinger (selisih `totalFrames`).
+- **GPU MediaTek (mt6878)**: ditambah jalur `ged/parameters/gpu_loading` dan `13000000.mali/cur_freq`; diagnosa kini memuat isi devfreq mali dan TimeStats.
+- Versi build: versionName 2.17.3, versionCode 42.
 
 ## Baru di 2.17.2 (fokus Game Space)
 - **Perbaikan bug pemulihan setelan**: saat Game Space ditutup, proses pemulihan (Jangan Ganggu, refresh rate, DNS, rotasi, respons sentuh, tampilan ketukan, volume) berjalan di latar dan di akhir menghapus semua catatan setelan asli. Bila kamu membuka game lagi dengan cepat, catatan milik sesi baru ikut terhapus sehingga setelanmu tidak bisa dipulihkan. Kini catatan diambil dan dihapus lebih dulu (sinkron), lalu pemulihan memakai salinannya, jadi sesi baru aman.

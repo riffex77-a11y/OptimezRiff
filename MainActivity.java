@@ -3287,7 +3287,65 @@ public class MainActivity extends Activity {
             return fps > 0 && fps <= 244 ? fps : -1;
         }
 
+        // --- FPS lewat TimeStats SurfaceFlinger (cadangan untuk Android 14+/16 saat --latency kosong) ---
+        int fpsMode = 0;            // 0 = belum tahu, 1 = --latency jalan, 2 = TimeStats jalan
+        boolean tsEnabled = false;
+        long tsLastT = 0;
+        final java.util.HashMap<String, Long> tsLast = new java.util.HashMap<>();
+
+        int readFpsTimeStats() {
+            if (!tsEnabled) {
+                Shell.run("dumpsys SurfaceFlinger --timestats -enable");
+                tsEnabled = true;
+            }
+            String out = Shell.run("dumpsys SurfaceFlinger --timestats -dump").out;
+            long now = System.nanoTime();
+            java.util.HashMap<String, Long> cur = new java.util.HashMap<>();
+            String name = null;
+            for (String ln : out.split("\n")) {
+                ln = ln.trim();
+                if (ln.startsWith("layerName")) {
+                    int eq = ln.indexOf('=');
+                    name = eq >= 0 ? ln.substring(eq + 1).trim() : null;
+                } else if (name != null && ln.startsWith("totalFrames")) {
+                    int eq = ln.indexOf('=');
+                    if (eq >= 0 && name.contains(pkg)) {
+                        try { cur.put(name, Long.parseLong(ln.substring(eq + 1).trim())); } catch (Exception e) { }
+                    }
+                    name = null;
+                }
+            }
+            int fps = -1;
+            if (tsLastT > 0 && now > tsLastT) {
+                long best = 0;
+                for (java.util.Map.Entry<String, Long> en : cur.entrySet()) {
+                    Long prev = tsLast.get(en.getKey());
+                    if (prev == null) continue;
+                    long d = en.getValue() - prev;
+                    if (d > best) best = d;      // layer yang paling aktif = layer render game
+                }
+                if (best > 0) {
+                    int f = Math.round(best * 1e9f / (now - tsLastT));
+                    if (f > 0 && f <= 244) fps = f;
+                }
+            }
+            tsLast.clear(); tsLast.putAll(cur); tsLastT = now;
+            return fps;
+        }
+
         int readFps() {
+            if (fpsMode != 2) {
+                int v = readFpsLatency();
+                if (v > 0) { fpsMode = 1; return v; }
+            }
+            if (fpsMode != 1) {
+                int v = readFpsTimeStats();
+                if (v > 0) { fpsMode = 2; return v; }
+            }
+            return -1;
+        }
+
+        int readFpsLatency() {
             if (fpsLayer != null) {
                 int v = fpsOf(fpsLayer);
                 if (v > 0) return v;
@@ -3312,9 +3370,11 @@ public class MainActivity extends Activity {
             "/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage", "/sys/class/kgsl/kgsl-3d0/devfreq/gpu_load",
             "/sys/kernel/gpu/gpu_busy", "/sys/class/misc/mali0/device/utilization", "/sys/devices/platform/mali/utilization",
             "/sys/class/kgsl/kgsl-3d0/gpubusy", "/sys/kernel/ged/hal/gpu_utilization", "/proc/mali/utilization",
-            "/sys/class/devfreq/*mali*/load", "/sys/class/devfreq/*gpu*/load", "/sys/devices/platform/*mali*/utilization"};
+            "/sys/class/devfreq/*mali*/load", "/sys/class/devfreq/*gpu*/load", "/sys/devices/platform/*mali*/utilization",
+            "/sys/module/ged/parameters/gpu_loading"};
         // cadangan bila beban GPU tidak bisa dibaca (mis. MediaTek: jalur ged ditolak SELinux): frekuensi GPU saat ini
-        static final String[] GPU_FREQ = {"/sys/class/devfreq/*mali*/cur_freq", "/sys/class/devfreq/*gpu*/cur_freq", "/sys/kernel/gpu/gpu_clock"};
+        static final String[] GPU_FREQ = {"/sys/class/devfreq/*mali*/cur_freq", "/sys/class/devfreq/*gpu*/cur_freq", "/sys/kernel/gpu/gpu_clock",
+            "/sys/devices/platform/13000000.mali/devfreq/13000000.mali/cur_freq", "/sys/class/devfreq/13000000.mali/cur_freq"};
 
         int readGpu() {
             if (gpuPath == null && (gpuFail++ % 15) != 0) return -1;
@@ -3371,7 +3431,7 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 StringBuilder sb = new StringBuilder();
                 boolean sh = Shell.ready();
-                sb.append("DragonRiff diagnosa GPU/FPS (v2.17.2)\n");
+                sb.append("DragonRiff diagnosa GPU/FPS (v2.17.3)\n");
                 sb.append("Perangkat: ").append(Build.MANUFACTURER).append(" ").append(Build.MODEL)
                     .append(" | board ").append(Build.BOARD).append(" | hw ").append(Build.HARDWARE)
                     .append(" | Android ").append(Build.VERSION.RELEASE).append(" (SDK ").append(Build.VERSION.SDK_INT).append(")\n");
@@ -3397,6 +3457,12 @@ public class MainActivity extends Activity {
                                 sb.append(Shell.run("dumpsys SurfaceFlinger --latency '" + bare.replace("'", "") + "' 2>&1 | head -n 5").out.trim()).append("\n");
                             }
                         }
+                        sb.append("\n== timestats (fps cadangan) ==\n");
+                        Shell.run("dumpsys SurfaceFlinger --timestats -enable");
+                        sb.append(Shell.run("dumpsys SurfaceFlinger --timestats -dump 2>&1 | grep -i -B1 -A6 '" + gp + "' | head -n 30").out.trim()).append("\n");
+                        sb.append("\n== devfreq mali ==\n");
+                        sb.append(Shell.run("ls -la /sys/class/devfreq/ /sys/class/devfreq/13000000.mali/ 2>&1 | head -n 30").out.trim()).append("\n");
+                        sb.append(Shell.run("cat /sys/class/devfreq/13000000.mali/cur_freq /sys/class/devfreq/13000000.mali/available_frequencies 2>&1 | head -c 200").out.trim()).append("\n");
                         sb.append("\n== jalur GPU ==\n");
                         java.util.List<String> allp = new java.util.ArrayList<>(java.util.Arrays.asList(GPU_PATHS));
                         allp.addAll(java.util.Arrays.asList(GPU_FREQ));
@@ -3748,7 +3814,7 @@ public class MainActivity extends Activity {
                     if (id == M_RAM && x >= 104 && x <= 224) { monRam = x < 164 ? 0 : 1; }
                     else {
                         monMask ^= id;
-                        if (id == M_FPS) { fpsLayer = null; sFps = -1; }
+                        if (id == M_FPS) { fpsLayer = null; sFps = -1; fpsMode = 0; tsEnabled = false; tsLastT = 0; tsLast.clear(); }
                         if (id == M_GPU && (monMask & M_GPU) != 0) { gpuFail = 0; sGpu = -1; }
                         if (monOn && mon != null) { relayoutMon(true); if (id == M_PING || id == M_GPU) startTick(); }
                     }
