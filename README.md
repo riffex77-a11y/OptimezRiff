@@ -1,6 +1,12 @@
 Game lobby dan monitor performa untuk Android.
 
-# DragonRiff v2.17.3
+# DragonRiff v2.17.4
+
+## Baru di 2.17.4
+- **GPU**: bila semua jalur sysfs ditolak SELinux (mis. MediaTek mt6878 lewat Shizuku ADB), tampil "N/A" alih-alih "—".
+- **FPS**: TimeStats diaktifkan ulang otomatis bila layer game belum tercatat; pesan galat lebih jelas.
+- **Diagnosa**: memuat dua sampel TimeStats (jeda 4 detik) dan `--frametimeline` untuk memeriksa pertumbuhan frame.
+- Versi build: versionName 2.17.4, versionCode 43.
 
 ## Baru di 2.17.3
 - **FPS di Android 16**: bila `dumpsys SurfaceFlinger --latency` kosong (layer BLAST), FPS kini dihitung dari TimeStats SurfaceFlinger (selisih `totalFrames`).

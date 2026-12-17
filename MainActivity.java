@@ -1165,6 +1165,7 @@ public class MainActivity extends Activity {
         volatile boolean fpsBusy = false;
         String fpsLayer = null, gpuPath = null;
         int gpuFail = 0;
+        volatile boolean gpuNA = false; // semua jalur GPU ditolak (mis. SELinux MediaTek): tampil "N/A"
         volatile boolean gpuFreq = false; // true: sGpu berisi frekuensi (MHz), bukan persen beban
 
         CrossView cross;
@@ -3221,7 +3222,7 @@ public class MainActivity extends Activity {
                         int v = readFps();
                         if (v > 0) { sFps = v; fpsMiss = 0; }
                         else if (++fpsMiss >= 4) sFps = -1; // bertahan di angka terakhir beberapa detik, bukan langsung "—"
-                        if (fpsMiss == 10) toast("FPS tidak terbaca: layer game tidak ditemukan di SurfaceFlinger");
+                        if (fpsMiss == 10) toast("FPS tidak terbaca: pastikan game sedang berjalan di layar (bukan background)");
                     } catch (Throwable e) { if (++fpsMiss >= 4) sFps = -1; }
                     fpsBusy = false;
                 });
@@ -3290,6 +3291,7 @@ public class MainActivity extends Activity {
         // --- FPS lewat TimeStats SurfaceFlinger (cadangan untuk Android 14+/16 saat --latency kosong) ---
         int fpsMode = 0;            // 0 = belum tahu, 1 = --latency jalan, 2 = TimeStats jalan
         boolean tsEnabled = false;
+        int tsEmpty = 0;
         long tsLastT = 0;
         final java.util.HashMap<String, Long> tsLast = new java.util.HashMap<>();
 
@@ -3315,6 +3317,8 @@ public class MainActivity extends Activity {
                     name = null;
                 }
             }
+            if (cur.isEmpty() && ++tsEmpty >= 5) { tsEnabled = false; tsEmpty = 0; } // layer belum tercatat: aktifkan ulang
+            else if (!cur.isEmpty()) tsEmpty = 0;
             int fps = -1;
             if (tsLastT > 0 && now > tsLastT) {
                 long best = 0;
@@ -3403,7 +3407,7 @@ public class MainActivity extends Activity {
                     }
                     if (n <= 0) continue;
                     long mhz = n >= 1000000L ? n / 1000000L : (n >= 10000L ? n / 1000L : n); // Hz, kHz, atau MHz
-                    gpuPath = pth; gpuFail = 0; gpuFreq = true;
+                    gpuPath = pth; gpuFail = 0; gpuFreq = true; gpuNA = false;
                     return (int) Math.min(9999, mhz);
                 }
                 if (pth.endsWith("/gpubusy")) {
@@ -3412,15 +3416,16 @@ public class MainActivity extends Activity {
                         long bz = Long.parseLong(pr[0]), tt = Long.parseLong(pr[1]);
                         v = tt > 0 ? (int) (bz * 100 / tt) : 0;
                     } catch (Throwable e) { v = -1; }
-                    if (v >= 0) { gpuPath = pth; gpuFail = 0; gpuFreq = false; return Math.min(100, v); }
+                    if (v >= 0) { gpuPath = pth; gpuFail = 0; gpuFreq = false; gpuNA = false; return Math.min(100, v); }
                     continue;
                 }
                 for (int i = 0; i < s.length(); i++) {
                     char ch = s.charAt(i);
                     if (ch >= '0' && ch <= '9') { v = 0; while (i < s.length() && s.charAt(i) >= '0' && s.charAt(i) <= '9') { v = v * 10 + (s.charAt(i) - '0'); i++; } break; }
                 }
-                if (v >= 0) { gpuPath = pth; gpuFail = 0; gpuFreq = false; return Math.min(100, v); }
+                if (v >= 0) { gpuPath = pth; gpuFail = 0; gpuFreq = false; gpuNA = false; return Math.min(100, v); }
             }
+            gpuNA = Shell.ready(); // semua jalur dicoba dan gagal
             return -1;
         }
 
@@ -3431,7 +3436,7 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 StringBuilder sb = new StringBuilder();
                 boolean sh = Shell.ready();
-                sb.append("DragonRiff diagnosa GPU/FPS (v2.17.3)\n");
+                sb.append("DragonRiff diagnosa GPU/FPS (v2.17.4)\n");
                 sb.append("Perangkat: ").append(Build.MANUFACTURER).append(" ").append(Build.MODEL)
                     .append(" | board ").append(Build.BOARD).append(" | hw ").append(Build.HARDWARE)
                     .append(" | Android ").append(Build.VERSION.RELEASE).append(" (SDK ").append(Build.VERSION.SDK_INT).append(")\n");
@@ -3460,6 +3465,13 @@ public class MainActivity extends Activity {
                         sb.append("\n== timestats (fps cadangan) ==\n");
                         Shell.run("dumpsys SurfaceFlinger --timestats -enable");
                         sb.append(Shell.run("dumpsys SurfaceFlinger --timestats -dump 2>&1 | grep -i -B1 -A6 '" + gp + "' | head -n 30").out.trim()).append("\n");
+                        sb.append("\n== timestats 2 sampel (jeda 4 dtk) ==\n");
+                        String tsCmd = "dumpsys SurfaceFlinger --timestats -dump 2>&1 | grep -E 'layerName|totalFrames' | grep -A1 '" + gp + "' | head -n 12";
+                        sb.append(Shell.run(tsCmd).out.trim()).append("\n--\n");
+                        try { Thread.sleep(4000); } catch (Throwable e) { }
+                        sb.append(Shell.run(tsCmd).out.trim()).append("\n");
+                        sb.append("\n== frametimeline ==\n");
+                        sb.append(Shell.run("dumpsys SurfaceFlinger --frametimeline 2>&1 | grep -i '" + gp + "' | head -n 8").out.trim()).append("\n");
                         sb.append("\n== devfreq mali ==\n");
                         sb.append(Shell.run("ls -la /sys/class/devfreq/ /sys/class/devfreq/13000000.mali/ 2>&1 | head -n 30").out.trim()).append("\n");
                         sb.append(Shell.run("cat /sys/class/devfreq/13000000.mali/cur_freq /sys/class/devfreq/13000000.mali/available_frequencies 2>&1 | head -c 200").out.trim()).append("\n");
@@ -3525,7 +3537,7 @@ public class MainActivity extends Activity {
             String val(int id) {
                 switch (id) {
                     case M_CPU: return sCpu >= 0 ? sCpu + " %" : "— %";
-                    case M_GPU: return sGpu >= 0 ? sGpu + (gpuFreq ? " MHz" : " %") : (gpuFreq ? "— MHz" : "— %");
+                    case M_GPU: return sGpu >= 0 ? sGpu + (gpuFreq ? " MHz" : " %") : (gpuNA ? "N/A" : (gpuFreq ? "— MHz" : "— %"));
                     case M_RAM: return (monRam == 0 ? sRam : 100 - sRam) + " %";
                     case M_BAT: return sBat + " %";
                     case M_TEMP: return Math.round(sTemp) + " °C";
@@ -3815,7 +3827,7 @@ public class MainActivity extends Activity {
                     else {
                         monMask ^= id;
                         if (id == M_FPS) { fpsLayer = null; sFps = -1; fpsMode = 0; tsEnabled = false; tsLastT = 0; tsLast.clear(); }
-                        if (id == M_GPU && (monMask & M_GPU) != 0) { gpuFail = 0; sGpu = -1; }
+                        if (id == M_GPU && (monMask & M_GPU) != 0) { gpuFail = 0; sGpu = -1; gpuNA = false; }
                         if (monOn && mon != null) { relayoutMon(true); if (id == M_PING || id == M_GPU) startTick(); }
                     }
                     if (mon != null) mon.invalidate();
