@@ -1142,7 +1142,7 @@ public class MainActivity extends Activity {
         CrossView cross;
         WindowManager.LayoutParams clp;
         int crossStyle = 0;
-        static final int[] XH_COL = {0xFFFFFFFF, 0xFFFF1A1A, 0xFFFF8A00, 0xFFFFC21A, 0xFF22E06B, 0xFF22D3FF};
+        static final int[] XH_COL = {0xFFE6E6E6, 0xFFD62828, 0xFFE07A12, 0xFFD9AE1E, 0xFF2BB65A, 0xFF28AFCF};
         static final String[] XH_COLN = {"Putih", "Merah", "Oranye", "Kuning", "Hijau", "Cyan"};
         int crossCol = 1;
         // pengaturan editor crosshair
@@ -2590,6 +2590,14 @@ public class MainActivity extends Activity {
                 ContentResolver cr = getContentResolver();
                 Settings.System.putFloat(cr, "min_refresh_rate", a);
                 Settings.System.putFloat(cr, "peak_refresh_rate", b);
+                boolean ok = Math.abs(Settings.System.getFloat(cr, "min_refresh_rate", -1f) - a) < 0.5f
+                    && Math.abs(Settings.System.getFloat(cr, "peak_refresh_rate", -1f) - b) < 0.5f;
+                if (!ok && Shell.ready()) {
+                    Shell.run(String.format(Locale.US, "settings put system min_refresh_rate %.1f; settings put system peak_refresh_rate %.1f", a, b));
+                    ok = Math.abs(Settings.System.getFloat(cr, "min_refresh_rate", -1f) - a) < 0.5f
+                        && Math.abs(Settings.System.getFloat(cr, "peak_refresh_rate", -1f) - b) < 0.5f;
+                }
+                if (!ok) toast("Perangkat menolak mengubah refresh rate (setelan sistem ditimpa pabrikan)");
             } catch (Throwable e) { toast("Gagal mengubah refresh rate"); }
             hzHint(a >= mx - 1 ? mx : (b > 0 && b <= 61 ? 60f : 0f));
         }
@@ -2778,8 +2786,8 @@ public class MainActivity extends Activity {
                 WindowManager.LayoutParams lp = new WindowManager.LayoutParams(sz, sz, ot(),
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT);
-                lp.gravity = Gravity.CENTER;
-                lp.y = dp(40);
+                lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+                lp.y = dp(24);
                 lp.alpha = 0.8f;
                 cutout(lp);
                 wm.addView(ring, lp);
@@ -3053,44 +3061,78 @@ public class MainActivity extends Activity {
         };
 
         // FPS game: dibaca dari SurfaceFlinger lewat Shizuku. Tanpa Shizuku tampil "—".
+        int fpsMiss = 0;
+
         void readFpsAsync() {
             if (!Shell.ready() || pkg == null || pkg.isEmpty()) { sFps = -1; return; }
             if (fpsBusy) return;
             fpsBusy = true;
             new Thread(() -> {
-                try { sFps = readFps(); } catch (Throwable e) { sFps = -1; }
+                try {
+                    int v = readFps();
+                    if (v > 0) { sFps = v; fpsMiss = 0; }
+                    else if (++fpsMiss >= 4) sFps = -1; // bertahan di angka terakhir beberapa detik, bukan langsung "—"
+                } catch (Throwable e) { if (++fpsMiss >= 4) sFps = -1; }
                 fpsBusy = false;
             }).start();
         }
 
-        int readFps() {
-            if (fpsLayer == null) {
-                String out = Shell.run("dumpsys SurfaceFlinger --list").out;
-                String best = null;
-                for (String ln : out.split("\n")) {
-                    ln = ln.trim();
-                    if (ln.isEmpty() || !ln.contains(pkg)) continue;
-                    if (ln.startsWith("SurfaceView")) { if (best == null || (ln.contains("BLAST") && !best.contains("BLAST"))) best = ln; }
-                    else if (best == null) best = ln;
-                }
-                fpsLayer = best;
-                if (fpsLayer == null) return -1;
+        // daftar layer milik game, urut dari yang paling mungkin: SurfaceView BLAST, SurfaceView, lainnya
+        java.util.List<String> fpsCands() {
+            java.util.List<String> l1 = new java.util.ArrayList<>(), l2 = new java.util.ArrayList<>(), l3 = new java.util.ArrayList<>();
+            String out = Shell.run("dumpsys SurfaceFlinger --list").out;
+            for (String ln : out.split("\n")) {
+                ln = ln.trim();
+                if (ln.isEmpty() || !ln.contains(pkg)) continue;
+                if (ln.startsWith("SurfaceView") && ln.contains("BLAST")) l1.add(ln);
+                else if (ln.startsWith("SurfaceView")) l2.add(ln);
+                else l3.add(ln);
             }
-            String out = Shell.run("dumpsys SurfaceFlinger --latency '" + fpsLayer.replace("'", "") + "'").out;
+            l1.addAll(l2); l1.addAll(l3);
+            return l1;
+        }
+
+        // FPS satu layer dari riwayat waktu tampil (tidak bergantung pada jam perangkat)
+        int fpsOf(String layer) {
+            String out = Shell.run("dumpsys SurfaceFlinger --latency '" + layer.replace("'", "") + "'").out;
             String[] ls = out.split("\n");
-            if (ls.length < 3) { fpsLayer = null; return -1; }
-            long now = System.nanoTime();
+            if (ls.length < 4) return -1;
+            long[] ts = new long[ls.length];
             int n = 0;
             for (int i = 1; i < ls.length; i++) {
                 String[] c = ls[i].trim().split("\\s+");
                 if (c.length < 3) continue;
-                long t;
-                try { t = Long.parseLong(c[1]); } catch (Exception e) { continue; }
-                if (t <= 0 || t == Long.MAX_VALUE) continue;
-                if (t > now - 1000000000L && t <= now + 50000000L) n++;
+                long t = -1;
+                for (int col : new int[]{1, 2, 0}) {
+                    try { t = Long.parseLong(c[col]); } catch (Exception e) { t = -1; }
+                    if (t > 0 && t != Long.MAX_VALUE) break;
+                    t = -1;
+                }
+                if (t > 0) ts[n++] = t;
             }
-            if (n == 0) fpsLayer = null; // layer mungkin berganti, cari ulang
-            return n;
+            if (n < 4) return -1;
+            long mx = 0;
+            for (int i = 0; i < n; i++) mx = Math.max(mx, ts[i]);
+            long lo = Long.MAX_VALUE; int cnt = 0;
+            for (int i = 0; i < n; i++) if (ts[i] >= mx - 1000000000L) { cnt++; lo = Math.min(lo, ts[i]); }
+            if (cnt < 3 || mx <= lo) return -1;
+            int fps = Math.round((cnt - 1) * 1e9f / (mx - lo));
+            return fps > 0 && fps <= 244 ? fps : -1;
+        }
+
+        int readFps() {
+            if (fpsLayer != null) {
+                int v = fpsOf(fpsLayer);
+                if (v > 0) return v;
+                fpsLayer = null; // layer berganti, cari ulang
+            }
+            int tried = 0;
+            for (String l : fpsCands()) {
+                if (tried++ >= 5) break;
+                int v = fpsOf(l);
+                if (v > 0) { fpsLayer = l; return v; }
+            }
+            return -1;
         }
 
         static final String[] GPU_PATHS = {
@@ -3487,7 +3529,7 @@ public class MainActivity extends Activity {
 
         // bentuk crosshair: u = ukuran satuan (piksel per "dp" desain). Warna dan lebar garis diatur pemanggil.
         void shapeDraw(Canvas c, int s, float cx, float cy, float u, Paint p, boolean outline) {
-            float o = outline ? 0.9f : 0f;
+            float o = outline ? 0.25f : 0f;
             p.setStyle(Paint.Style.STROKE);
             switch (s) {
                 case 1:
@@ -3526,9 +3568,9 @@ public class MainActivity extends Activity {
                 float u = dn * xhSize / 100f;
                 int al = Math.round(255f * xhAlpha / 100f);
                 p.setStrokeCap(Paint.Cap.ROUND);
-                p.setColor((al << 24));
+                p.setColor(((al * 3 / 5) << 24));
                 float core = u * 1.7f * xhThick / 100f;
-                p.setStrokeWidth(core + u * 1.7f);
+                p.setStrokeWidth(core + u * 0.55f);
                 shapeDraw(c, crossStyle, cx, cy, u, p, true);
                 p.setColor((XH_COL[crossCol] & 0x00FFFFFF) | (al << 24));
                 p.setStrokeWidth(core);

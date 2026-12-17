@@ -8,6 +8,11 @@ Game lobby dan monitor performa untuk Android.
 - **Saklar monitor sama dengan saklar crosshair**: blok bersudut potong dengan tiga lampu miring dan tulisan ON/OFF.
 - **Editor crosshair**: logo DragonRiff di header, latar pekat (tidak tembus), tata letak dirapikan sehingga label WARNA, ALPHA, TEBAL, dan POSISI tidak lagi menimpa tombol atau pad.
 
+- **FPS tampil lagi**: pembacaan FPS diperkuat (mencoba beberapa layer game, menghitung dari riwayat waktu tampil, dan bertahan di angka terakhir beberapa detik, bukan langsung "—"). Tetap butuh Shizuku aktif.
+- **Crosshair**: warna dibuat lebih lembut dan tepi hitam dibuat jauh lebih tipis.
+- **Refresh rate**: hasil penulisan setelan diperiksa ulang, dicoba lewat Shizuku bila ditolak, dan muncul pemberitahuan bila perangkat menimpa setelannya.
+- **Cincin Boost Cepat** dipindah ke bagian bawah layar.
+
 # DragonRiff v2.17.0
 
 ## Baru di 2.17.0
