@@ -730,7 +730,7 @@ public class MainActivity extends Activity {
             long before = freeBytes();
             wipe(getCacheDir());
             wipe(getExternalCacheDir());
-            boolean sys = shzState() == 2 ? run("pm trim-caches 999G").rc == 0 : trimSystemCache();
+            boolean sys = shzState() == 2 ? Shell.runT("pm trim-caches 999G", 6000).rc == 0 : trimSystemCache();
             try { Thread.sleep(400); } catch (InterruptedException e) { }
             long freed = Math.max(0, freeBytes() - before);
             String d = freed > 1048576 ? (freed / 1048576) + " MB sampah dibersihkan" : "Sudah bersih";
@@ -742,7 +742,7 @@ public class MainActivity extends Activity {
 
         JSONObject bg() throws Exception {
             int n = killBg();
-            if (shzState() == 2) run("am kill-all");
+            if (shzState() == 2) Shell.runT("am kill-all", 4000);
             JSONObject o = st("opBg", true, n + " aplikasi latar ditutup");
             o.put("n", n);
             return o;
@@ -751,6 +751,7 @@ public class MainActivity extends Activity {
         String[] ANIM = {Settings.Global.WINDOW_ANIMATION_SCALE, Settings.Global.TRANSITION_ANIMATION_SCALE, Settings.Global.ANIMATOR_DURATION_SCALE};
 
         boolean putAnim(String k, float v) {
+            if (Settings.Global.getFloat(getContentResolver(), k, -1f) == v) return true;
             if (shzState() == 2) run("settings put global " + k + " " + v);
             else {
                 try { Settings.Global.putFloat(getContentResolver(), k, v); } catch (SecurityException e) { return false; }
@@ -760,10 +761,10 @@ public class MainActivity extends Activity {
 
         JSONObject anim() throws Exception {
             boolean ok = true;
-            for (String k : ANIM) {
-                remember("a_" + k, Settings.Global.getFloat(getContentResolver(), k, 1f));
-                ok &= putAnim(k, 0f);
-            }
+            for (String k : ANIM) remember("a_" + k, Settings.Global.getFloat(getContentResolver(), k, 1f));
+            // satu perintah untuk ketiganya (sebelumnya tiga kali buka aliran ADB)
+            if (shzState() == 2) run("settings put global " + ANIM[0] + " 0; settings put global " + ANIM[1] + " 0; settings put global " + ANIM[2] + " 0");
+            for (String k : ANIM) ok &= putAnim(k, 0f);
             return st("opAnim", ok, ok ? "Animasi jendela, transisi, dan animator = 0x" : "Butuh ADB nirkabel agar animasi bisa dimatikan");
         }
 
@@ -784,8 +785,8 @@ public class MainActivity extends Activity {
         }
 
         JSONObject logBuf() throws Exception {
-            run("logcat -G 64K");
             boolean ok = logIs("64");
+            if (!ok) { run("logcat -G 64K"); ok = logIs("64"); }
             return st("opLog", ok, ok ? "Buffer log = 64K" : "Butuh ADB nirkabel agar buffer log bisa diubah");
         }
 
@@ -1195,7 +1196,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean setHz(float min, float peak) {
             try {
                 if (!(min >= 0 && min <= 240 && peak >= 0 && peak <= 240)) return false;
-                return applyHz(getApplicationContext(), min, peak);
+                // Tulis langsung (cepat). Verifikasi + cadangan lewat shell dikerjakan di latar, karena JS menunggu
+                // hasil panggilan ini dan layar Lobi membeku bila shell sedang sibuk.
+                final Context app = getApplicationContext();
+                try {
+                    ContentResolver cr0 = app.getContentResolver();
+                    Settings.System.putFloat(cr0, "min_refresh_rate", min);
+                    Settings.System.putFloat(cr0, "peak_refresh_rate", peak);
+                } catch (Throwable e) { }
+                if (hzOk(app, min, peak)) return true;
+                final float fmn = min, fpk = peak;
+                new Thread(() -> applyHz(app, fmn, fpk)).start();
+                return true;
             } catch (Exception e) { return false; }
         }
 
@@ -3159,8 +3171,7 @@ public class MainActivity extends Activity {
         wipeDir(c.getExternalCacheDir());
         if (Shell.ready()) {
             // ADB nirkabel: buang cache semua aplikasi dan sisa file sementara
-            try { Shell.run("pm trim-caches 999G"); } catch (Throwable e) { }
-            try { Shell.run("rm -rf /sdcard/Android/data/*/cache/* 2>/dev/null; rm -rf /data/local/tmp/*.tmp 2>/dev/null"); } catch (Throwable e) { }
+            try { Shell.runT("pm trim-caches 999G; rm -f /data/local/tmp/*.tmp", 6000); } catch (Throwable e) { }
         }
         try { Thread.sleep(700); } catch (InterruptedException e) { }
         am.getMemoryInfo(mi);

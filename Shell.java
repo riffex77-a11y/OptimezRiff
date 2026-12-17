@@ -20,18 +20,24 @@ final class Shell {
     });
 
     /** Soket tidak boleh dipakai di thread utama (NetworkOnMainThreadException), jadi dari sana dijalankan di thread lain. */
-    private static R adb(String line) {
-        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) return AdbShell.exec(line);
+    private static R adb(String line, long killMs, long lockMs) {
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) return AdbShell.exec(line, killMs, lockMs);
         R r = new R();
         try {
-            return ADB_EX.submit(() -> AdbShell.exec(line)).get(20, java.util.concurrent.TimeUnit.SECONDS);
+            // thread utama: tunggu paling lama 3 dtk supaya layar tidak membeku
+            return ADB_EX.submit(() -> AdbShell.exec(line, killMs, lockMs)).get(3, java.util.concurrent.TimeUnit.SECONDS);
         } catch (Throwable e) { r.out = String.valueOf(e.getMessage()); }
         return r;
     }
 
-    static R run(String line) {
+    static R run(String line) { return run(line, 15000, 20000); }
+
+    /** Perintah berat/opsional: batas waktu pendek dan tidak antre lama di belakang perintah lain. */
+    static R runT(String line, long ms) { return run(line, ms, ms); }
+
+    private static R run(String line, long killMs, long lockMs) {
         R r = new R();
-        if (AdbShell.connected()) return adb(line);
+        if (AdbShell.connected()) return adb(line, killMs, lockMs);
         try {
             Process p = new ProcessBuilder("sh", "-c", line + " 2>&1").start();
             StringBuilder sb = new StringBuilder();

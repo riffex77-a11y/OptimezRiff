@@ -247,12 +247,15 @@ final class AdbShell {
     // aliran ADB saling menimpa. Perintah yang menggantung dihentikan watchdog setelah 15 detik.
     private static final java.util.concurrent.locks.ReentrantLock EXEC_LOCK = new java.util.concurrent.locks.ReentrantLock();
 
-    static Shell.R exec(String line) {
+    static Shell.R exec(String line) { return exec(line, 15000, 20000); }
+
+    /** killMs = batas waktu perintah sebelum aliran ditutup; lockMs = batas menunggu giliran (jangan antre lama di belakang perintah berat). */
+    static Shell.R exec(String line, long killMs, long lockMs) {
         Shell.R r = new Shell.R();
         Mgr m = mgr;
         if (m == null || !connected()) { r.out = "ADB belum tersambung"; return r; }
         boolean locked = false;
-        try { locked = EXEC_LOCK.tryLock(20, TimeUnit.SECONDS); } catch (InterruptedException e) { }
+        try { locked = EXEC_LOCK.tryLock(lockMs, TimeUnit.MILLISECONDS); } catch (InterruptedException e) { }
         if (!locked) { r.out = "ADB sibuk"; return r; }
         AdbStream s = null;
         ScheduledFuture<?> dog = null;
@@ -261,7 +264,7 @@ final class AdbShell {
         try {
             s = m.openStream("shell:(" + line + ") 2>&1; echo __RC:$?");
             final AdbStream fs = s;
-            dog = WATCHDOG.schedule(() -> { try { fs.close(); } catch (Throwable t) { } }, 15, TimeUnit.SECONDS);
+            dog = WATCHDOG.schedule(() -> { try { fs.close(); } catch (Throwable t) { } }, killMs, TimeUnit.MILLISECONDS);
             InputStream in = s.openInputStream();
             byte[] b = new byte[4096];
             try {
