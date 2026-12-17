@@ -1,6 +1,11 @@
 Game lobby dan monitor performa untuk Android.
 
-# DragonRiff v2.17.4
+# DragonRiff v2.17.5
+
+## Baru di 2.17.5
+- **FPS**: TimeStats di-reset (`-disable`, `-clear`, `-enable`) sebelum dipakai, karena di Android 16 ia bisa macet pada layer lama.
+- **Diagnosa**: menambah pemeriksaan `frameNumber` dan `--frontend` untuk jalur FPS cadangan.
+- Versi build: versionName 2.17.5, versionCode 44.
 
 ## Baru di 2.17.4
 - **GPU**: bila semua jalur sysfs ditolak SELinux (mis. MediaTek mt6878 lewat Shizuku ADB), tampil "N/A" alih-alih "—".

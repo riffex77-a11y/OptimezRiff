@@ -3297,7 +3297,7 @@ public class MainActivity extends Activity {
 
         int readFpsTimeStats() {
             if (!tsEnabled) {
-                Shell.run("dumpsys SurfaceFlinger --timestats -enable");
+                Shell.run("dumpsys SurfaceFlinger --timestats -disable; dumpsys SurfaceFlinger --timestats -clear; dumpsys SurfaceFlinger --timestats -enable");
                 tsEnabled = true;
             }
             String out = Shell.run("dumpsys SurfaceFlinger --timestats -dump").out;
@@ -3436,7 +3436,7 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 StringBuilder sb = new StringBuilder();
                 boolean sh = Shell.ready();
-                sb.append("DragonRiff diagnosa GPU/FPS (v2.17.4)\n");
+                sb.append("DragonRiff diagnosa GPU/FPS (v2.17.5)\n");
                 sb.append("Perangkat: ").append(Build.MANUFACTURER).append(" ").append(Build.MODEL)
                     .append(" | board ").append(Build.BOARD).append(" | hw ").append(Build.HARDWARE)
                     .append(" | Android ").append(Build.VERSION.RELEASE).append(" (SDK ").append(Build.VERSION.SDK_INT).append(")\n");
@@ -3463,13 +3463,19 @@ public class MainActivity extends Activity {
                             }
                         }
                         sb.append("\n== timestats (fps cadangan) ==\n");
-                        Shell.run("dumpsys SurfaceFlinger --timestats -enable");
+                        Shell.run("dumpsys SurfaceFlinger --timestats -disable; dumpsys SurfaceFlinger --timestats -clear; dumpsys SurfaceFlinger --timestats -enable");
+                        try { Thread.sleep(3000); } catch (Throwable e) { }
                         sb.append(Shell.run("dumpsys SurfaceFlinger --timestats -dump 2>&1 | grep -i -B1 -A6 '" + gp + "' | head -n 30").out.trim()).append("\n");
                         sb.append("\n== timestats 2 sampel (jeda 4 dtk) ==\n");
                         String tsCmd = "dumpsys SurfaceFlinger --timestats -dump 2>&1 | grep -E 'layerName|totalFrames' | grep -A1 '" + gp + "' | head -n 12";
                         sb.append(Shell.run(tsCmd).out.trim()).append("\n--\n");
                         try { Thread.sleep(4000); } catch (Throwable e) { }
                         sb.append(Shell.run(tsCmd).out.trim()).append("\n");
+                        sb.append("\n== frameNumber di dump SF ==\n");
+                        String fnCmd = "dumpsys SurfaceFlinger 2>&1 | grep -i -E 'frameNumber|FrameNumber' | head -n 6";
+                        sb.append(Shell.run(fnCmd).out.trim()).append("\n");
+                        sb.append("\n== frontend (layer game) ==\n");
+                        sb.append(Shell.run("dumpsys SurfaceFlinger --frontend 2>&1 | grep -i -A8 'SurfaceView\\[" + gp + "' | head -n 24").out.trim()).append("\n");
                         sb.append("\n== frametimeline ==\n");
                         sb.append(Shell.run("dumpsys SurfaceFlinger --frametimeline 2>&1 | grep -i '" + gp + "' | head -n 8").out.trim()).append("\n");
                         sb.append("\n== devfreq mali ==\n");
