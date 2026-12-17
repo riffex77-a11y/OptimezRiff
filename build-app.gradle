@@ -62,6 +62,23 @@ tasks.register('prepareBrandRes', Copy) {
 android.sourceSets.main.res.srcDir(brandDir)
 tasks.named('preBuild') { dependsOn 'prepareBrandRes' }
 
+// Berkas .java di folder paling atas repo (MainActivity, Shell, AdbShell, AdbPairReceiver, dst.) yang belum
+// dipindah workflow ke app/src/main/java ikut dikompilasi otomatis. Mencegah error "cannot find symbol AdbShell"
+// bila workflow GitHub masih versi lama. Berkas yang sudah ada di app/src/main/java tidak disalin lagi (tanpa duplikat).
+def rootJavaDir = new File(buildDir, 'generated/rootjava')
+def appJavaDir = file('src/main/java/com/optimezriff/app')
+tasks.register('prepareRootJava', Copy) {
+    def root = rootProject.projectDir
+    into rootJavaDir
+    from(root) {
+        include '*.java'
+        exclude { d -> new File(appJavaDir, d.name).exists() }
+        into 'com/optimezriff/app'
+    }
+}
+android.sourceSets.main.java.srcDir(rootJavaDir)
+tasks.named('preBuild') { dependsOn 'prepareRootJava' }
+
 dependencies {
     implementation 'dev.rikka.shizuku:api:13.1.5'
     implementation 'dev.rikka.shizuku:provider:13.1.5'
