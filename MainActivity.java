@@ -3192,7 +3192,7 @@ public class MainActivity extends Activity {
             mon.invalidate();
         }
 
-        int monTick = 0;
+        int monTick = 0, fpsTick = 0;
         boolean diagDone = false;
 
         // jam dan FPS diperbarui tiap 1 detik
@@ -3200,7 +3200,12 @@ public class MainActivity extends Activity {
             @Override public void run() {
                 if (!monOn || mon == null) return;
                 mon.invalidate();
-                if ((monMask & M_FPS) != 0) readFpsAsync();
+                if ((monMask & M_FPS) != 0) {
+                    boolean on = true;
+                    try { on = ((PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); } catch (Throwable e) { }
+                    // layar mati: tidak perlu membaca. Gagal beruntun: jarangkan jadi tiap 3 detik
+                    if (on && (fpsMiss < 4 || (fpsTick++ % 3) == 0)) readFpsAsync();
+                }
                 if (!diagDone && ++monTick >= 12 && (((monMask & M_GPU) != 0 && sGpu < 0) || ((monMask & M_FPS) != 0 && sFps < 0))) {
                     diagDone = true;
                     runDiag();
@@ -3212,6 +3217,16 @@ public class MainActivity extends Activity {
         // FPS game: dibaca dari SurfaceFlinger lewat Shizuku. Tanpa Shizuku tampil "—".
         int fpsMiss = 0;
 
+        final int[] fpsHist = new int[3];
+        int fpsHistN = 0;
+        // rata-rata 3 pembacaan terakhir supaya angka tidak melompat-lompat
+        int smoothFps(int v) {
+            fpsHist[fpsHistN++ % 3] = v;
+            int n = Math.min(fpsHistN, 3), sum = 0;
+            for (int i = 0; i < n; i++) sum += fpsHist[i];
+            return Math.round(sum / (float) n);
+        }
+
         void readFpsAsync() {
             if (!Shell.ready() || pkg == null || pkg.isEmpty()) { sFps = -1; return; }
             if (fpsBusy) return;
@@ -3220,7 +3235,7 @@ public class MainActivity extends Activity {
                 fpsEx.execute(() -> {
                     try {
                         int v = readFps();
-                        if (v > 0) { sFps = v; fpsMiss = 0; }
+                        if (v > 0) { sFps = smoothFps(v); fpsMiss = 0; }
                         else if (++fpsMiss >= 4) sFps = -1; // bertahan di angka terakhir beberapa detik, bukan langsung "—"
                         if (fpsMiss == 10) toast("FPS tidak terbaca: pastikan game sedang berjalan di layar (bukan background)");
                     } catch (Throwable e) { if (++fpsMiss >= 4) sFps = -1; }
@@ -3300,7 +3315,7 @@ public class MainActivity extends Activity {
                 Shell.run("dumpsys SurfaceFlinger --timestats -disable; dumpsys SurfaceFlinger --timestats -clear; dumpsys SurfaceFlinger --timestats -enable");
                 tsEnabled = true;
             }
-            String out = Shell.run("dumpsys SurfaceFlinger --timestats -dump").out;
+            String out = Shell.run("dumpsys SurfaceFlinger --timestats -dump | grep -E 'layerName|totalFrames'").out;
             long now = System.nanoTime();
             java.util.HashMap<String, Long> cur = new java.util.HashMap<>();
             String name = null;
@@ -3436,7 +3451,9 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 StringBuilder sb = new StringBuilder();
                 boolean sh = Shell.ready();
-                sb.append("DragonRiff diagnosa GPU/FPS (v2.17.5)\n");
+                String ver = "?";
+                try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Throwable e) { }
+                sb.append("DragonRiff diagnosa GPU/FPS (v").append(ver).append(")\n");
                 sb.append("Perangkat: ").append(Build.MANUFACTURER).append(" ").append(Build.MODEL)
                     .append(" | board ").append(Build.BOARD).append(" | hw ").append(Build.HARDWARE)
                     .append(" | Android ").append(Build.VERSION.RELEASE).append(" (SDK ").append(Build.VERSION.SDK_INT).append(")\n");
@@ -3832,7 +3849,7 @@ public class MainActivity extends Activity {
                     if (id == M_RAM && x >= 104 && x <= 224) { monRam = x < 164 ? 0 : 1; }
                     else {
                         monMask ^= id;
-                        if (id == M_FPS) { fpsLayer = null; sFps = -1; fpsMode = 0; tsEnabled = false; tsLastT = 0; tsLast.clear(); }
+                        if (id == M_FPS) { fpsLayer = null; sFps = -1; fpsMode = 0; tsEnabled = false; tsLastT = 0; tsLast.clear(); fpsHistN = 0; }
                         if (id == M_GPU && (monMask & M_GPU) != 0) { gpuFail = 0; sGpu = -1; gpuNA = false; }
                         if (monOn && mon != null) { relayoutMon(true); if (id == M_PING || id == M_GPU) startTick(); }
                     }

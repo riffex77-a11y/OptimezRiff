@@ -1,6 +1,12 @@
 Game lobby dan monitor performa untuk Android.
 
-# DragonRiff v2.17.5
+# DragonRiff v2.17.6
+
+## Baru di 2.17.6
+- **FPS lebih stabil**: angka dirata-rata dari 3 pembacaan terakhir, tidak lagi melompat-lompat.
+- **Hemat baterai**: FPS tidak dibaca saat layar mati, dijarangkan (tiap 3 detik) bila terus gagal, dan keluaran TimeStats disaring di sisi shell.
+- **Versi otomatis**: laporan diagnosa mengambil versi dari paket aplikasi, tidak lagi tertulis manual.
+- Versi build: versionName 2.17.6, versionCode 45.
 
 ## Baru di 2.17.5
 - **FPS**: TimeStats di-reset (`-disable`, `-clear`, `-enable`) sebelum dipakai, karena di Android 16 ia bisa macet pada layer lama.
