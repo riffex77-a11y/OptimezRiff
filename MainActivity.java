@@ -68,6 +68,7 @@ import android.app.Service;
 import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.DashPathEffect;
 import android.view.HapticFeedbackConstants;
 import android.graphics.LinearGradient;
 import android.graphics.Shader;
@@ -3029,10 +3030,11 @@ public class MainActivity extends Activity {
 
         void relayoutMon(boolean update) {
             if (mon == null || mlp == null || hlp == null) return;
-            int w = mon.contentW();
-            mlp.width = w; mlp.height = mon.contentH();
+            int w = mon.contentW(), bh = mon.contentH();
+            mlp.width = w; mlp.height = bh;
             mlp.x = monX; mlp.y = monY;
-            hlp.x = monX - w / 2 - dp(19); hlp.y = monY;
+            hlp.width = bh; hlp.height = bh;
+            hlp.x = monX - w / 2 - mon.gapPx() - bh / 2; hlp.y = monY;
             if (update) {
                 try { wm.updateViewLayout(mon, mlp); } catch (Throwable e) { }
                 try { wm.updateViewLayout(monH, hlp); } catch (Throwable e) { }
@@ -3118,12 +3120,19 @@ public class MainActivity extends Activity {
 
         // ----- batang monitor -----
         class MonBar extends View {
+            // Semua digambar dalam "satuan acuan" (tinggi batang = 40), diukur dari screenshot acuan,
+            // lalu diskalakan ke layar: tinggi batang = 5,56% dari sisi pendek layar.
+            static final float RH = 40f, FS = 17f, ICW = 25f, GAP_IT = 6f, GAP_BT = 7f, PAD_L = 12f, PAD_R = 8f;
+            static final int COL = 0xFFE9DAD0, DARK = 0xFF4B3A2E;
             final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             final RectF rf = new RectF();
             final int[] ids = {M_CPU, M_GPU, M_RAM, M_BAT, M_TEMP, M_PING, M_FPS, M_CLK};
             final java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("HH:mm:ss", Locale.US);
+            final Typeface tf = Typeface.create("sans-serif-condensed", Typeface.BOLD);
 
-            MonBar(Context c) { super(c); p.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL)); }
+            MonBar(Context c) { super(c); p.setTypeface(tf); }
+
+            float u() { int[] sz = scr(); return Math.min(sz[0], sz[1]) * 0.0556f / RH; }
 
             String tmpl(int id) {
                 switch (id) {
@@ -3148,39 +3157,39 @@ public class MainActivity extends Activity {
                 }
             }
 
+            // lebar alami dalam satuan acuan
             float natW() {
-                p.setTextSize(dp(12));
-                float w = dp(12);
-                for (int id : ids) if ((monMask & id) != 0) w += dp(17) + dp(4) + p.measureText(tmpl(id)) + dp(12);
-                return Math.max(w, dp(40));
+                p.setTypeface(tf); p.setTextSize(FS);
+                float w = PAD_L + PAD_R; int n = 0;
+                for (int id : ids) if ((monMask & id) != 0) { w += ICW + GAP_IT + p.measureText(tmpl(id)); n++; }
+                if (n > 1) w += GAP_BT * (n - 1);
+                return Math.max(w, 60f);
             }
 
-            float k() { return Math.min(1f, (scr()[0] - dp(48)) / natW()); }
-            int contentW() { return Math.max(dp(20), Math.round(natW() * k())); }
-            int contentH() { return Math.round(dp(30) * k()); }
+            float k() { return Math.min(1f, (scr()[0] - dp(48)) / (natW() * u())); }
+            int contentW() { return Math.max(dp(20), Math.round(natW() * u() * k())); }
+            int contentH() { return Math.max(dp(14), Math.round(RH * u() * k())); }
+            int gapPx() { return Math.max(1, Math.round(GAP_BT * u() * k())); }
 
-            void chipText(Canvas c, String t, float cx, float cy, float size) {
-                p.setStyle(Paint.Style.FILL); p.setTextSize(size); p.setTextAlign(Paint.Align.CENTER);
-                p.setStrokeWidth(0);
+            void ctext(Canvas c, String t, float cx, float cy, float size, int col) {
+                p.setStyle(Paint.Style.FILL); p.setColor(col); p.setTextSize(size); p.setTextAlign(Paint.Align.CENTER);
                 c.drawText(t, cx, cy + size * 0.36f, p);
             }
 
-            // ikon meniru acuan: chip bertulisan CPU/RAM, baterai tegak, termometer, lapisan FPS, jam
+            // ikon digambar di kisi 24x24 meniru acuan
             void icon(Canvas c, int id, float cx, float cy, float sz) {
                 float u = sz / 24f;
                 c.save(); c.translate(cx - sz / 2f, cy - sz / 2f); c.scale(u, u);
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.7f); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(0xFFE9EBF0);
-                Typeface old = p.getTypeface();
-                p.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+                p.setTypeface(tf);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.7f); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(COL);
                 switch (id) {
                     case M_CPU:
-                        rf.set(4.5f, 4.5f, 19.5f, 19.5f); c.drawRoundRect(rf, 2, 2, p);
-                        for (int q = 0; q < 3; q++) {
-                            float o = 8.5f + q * 3.5f;
-                            c.drawLine(o, 1.5f, o, 4.5f, p); c.drawLine(o, 19.5f, o, 22.5f, p);
-                            c.drawLine(1.5f, o, 4.5f, o, p); c.drawLine(19.5f, o, 22.5f, o, p);
-                        }
-                        chipText(c, "CPU", 12, 12, 6.2f);
+                        p.setPathEffect(new DashPathEffect(new float[]{2.4f, 2.1f}, 0));
+                        p.setStrokeWidth(2.1f);
+                        rf.set(1.5f, 1.5f, 22.5f, 22.5f); c.drawRoundRect(rf, 3, 3, p);
+                        p.setPathEffect(null); p.setStrokeWidth(1.6f);
+                        rf.set(6, 6, 18, 18); c.drawRoundRect(rf, 1.6f, 1.6f, p);
+                        ctext(c, "CPU", 12, 12, 6.3f, COL);
                         break;
                     case M_GPU:
                         rf.set(1.5f, 5.5f, 22.5f, 18.5f); c.drawRoundRect(rf, 2, 2, p);
@@ -3188,62 +3197,71 @@ public class MainActivity extends Activity {
                         c.drawLine(5, 18.5f, 5, 21.5f, p);
                         break;
                     case M_RAM:
-                        rf.set(1.5f, 6.5f, 22.5f, 17.5f); c.drawRoundRect(rf, 1.5f, 1.5f, p);
-                        for (int q = 0; q < 5; q++) c.drawLine(4.5f + q * 3.8f, 17.5f, 4.5f + q * 3.8f, 20.5f, p);
-                        chipText(c, "RAM", 12, 12, 6.2f);
+                        p.setStyle(Paint.Style.FILL);
+                        rf.set(1.5f, 6.8f, 22.5f, 17.6f); c.drawRoundRect(rf, 2, 2, p);
+                        for (int q = 0; q < 6; q++) {
+                            float x0 = 3.2f + q * 3.55f;
+                            rf.set(x0, 4f, x0 + 2.2f, 6.9f); c.drawRect(rf, p);
+                            rf.set(x0, 17.5f, x0 + 2.2f, 20.4f); c.drawRect(rf, p);
+                        }
+                        ctext(c, "RAM", 12, 12.2f, 6.3f, DARK);
                         break;
                     case M_BAT: {
-                        rf.set(6.5f, 4.5f, 17.5f, 22); c.drawRoundRect(rf, 2, 2, p);
-                        c.drawLine(10, 2.4f, 14, 2.4f, p);
                         p.setStyle(Paint.Style.FILL);
-                        float lv = Math.max(0, Math.min(100, sBat)) / 100f;
-                        rf.set(8.5f, 20 - 13.5f * lv, 15.5f, 20); c.drawRect(rf, p);
+                        rf.set(9.2f, 0.8f, 14.8f, 3.2f); c.drawRect(rf, p);
+                        p.setStyle(Paint.Style.STROKE);
+                        rf.set(5.5f, 3.2f, 18.5f, 23); c.drawRoundRect(rf, 2.4f, 2.4f, p);
+                        p.setStyle(Paint.Style.FILL);
+                        float lv = Math.max(0.05f, Math.min(100, sBat) / 100f);
+                        rf.set(7.9f, 21.1f - 15.4f * lv, 16.1f, 21.1f); c.drawRect(rf, p);
                         break;
                     }
                     case M_TEMP:
-                        rf.set(9.5f, 2.5f, 14.5f, 15); c.drawRoundRect(rf, 2.5f, 2.5f, p);
-                        p.setStyle(Paint.Style.FILL); c.drawCircle(12, 17.8f, 3.8f, p);
-                        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.4f);
-                        c.drawLine(16.5f, 5, 19, 5, p); c.drawLine(16.5f, 8.5f, 19, 8.5f, p); c.drawLine(16.5f, 12, 19, 12, p);
+                        rf.set(9.2f, 1.5f, 14.8f, 15.5f); c.drawRoundRect(rf, 2.8f, 2.8f, p);
+                        c.drawCircle(12, 18.8f, 4.3f, p);
+                        p.setStyle(Paint.Style.FILL);
+                        rf.set(10.9f, 9f, 13.1f, 17f); c.drawRect(rf, p);
+                        c.drawCircle(12, 18.8f, 2.5f, p);
+                        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.3f);
+                        for (int q = 0; q < 4; q++) c.drawLine(17.2f, 3.6f + q * 3f, 20.4f, 3.6f + q * 3f, p);
                         break;
                     case M_PING:
                         c.drawLine(6, 19, 6, 15, p); c.drawLine(12, 19, 12, 10, p); c.drawLine(18, 19, 18, 5, p);
                         break;
                     case M_FPS:
-                        rf.set(5, 2.5f, 22, 15.5f); c.drawRoundRect(rf, 2, 2, p);
-                        rf.set(2, 7, 19, 21); p.setStyle(Paint.Style.FILL); p.setColor(0xFF1C1C20); c.drawRoundRect(rf, 2, 2, p);
-                        p.setStyle(Paint.Style.STROKE); p.setColor(0xFFE9EBF0); c.drawRoundRect(rf, 2, 2, p);
-                        p.setStyle(Paint.Style.FILL); p.setStrokeWidth(0);
-                        chipText(c, "FPS", 10.5f, 14.2f, 6.2f);
+                        p.setStrokeWidth(1.4f);
+                        rf.set(1.5f, 1.5f, 15.5f, 15.5f); c.drawRoundRect(rf, 1.5f, 1.5f, p);
+                        rf.set(4.5f, 4.5f, 18.5f, 18.5f); c.drawRoundRect(rf, 1.5f, 1.5f, p);
+                        p.setStyle(Paint.Style.FILL);
+                        rf.set(7.5f, 7.5f, 22.5f, 22.5f); c.drawRoundRect(rf, 1.8f, 1.8f, p);
+                        ctext(c, "FPS", 15, 15.2f, 5.8f, DARK);
                         break;
                     default:
-                        c.drawCircle(12, 12, 9.5f, p);
-                        c.drawLine(12, 12, 12, 6.5f, p); c.drawLine(12, 12, 16, 14.2f, p);
+                        c.drawCircle(12, 12, 10, p);
+                        c.drawLine(12, 12, 12, 6, p); c.drawLine(12, 12, 15.8f, 13.8f, p);
                 }
-                p.setTypeface(old);
                 c.restore();
             }
 
             @Override protected void onDraw(Canvas c) {
-                float nw = natW(), H = dp(30);
-                float k = getWidth() / nw;
-                c.scale(k, k);
-                rf.set(0.5f, 0.5f, nw - 0.5f, H - 0.5f);
-                p.setStyle(Paint.Style.FILL); p.setColor(0xB4262626); c.drawRoundRect(rf, dp(9), dp(9), p);
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(1)); p.setColor(0x40FFFFFF); c.drawRoundRect(rf, dp(9), dp(9), p);
-                float x = dp(10);
+                float nw = natW();
+                c.scale(getWidth() / nw, getWidth() / nw);
+                p.setTypeface(tf);
+                rf.set(0, 0, nw, RH);
+                p.setStyle(Paint.Style.FILL); p.setColor(0x69000000); c.drawRoundRect(rf, 9, 9, p);
+                float x = PAD_L;
                 for (int id : ids) {
                     if ((monMask & id) == 0) continue;
-                    icon(c, id, x + dp(8.5f), H / 2f, dp(17));
-                    x += dp(17) + dp(4);
-                    p.setStyle(Paint.Style.FILL); p.setTextAlign(Paint.Align.LEFT); p.setTextSize(dp(12));
-                    int col = 0xFFFFFFFF;
+                    icon(c, id, x + ICW / 2f, RH / 2f, 23f);
+                    x += ICW + GAP_IT;
+                    p.setStyle(Paint.Style.FILL); p.setTextAlign(Paint.Align.LEFT); p.setTextSize(FS);
+                    int col = COL;
                     if (id == M_TEMP) col = sTemp >= 44 ? 0xFFFF7A8A : sTemp >= 40 ? 0xFFFFC857 : col;
                     else if ((id == M_CPU && sCpu >= 90) || (id == M_GPU && sGpu >= 90)) col = 0xFFFF7A8A;
                     else if (id == M_BAT && sBat <= 15) col = 0xFFFF7A8A;
                     p.setColor(col);
-                    c.drawText(val(id), x, H / 2f + dp(4.2f), p);
-                    x += p.measureText(tmpl(id)) + dp(12);
+                    c.drawText(val(id), x, RH / 2f + FS * 0.36f, p);
+                    x += p.measureText(tmpl(id)) + GAP_BT;
                 }
             }
         }
@@ -3257,18 +3275,30 @@ public class MainActivity extends Activity {
 
             MonHandle(Context c) { super(c); }
 
+            // gagang meniru acuan: persegi merah bata bertepi merah muda, ikon empat panah putih berkepala segitiga
             @Override protected void onDraw(Canvas c) {
-                float w = getWidth(), hh = getHeight();
-                rf.set(1, 1, w - 1, hh - 1);
-                p.setStyle(Paint.Style.FILL); p.setColor(0xFFC8232A); c.drawRoundRect(rf, dp(6), dp(6), p);
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(1.2f)); p.setColor(0xFFF2D6D6); c.drawRoundRect(rf, dp(6), dp(6), p);
-                p.setColor(0xFFFFFFFF); p.setStrokeCap(Paint.Cap.ROUND);
-                float cx = w / 2f, cy = hh / 2f, r = dp(8), a = dp(3);
+                float k = getWidth() / 40f;
+                c.scale(k, k);
+                rf.set(1, 1, 39, 39);
+                p.setStyle(Paint.Style.FILL); p.setColor(0xFF9C3D27); c.drawRoundRect(rf, 9, 9, p);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2f); p.setColor(0xFFE8AA9B); c.drawRoundRect(rf, 9, 9, p);
+                p.setColor(0xFFFFFAF7); p.setStrokeWidth(2.2f); p.setStrokeCap(Paint.Cap.ROUND);
+                float cx = 20, cy = 20, r = 12, hd = 5;
                 c.drawLine(cx - r, cy, cx + r, cy, p); c.drawLine(cx, cy - r, cx, cy + r, p);
-                c.drawLine(cx - r, cy, cx - r + a, cy - a, p); c.drawLine(cx - r, cy, cx - r + a, cy + a, p);
-                c.drawLine(cx + r, cy, cx + r - a, cy - a, p); c.drawLine(cx + r, cy, cx + r - a, cy + a, p);
-                c.drawLine(cx, cy - r, cx - a, cy - r + a, p); c.drawLine(cx, cy - r, cx + a, cy - r + a, p);
-                c.drawLine(cx, cy + r, cx - a, cy + r - a, p); c.drawLine(cx, cy + r, cx + a, cy + r - a, p);
+                p.setStyle(Paint.Style.FILL);
+                arrowHead(c, cx + r, cy, 1, 0, hd); arrowHead(c, cx - r, cy, -1, 0, hd);
+                arrowHead(c, cx, cy - r, 0, -1, hd); arrowHead(c, cx, cy + r, 0, 1, hd);
+            }
+
+            final Path ah = new Path();
+            void arrowHead(Canvas c, float tx, float ty, float dx, float dy, float L) {
+                float px = -dy, py = dx;
+                ah.reset();
+                ah.moveTo(tx + dx * 1.2f, ty + dy * 1.2f);
+                ah.lineTo(tx - dx * L + px * L * 0.8f, ty - dy * L + py * L * 0.8f);
+                ah.lineTo(tx - dx * L - px * L * 0.8f, ty - dy * L - py * L * 0.8f);
+                ah.close();
+                c.drawPath(ah, p);
             }
 
             @Override public boolean onTouchEvent(MotionEvent e) {
@@ -3278,8 +3308,9 @@ public class MainActivity extends Activity {
                     int[] s = scr();
                     int w = mon == null ? dp(100) : mon.contentW();
                     int nx = bx + Math.round(e.getRawX() - sx), ny = by + Math.round(e.getRawY() - sy);
-                    monX = Math.max(-s[0] / 2 + w / 2 + dp(36), Math.min(s[0] / 2 - w / 2 - dp(4), nx));
-                    monY = Math.max(0, Math.min(s[1] - dp(30), ny));
+                    int bh = mon == null ? dp(30) : mon.contentH();
+                    monX = Math.max(-s[0] / 2 + w / 2 + bh + dp(8), Math.min(s[0] / 2 - w / 2 - dp(4), nx));
+                    monY = Math.max(0, Math.min(s[1] - bh, ny));
                     relayoutMon(true);
                     return true;
                 }
