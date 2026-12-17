@@ -10,6 +10,8 @@ Game lobby dan monitor performa untuk Android.
   - Tile: latar bergradasi, penanda aksen di tepi atas, lampu status kecil di pojok kanan atas (nyala bila aktif), halo di belakang ikon saat aktif, dan efek mengecil saat ditekan. Tile **Hilangkan Game Space** diberi nuansa merah supaya jelas berbeda dari tile lain.
   - Tombol pemicu di tepi layar: latar bergradasi, cahaya tepi lembut, dan batang aksen di sisi yang menempel ke tepi layar.
 - **Perbaikan build**: error `resource xml/data_extraction_rules not found` dihilangkan. Manifest tidak lagi merujuk `@xml/data_extraction_rules`; backup tetap mati lewat `allowBackup=false` dan `fullBackupContent=false`. `build-app.gradle` juga menyiapkan berkas itu otomatis bila ada yang masih memerlukannya.
+- **GPU lebih banyak terbaca**: ditambah jalur Adreno `gpubusy` (format "sibuk total" kini dihitung benar), MediaTek `ged`, dan Mali/Exynos `devfreq`.
+- **Petunjuk saat GPU/FPS kosong**: bila monitor dinyalakan dengan GPU atau FPS tetapi Shizuku belum aktif, muncul pemberitahuan. Bila Shizuku aktif tetapi layer game tidak ditemukan, FPS memberi tahu setelah beberapa kali gagal.
 - Versi build: versionName 2.17.2, versionCode 41.
 
 # DragonRiff v2.17.1

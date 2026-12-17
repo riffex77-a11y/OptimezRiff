@@ -3108,6 +3108,7 @@ public class MainActivity extends Activity {
                 wm.addView(monH, hlp);
                 h.removeCallbacks(monR);
                 h.post(monR);
+                if ((monMask & (M_GPU | M_FPS)) != 0 && !Shell.ready()) toast("GPU dan FPS butuh Shizuku aktif. Buka Shizuku dan pastikan DragonRiff diizinkan");
             } catch (Throwable e) { removeMon(); monOn = false; toast("Gagal menampilkan monitor"); }
         }
 
@@ -3154,6 +3155,7 @@ public class MainActivity extends Activity {
                         int v = readFps();
                         if (v > 0) { sFps = v; fpsMiss = 0; }
                         else if (++fpsMiss >= 4) sFps = -1; // bertahan di angka terakhir beberapa detik, bukan langsung "—"
+                        if (fpsMiss == 10) toast("FPS tidak terbaca: layer game tidak ditemukan di SurfaceFlinger");
                     } catch (Throwable e) { if (++fpsMiss >= 4) sFps = -1; }
                     fpsBusy = false;
                 });
@@ -3220,7 +3222,9 @@ public class MainActivity extends Activity {
 
         static final String[] GPU_PATHS = {
             "/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage", "/sys/class/kgsl/kgsl-3d0/devfreq/gpu_load",
-            "/sys/kernel/gpu/gpu_busy", "/sys/class/misc/mali0/device/utilization", "/sys/devices/platform/mali/utilization"};
+            "/sys/kernel/gpu/gpu_busy", "/sys/class/misc/mali0/device/utilization", "/sys/devices/platform/mali/utilization",
+            "/sys/class/kgsl/kgsl-3d0/gpubusy", "/sys/kernel/ged/hal/gpu_utilization", "/proc/mali/utilization",
+            "/sys/class/devfreq/*mali*/load", "/sys/class/devfreq/*gpu*/load", "/sys/devices/platform/*mali*/utilization"};
 
         int readGpu() {
             if (gpuPath == null && (gpuFail++ % 15) != 0) return -1;
@@ -3234,6 +3238,15 @@ public class MainActivity extends Activity {
                 }
                 if (s == null) continue;
                 int v = -1;
+                if (pth.endsWith("/gpubusy")) {
+                    try {
+                        String[] pr = s.trim().split("\\s+");
+                        long bz = Long.parseLong(pr[0]), tt = Long.parseLong(pr[1]);
+                        v = tt > 0 ? (int) (bz * 100 / tt) : 0;
+                    } catch (Throwable e) { v = -1; }
+                    if (v >= 0) { gpuPath = pth; gpuFail = 0; return Math.min(100, v); }
+                    continue;
+                }
                 for (int i = 0; i < s.length(); i++) {
                     char ch = s.charAt(i);
                     if (ch >= '0' && ch <= '9') { v = 0; while (i < s.length() && s.charAt(i) >= '0' && s.charAt(i) <= '9') { v = v * 10 + (s.charAt(i) - '0'); i++; } break; }
