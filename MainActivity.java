@@ -68,10 +68,6 @@ import android.app.Service;
 import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
-import android.hardware.Sensor;
-import android.hardware.SensorEvent;
-import android.hardware.SensorEventListener;
-import android.hardware.SensorManager;
 import android.view.HapticFeedbackConstants;
 import android.graphics.LinearGradient;
 import android.graphics.Shader;
@@ -1100,7 +1096,7 @@ public class MainActivity extends Activity {
         // id tile
         static final int HZ = 0, MON = 1, DNS = 2, XH = 3, BOOST = 4, ROT = 5, DND = 6, BR = 7, TOUCH = 8, SHOT = 9, TAPS = 10, EXIT = 11, NT = 12;
         static final String[] LABELS = {"Refresh Rate", "Monitor", "Tuner DNS", "Crosshair", "Boost Cepat", "Kunci Rotasi",
-            "Jangan Ganggu", "Kunci Kecerahan", "Respons Sentuh", "Tangkapan Layar", "Tampilan Ketukan", "Keluar"};
+            "Jangan Ganggu", "Kunci Kecerahan", "Respons Sentuh", "Tangkapan Layar", "Tampilan Ketukan", "Tutup"};
         static final String[] DNS_H = {"dns.google", "one.one.one.one", "dns.adguard.com"};
         static final String[] DNS_N = {"Google", "Cloudflare", "AdGuard"};
         static final String[] XH_N = {"Mati", "Plus", "Celah", "Taktis", "Titik", "Target"};
@@ -1123,20 +1119,24 @@ public class MainActivity extends Activity {
         Slider sBr, sVol;
         static final int S_BR = 0, S_VOL = 1;
         long startedAt = 0;
-        SensorManager gyroSm;
-        SensorEventListener gyroL;
         String ctxLine() {
             return gameName.isEmpty() ? "GAME SPACE" : gameName;
         }
         void cutout(WindowManager.LayoutParams lp) {
             if (Build.VERSION.SDK_INT >= 28) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
-        boolean gyroBusy = false;
-        String gyroSub = "";
 
-        TextView mon;
-        WindowManager.LayoutParams mlp;
+        MonBar mon;
+        MonHandle monH;
+        MonPanel monPanel;
+        WindowManager.LayoutParams mlp, hlp, plp;
         boolean monOn = false;
+        static final int M_CPU = 1, M_GPU = 2, M_RAM = 4, M_BAT = 8, M_TEMP = 16, M_FPS = 32, M_CLK = 64, M_PING = 128;
+        int monMask = 125, monRam = 0, monX = 0, monY = 0;
+        volatile int sGpu = -1, sFps = -1;
+        boolean fpsBusy = false;
+        String fpsLayer = null, gpuPath = null;
+        int gpuFail = 0;
 
         CrossView cross;
         WindowManager.LayoutParams clp;
@@ -1145,17 +1145,9 @@ public class MainActivity extends Activity {
         static final String[] XH_COLN = {"Putih", "Merah", "Oranye", "Kuning", "Hijau", "Cyan"};
         int crossCol = 1;
         // pengaturan editor crosshair
-        int xhShape = 1, xhX = 0, xhY = 0, xhSize = 100, xhAlpha = 100;
+        int xhShape = 1, xhX = 0, xhY = 0, xhSize = 100, xhAlpha = 100, xhThick = 100;
         XhPanel xhPanel;
         WindowManager.LayoutParams xlp;
-
-        void cycleCrossColor() {
-            crossCol = (crossCol + 1) % XH_COL.length;
-            prefs.edit().putInt("xhc2", crossCol).apply();
-            toast("Warna crosshair: " + XH_COLN[crossCol]);
-            if (cross != null) cross.invalidate();
-            if (xhPanel != null) xhPanel.invalidate();
-        }
 
         volatile int sCpu = -1, sRam = 0, sPing = -1, sBat = 0;
         volatile double sTemp = 0;
@@ -1177,6 +1169,10 @@ public class MainActivity extends Activity {
             xhX = prefs.getInt("xhx", 0); xhY = prefs.getInt("xhy", 0);
             xhSize = Math.max(50, Math.min(200, prefs.getInt("xhz", 100)));
             xhAlpha = Math.max(10, Math.min(100, prefs.getInt("xha", 100)));
+            xhThick = Math.max(50, Math.min(300, prefs.getInt("xht", 100)));
+            monMask = prefs.getInt("mm", 125); monRam = prefs.getInt("mr", 0) == 1 ? 1 : 0;
+            monX = prefs.getInt("mx", 0); monY = prefs.getInt("my", -1);
+            if (monY < 0) monY = dp(6);
             // sisa sesi lama (aplikasi dimatikan paksa saat di game): kembalikan dulu sebelum sesi baru
             boolean stale = prefs.getBoolean("x", false);
             for (String k : prefs.getAll().keySet()) if (k.startsWith("o_")) stale = true;
@@ -1231,8 +1227,6 @@ public class MainActivity extends Activity {
         @Override public void onDestroy() {
             running = false;
             h.removeCallbacksAndMessages(null);
-            if (gyroSm != null && gyroL != null) { try { gyroSm.unregisterListener(gyroL); } catch (Throwable e) { } }
-            gyroSm = null; gyroL = null; gyroBusy = false;
             hidePanel();
             removeMon();
             removeEditor();
@@ -1577,7 +1571,7 @@ public class MainActivity extends Activity {
 
         // ===== panel DragonRiff lanskap =====
         final String[] LABELS_L = {"Refresh Rate", "Information\nMonitor", "Tuner DNS", "Crosshair", "Boost Cepat", "Kunci Rotasi",
-            "Jangan\nGanggu", "Kunci\nKecerahan", "Akselerasi\nSentuhan", "Tangkapan\nLayar", "Tampilan\nKetukan", "Kalibrasi Gyro"};
+            "Jangan\nGanggu", "Kunci\nKecerahan", "Akselerasi\nSentuhan", "Tangkapan\nLayar", "Tampilan\nKetukan", "Tutup\nGame Space"};
 
         FrameLayout buildPanelLandscape(int[] s) {
             tvCpu = null; tvRam = null; tvPing = null; tvTemp = null; tvBat = null; xChip = null;
@@ -2311,7 +2305,6 @@ public class MainActivity extends Activity {
             // status sentuhan: 0 tidak ada, 1 tombol X, 2 panah tutup, 3 tile, 4 roda gigi
             int pDown = 0, pR = -1, pK = -1, hitType = 0, hitR = -1, hitK = -1;
             boolean gearLong = false, tileLong = false;
-            final Runnable tileLP = () -> { tileLong = true; cycleCrossColor(); };
             final Runnable gearLP = () -> { gearLong = true; toast("Game Space ditutup"); stopSelf(); };
 
             void hitTest(float x, float y) {
@@ -2335,12 +2328,10 @@ public class MainActivity extends Activity {
                     gearLong = false;
                     tileLong = false;
                     if (pDown == 4) h.postDelayed(gearLP, 800);
-                    if (pDown == 3 && pR >= 0 && CELLS[pR][pK] == XH) h.postDelayed(tileLP, 550);
                     if (pDown != 0) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                     invalidate();
                 } else if (a == MotionEvent.ACTION_UP) {
                     h.removeCallbacks(gearLP);
-                    h.removeCallbacks(tileLP);
                     int t = pDown, r0 = pR, k0 = pK;
                     pDown = 0;
                     invalidate();
@@ -2352,12 +2343,11 @@ public class MainActivity extends Activity {
                     else if (t == 4) toast("Tahan roda gigi untuk menutup Game Space");
                     else {
                         int id = CELLS[r0][k0];
-                        if (id == EXIT) gyroCheck(); else tap(id);
+                        tap(id);
                         refreshTiles();
                     }
                 } else if (a == MotionEvent.ACTION_CANCEL) {
                     h.removeCallbacks(gearLP);
-                    h.removeCallbacks(tileLP);
                     pDown = 0;
                     invalidate();
                 }
@@ -2523,7 +2513,7 @@ public class MainActivity extends Activity {
         void tap(int id) {
             switch (id) {
                 case HZ: hz(); break;
-                case MON: toggleMon(); break;
+                case MON: openMonEditor(); break;
                 case DNS: dns(); break;
                 case XH: openXhEditor(); break;
                 case BOOST: boost(); break;
@@ -2783,12 +2773,12 @@ public class MainActivity extends Activity {
         void showRing() {
             try {
                 ring = new BoostRing(this);
-                int sz = dp(112);
+                int sz = dp(70);
                 WindowManager.LayoutParams lp = new WindowManager.LayoutParams(sz, sz, ot(),
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT);
                 lp.gravity = Gravity.CENTER;
-                lp.y = dp(52);
+                lp.y = dp(40);
                 lp.alpha = 0.8f;
                 cutout(lp);
                 wm.addView(ring, lp);
@@ -2819,7 +2809,9 @@ public class MainActivity extends Activity {
             }
 
             @Override protected void onDraw(Canvas c) {
-                float cx = getWidth() / 2f, cy = getHeight() / 2f, R = Math.min(cx, cy) - dp(3);
+                final float D0 = dp(112), k0 = getWidth() / D0;
+                c.save(); c.scale(k0, k0);
+                float cx = D0 / 2f, cy = D0 / 2f, R = D0 / 2f - dp(3);
                 long t = System.currentTimeMillis() - t0;
                 int col = done ? 0xFF2BE36E : accent;
                 p.setShader(null);
@@ -2860,7 +2852,8 @@ public class MainActivity extends Activity {
                 p.setTextSize(ts); p.setColor(done ? 0xFF2BE36E : 0xFFD2D4DC);
                 while (p.measureText(sub) > R * 1.0f && ts > dp(6)) { ts -= 0.5f; p.setTextSize(ts); }
                 c.drawText(sub, cx, cy + dp(14), p);
-                if (isAttachedToWindow()) postInvalidateOnAnimation();
+                c.restore();
+                if (isAttachedToWindow()) postInvalidateDelayed(33);
             }
         }
 
@@ -2921,45 +2914,10 @@ public class MainActivity extends Activity {
             int vis = v ? View.VISIBLE : View.INVISIBLE;
             if (trig != null) trig.setVisibility(vis);
             if (mon != null) mon.setVisibility(vis);
+            if (monH != null) monH.setVisibility(vis);
+            if (monPanel != null) monPanel.setVisibility(vis);
             if (cross != null) cross.setVisibility(vis);
             if (xhPanel != null) xhPanel.setVisibility(vis);
-        }
-
-        // Kalibrasi Gyro: ukur drift sensor gyro selama 3 detik saat HP diam
-        void gyroCheck() {
-            if (gyroBusy) return;
-            final SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
-            Sensor g = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
-            if (g == null) { gyroSub = "Tak ada"; toast("Perangkat ini tidak punya sensor gyro"); refreshTiles(); return; }
-            gyroBusy = true;
-            gyroSub = "Mengukur";
-            toast("Letakkan HP diam 3 detik");
-            final double[] acc = new double[4];
-            final SensorEventListener l = new SensorEventListener() {
-                @Override public void onSensorChanged(SensorEvent e) {
-                    acc[0] += e.values[0]; acc[1] += e.values[1]; acc[2] += e.values[2]; acc[3]++;
-                }
-                @Override public void onAccuracyChanged(Sensor sn, int a) { }
-            };
-            gyroSm = sm; gyroL = l;
-            sm.registerListener(l, g, SensorManager.SENSOR_DELAY_GAME);
-            h.postDelayed(() -> {
-                try { sm.unregisterListener(l); } catch (Throwable e) { }
-                gyroSm = null; gyroL = null;
-                gyroBusy = false;
-                if (acc[3] < 5) {
-                    gyroSub = "Gagal";
-                    toast("Gyro tidak memberi data, coba lagi");
-                } else {
-                    double n = acc[3], bx = acc[0] / n, by = acc[1] / n, bz = acc[2] / n;
-                    double dps = Math.toDegrees(Math.sqrt(bx * bx + by * by + bz * bz));
-                    boolean ok = dps < 0.5;
-                    gyroSub = ok ? "Stabil" : "Drift";
-                    toast(String.format(Locale.US, "Gyro: drift %.2f°/dtk, %s", dps,
-                        ok ? "normal" : "agak tinggi (jauhkan dari getaran dan magnet, ulangi saat HP diam)"));
-                }
-                refreshTiles();
-            }, 3000);
         }
 
         // MODE X: DND + refresh rate maksimal + boost. Setelan lama disimpan dan dipulihkan saat dimatikan.
@@ -3035,36 +2993,409 @@ public class MainActivity extends Activity {
         void toggleMon() {
             if (monOn) { monOn = false; removeMon(); }
             else { monOn = true; addMon(); startTick(); }
+            if (monPanel != null) monPanel.invalidate();
+        }
+
+        void saveMon() {
+            prefs.edit().putInt("mm", monMask).putInt("mr", monRam).putInt("mx", monX).putInt("my", monY).apply();
         }
 
         void addMon() {
-            mon = new TextView(this);
-            mon.setTextColor(0xFFFFFFFF);
-            mon.setTextSize(11);
-            mon.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-            mon.setPadding(dp(10), dp(3), dp(10), dp(3));
-            mon.setText("…");
-            GradientDrawable g = new GradientDrawable();
-            g.setColor(0xB0000000);
-            g.setCornerRadius(dp(8));
-            g.setStroke(dp(1), accent);
-            mon.setBackground(g);
-            mlp = new WindowManager.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, ot(),
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                PixelFormat.TRANSLUCENT);
-            mlp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-            mlp.alpha = 0.8f; // Android 12+: sentuhan tembus ke game hanya bila alpha window <= 0,8
-            cutout(mlp);
-            mlp.y = dp(6);
-            try { wm.addView(mon, mlp); } catch (Throwable e) { mon = null; monOn = false; toast("Gagal menampilkan monitor"); }
+            if (mon != null) return;
+            try {
+                mon = new MonBar(this);
+                monH = new MonHandle(this);
+                int fl = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
+                mlp = new WindowManager.LayoutParams(dp(60), dp(30), ot(), fl | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);
+                mlp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                mlp.alpha = 0.8f; // Android 12+: sentuhan tembus ke game hanya bila alpha window <= 0,8
+                cutout(mlp);
+                hlp = new WindowManager.LayoutParams(dp(30), dp(30), ot(), fl, PixelFormat.TRANSLUCENT);
+                hlp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                cutout(hlp);
+                relayoutMon(false);
+                wm.addView(mon, mlp);
+                wm.addView(monH, hlp);
+                h.removeCallbacks(monR);
+                h.post(monR);
+            } catch (Throwable e) { removeMon(); monOn = false; toast("Gagal menampilkan monitor"); }
         }
 
         void removeMon() {
+            h.removeCallbacks(monR);
             if (mon != null) { try { wm.removeView(mon); } catch (Throwable e) { } mon = null; }
+            if (monH != null) { try { wm.removeView(monH); } catch (Throwable e) { } monH = null; }
+        }
+
+        void relayoutMon(boolean update) {
+            if (mon == null || mlp == null || hlp == null) return;
+            int w = mon.contentW();
+            mlp.width = w; mlp.height = mon.contentH();
+            mlp.x = monX; mlp.y = monY;
+            hlp.x = monX - w / 2 - dp(19); hlp.y = monY;
+            if (update) {
+                try { wm.updateViewLayout(mon, mlp); } catch (Throwable e) { }
+                try { wm.updateViewLayout(monH, hlp); } catch (Throwable e) { }
+            }
+            mon.invalidate();
+        }
+
+        // jam dan FPS diperbarui tiap 1 detik
+        final Runnable monR = new Runnable() {
+            @Override public void run() {
+                if (!monOn || mon == null) return;
+                mon.invalidate();
+                if ((monMask & M_FPS) != 0) readFpsAsync();
+                h.postDelayed(this, 1000);
+            }
+        };
+
+        // FPS game: dibaca dari SurfaceFlinger lewat Shizuku. Tanpa Shizuku tampil "—".
+        void readFpsAsync() {
+            if (!Shell.ready() || pkg == null || pkg.isEmpty()) { sFps = -1; return; }
+            if (fpsBusy) return;
+            fpsBusy = true;
+            new Thread(() -> {
+                try { sFps = readFps(); } catch (Throwable e) { sFps = -1; }
+                fpsBusy = false;
+            }).start();
+        }
+
+        int readFps() {
+            if (fpsLayer == null) {
+                String out = Shell.run("dumpsys SurfaceFlinger --list").out;
+                String best = null;
+                for (String ln : out.split("\n")) {
+                    ln = ln.trim();
+                    if (ln.isEmpty() || !ln.contains(pkg)) continue;
+                    if (ln.startsWith("SurfaceView")) { if (best == null || (ln.contains("BLAST") && !best.contains("BLAST"))) best = ln; }
+                    else if (best == null) best = ln;
+                }
+                fpsLayer = best;
+                if (fpsLayer == null) return -1;
+            }
+            String out = Shell.run("dumpsys SurfaceFlinger --latency '" + fpsLayer.replace("'", "") + "'").out;
+            String[] ls = out.split("\n");
+            if (ls.length < 3) { fpsLayer = null; return -1; }
+            long now = System.nanoTime();
+            int n = 0;
+            for (int i = 1; i < ls.length; i++) {
+                String[] c = ls[i].trim().split("\\s+");
+                if (c.length < 3) continue;
+                long t;
+                try { t = Long.parseLong(c[1]); } catch (Exception e) { continue; }
+                if (t <= 0 || t == Long.MAX_VALUE) continue;
+                if (t > now - 1000000000L && t <= now + 50000000L) n++;
+            }
+            if (n == 0) fpsLayer = null; // layer mungkin berganti, cari ulang
+            return n;
+        }
+
+        static final String[] GPU_PATHS = {
+            "/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage", "/sys/class/kgsl/kgsl-3d0/devfreq/gpu_load",
+            "/sys/kernel/gpu/gpu_busy", "/sys/class/misc/mali0/device/utilization", "/sys/devices/platform/mali/utilization"};
+
+        int readGpu() {
+            if (gpuPath == null && (gpuFail++ % 15) != 0) return -1;
+            String[] cands = gpuPath != null ? new String[]{gpuPath} : GPU_PATHS;
+            for (String pth : cands) {
+                String s = null;
+                try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(pth))) { s = br.readLine(); } catch (Throwable e) { }
+                if (s == null && Shell.ready()) {
+                    Shell.R r = Shell.run("cat " + pth);
+                    if (r.rc == 0) s = r.out;
+                }
+                if (s == null) continue;
+                int v = -1;
+                for (int i = 0; i < s.length(); i++) {
+                    char ch = s.charAt(i);
+                    if (ch >= '0' && ch <= '9') { v = 0; while (i < s.length() && s.charAt(i) >= '0' && s.charAt(i) <= '9') { v = v * 10 + (s.charAt(i) - '0'); i++; } break; }
+                }
+                if (v >= 0) { gpuPath = pth; gpuFail = 0; return Math.min(100, v); }
+            }
+            return -1;
+        }
+
+        // ----- batang monitor -----
+        class MonBar extends View {
+            final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            final RectF rf = new RectF();
+            final int[] ids = {M_CPU, M_GPU, M_RAM, M_BAT, M_TEMP, M_PING, M_FPS, M_CLK};
+            final java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("HH:mm:ss", Locale.US);
+
+            MonBar(Context c) { super(c); p.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD)); }
+
+            String tmpl(int id) {
+                switch (id) {
+                    case M_TEMP: return "99 °C";
+                    case M_FPS: return "120";
+                    case M_CLK: return "88:88:88";
+                    case M_PING: return "999 ms";
+                    default: return "100 %";
+                }
+            }
+
+            String val(int id) {
+                switch (id) {
+                    case M_CPU: return sCpu >= 0 ? sCpu + " %" : "— %";
+                    case M_GPU: return sGpu >= 0 ? sGpu + " %" : "— %";
+                    case M_RAM: return (monRam == 0 ? sRam : 100 - sRam) + " %";
+                    case M_BAT: return sBat + " %";
+                    case M_TEMP: return Math.round(sTemp) + " °C";
+                    case M_PING: return sPing > 0 ? sPing + " ms" : "— ms";
+                    case M_FPS: return sFps > 0 ? String.valueOf(sFps) : "—";
+                    default: return sdf.format(new java.util.Date());
+                }
+            }
+
+            float natW() {
+                p.setTextSize(dp(12));
+                float w = dp(12);
+                for (int id : ids) if ((monMask & id) != 0) w += dp(15) + dp(4) + p.measureText(tmpl(id)) + dp(12);
+                return Math.max(w, dp(40));
+            }
+
+            float k() { return Math.min(1f, (scr()[0] - dp(48)) / natW()); }
+            int contentW() { return Math.max(dp(20), Math.round(natW() * k())); }
+            int contentH() { return Math.round(dp(30) * k()); }
+
+            void icon(Canvas c, int id, float cx, float cy, float sz) {
+                float u = sz / 24f;
+                c.save(); c.translate(cx - sz / 2f, cy - sz / 2f); c.scale(u, u);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2f); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(0xFFE6E8EE);
+                switch (id) {
+                    case M_CPU:
+                        rf.set(6, 6, 18, 18); c.drawRoundRect(rf, 2, 2, p);
+                        rf.set(10, 10, 14, 14); p.setStyle(Paint.Style.FILL); c.drawRect(rf, p); p.setStyle(Paint.Style.STROKE);
+                        for (int q = 0; q < 3; q++) {
+                            float o = 9 + q * 3;
+                            c.drawLine(o, 3, o, 6, p); c.drawLine(o, 18, o, 21, p); c.drawLine(3, o, 6, o, p); c.drawLine(18, o, 21, o, p);
+                        }
+                        break;
+                    case M_GPU:
+                        rf.set(2, 6, 22, 18); c.drawRoundRect(rf, 2, 2, p);
+                        c.drawCircle(12, 12, 3.6f, p);
+                        c.drawLine(5, 18, 5, 21, p);
+                        break;
+                    case M_RAM:
+                        rf.set(2, 7, 22, 16); c.drawRoundRect(rf, 1.5f, 1.5f, p);
+                        for (int q = 0; q < 5; q++) c.drawLine(5 + q * 3.5f, 16, 5 + q * 3.5f, 19.5f, p);
+                        c.drawLine(7, 10, 7, 13, p); c.drawLine(12, 10, 12, 13, p); c.drawLine(17, 10, 17, 13, p);
+                        break;
+                    case M_BAT:
+                        rf.set(2, 7, 19, 17); c.drawRoundRect(rf, 2, 2, p);
+                        p.setStyle(Paint.Style.FILL);
+                        rf.set(20.5f, 10.5f, 22.5f, 13.5f); c.drawRect(rf, p);
+                        rf.set(4, 9, 4 + 13 * Math.max(0, Math.min(100, sBat)) / 100f, 15); c.drawRect(rf, p);
+                        break;
+                    case M_TEMP:
+                        rf.set(9.5f, 2.5f, 14.5f, 15); c.drawRoundRect(rf, 2.5f, 2.5f, p);
+                        p.setStyle(Paint.Style.FILL); c.drawCircle(12, 17.8f, 3.8f, p);
+                        break;
+                    case M_PING:
+                        c.drawLine(6, 19, 6, 15, p); c.drawLine(12, 19, 12, 10, p); c.drawLine(18, 19, 18, 5, p);
+                        break;
+                    case M_FPS:
+                        rf.set(1.5f, 5, 22.5f, 19); c.drawRoundRect(rf, 3, 3, p);
+                        p.setStyle(Paint.Style.FILL); p.setTextSize(8.5f); p.setTextAlign(Paint.Align.CENTER);
+                        c.drawText("FPS", 12, 14.6f, p);
+                        break;
+                    default:
+                        c.drawCircle(12, 12, 9.5f, p);
+                        c.drawLine(12, 12, 12, 6.5f, p); c.drawLine(12, 12, 16, 14.2f, p);
+                }
+                c.restore();
+            }
+
+            @Override protected void onDraw(Canvas c) {
+                float nw = natW(), H = dp(30);
+                float k = getWidth() / nw;
+                c.scale(k, k);
+                rf.set(0.5f, 0.5f, nw - 0.5f, H - 0.5f);
+                p.setStyle(Paint.Style.FILL); p.setColor(0xB4121216); c.drawRoundRect(rf, dp(8), dp(8), p);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(1)); p.setColor(0x44FFFFFF); c.drawRoundRect(rf, dp(8), dp(8), p);
+                float x = dp(10);
+                for (int id : ids) {
+                    if ((monMask & id) == 0) continue;
+                    icon(c, id, x + dp(7.5f), H / 2f, dp(15));
+                    x += dp(15) + dp(4);
+                    p.setStyle(Paint.Style.FILL); p.setTextAlign(Paint.Align.LEFT); p.setTextSize(dp(12));
+                    int col = 0xFFFFFFFF;
+                    if (id == M_TEMP) col = sTemp >= 44 ? 0xFFFF7A8A : sTemp >= 40 ? 0xFFFFC857 : col;
+                    else if ((id == M_CPU && sCpu >= 90) || (id == M_GPU && sGpu >= 90)) col = 0xFFFF7A8A;
+                    else if (id == M_BAT && sBat <= 15) col = 0xFFFF7A8A;
+                    p.setColor(col);
+                    c.drawText(val(id), x, H / 2f + dp(4.2f), p);
+                    x += p.measureText(tmpl(id)) + dp(12);
+                }
+            }
+        }
+
+        // ----- gagang geser monitor -----
+        class MonHandle extends View {
+            final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            final RectF rf = new RectF();
+            float sx, sy;
+            int bx, by;
+
+            MonHandle(Context c) { super(c); }
+
+            @Override protected void onDraw(Canvas c) {
+                float w = getWidth(), hh = getHeight();
+                rf.set(1, 1, w - 1, hh - 1);
+                p.setStyle(Paint.Style.FILL); p.setColor(0xFFE81E25); c.drawRoundRect(rf, dp(6), dp(6), p);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(1.2f)); p.setColor(0xFFFFFFFF); p.setStrokeCap(Paint.Cap.ROUND);
+                float cx = w / 2f, cy = hh / 2f, r = dp(8), a = dp(3);
+                c.drawLine(cx - r, cy, cx + r, cy, p); c.drawLine(cx, cy - r, cx, cy + r, p);
+                c.drawLine(cx - r, cy, cx - r + a, cy - a, p); c.drawLine(cx - r, cy, cx - r + a, cy + a, p);
+                c.drawLine(cx + r, cy, cx + r - a, cy - a, p); c.drawLine(cx + r, cy, cx + r - a, cy + a, p);
+                c.drawLine(cx, cy - r, cx - a, cy - r + a, p); c.drawLine(cx, cy - r, cx + a, cy - r + a, p);
+                c.drawLine(cx, cy + r, cx - a, cy + r - a, p); c.drawLine(cx, cy + r, cx + a, cy + r - a, p);
+            }
+
+            @Override public boolean onTouchEvent(MotionEvent e) {
+                int a = e.getActionMasked();
+                if (a == MotionEvent.ACTION_DOWN) { sx = e.getRawX(); sy = e.getRawY(); bx = monX; by = monY; return true; }
+                if (a == MotionEvent.ACTION_MOVE) {
+                    int[] s = scr();
+                    int w = mon == null ? dp(100) : mon.contentW();
+                    int nx = bx + Math.round(e.getRawX() - sx), ny = by + Math.round(e.getRawY() - sy);
+                    monX = Math.max(-s[0] / 2 + w / 2 + dp(36), Math.min(s[0] / 2 - w / 2 - dp(4), nx));
+                    monY = Math.max(0, Math.min(s[1] - dp(30), ny));
+                    relayoutMon(true);
+                    return true;
+                }
+                if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) { saveMon(); return true; }
+                return true;
+            }
+        }
+
+        // ----- panel pengaturan monitor -----
+        static final float MW = 300f, MH = 310f;
+        static final String[] MROW_LB = {"Penggunaan CPU", "Penggunaan GPU", "RAM", "Level Baterai", "Suhu Baterai", "Frame Rate (FPS)", "Jam", "Ping"};
+        static final int[] MROW_ID = {M_CPU, M_GPU, M_RAM, M_BAT, M_TEMP, M_FPS, M_CLK, M_PING};
+
+        void openMonEditor() {
+            closePanel();
+            h.postDelayed(this::showMonEditor, 380);
+        }
+
+        void showMonEditor() {
+            if (monPanel != null) return;
+            removeEditor();
+            try {
+                monPanel = new MonPanel(this);
+                int[] s = scr();
+                float sc = Math.min(1f, Math.min((s[0] - dp(16)) / (MW * dn), (s[1] - dp(16)) / (MH * dn)));
+                int wpx = Math.round(MW * dn * sc), hpx = Math.round(MH * dn * sc);
+                plp = new WindowManager.LayoutParams(wpx, hpx, ot(),
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+                    PixelFormat.TRANSLUCENT);
+                plp.gravity = Gravity.TOP | Gravity.START;
+                cutout(plp);
+                if (s[0] > s[1]) { plp.x = dp(12); plp.y = (s[1] - hpx) / 2; }
+                else { plp.x = (s[0] - wpx) / 2; plp.y = s[1] - hpx - dp(40); }
+                wm.addView(monPanel, plp);
+                if (trig != null) trig.setAlpha(0.5f);
+            } catch (Throwable e) {
+                monPanel = null;
+                toast("Gagal membuka editor monitor");
+            }
+        }
+
+        void removeMonEditor() {
+            if (monPanel == null) return;
+            saveMon();
+            try { wm.removeView(monPanel); } catch (Throwable e) { }
+            monPanel = null;
+            fade();
+        }
+
+        class MonPanel extends View {
+            final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            final Path pa = new Path();
+            final RectF rf = new RectF();
+
+            MonPanel(Context c) { super(c); }
+
+            float sc() { return getWidth() / (MW * dn); }
+
+            void txt(Canvas c, String s, float x, float y, float size, int col, boolean bold, Paint.Align al) {
+                p.setStyle(Paint.Style.FILL); p.setColor(col); p.setTextSize(size); p.setTextAlign(al);
+                p.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+                c.drawText(s, x, y, p);
+            }
+
+            // saklar bergaya DragonRiff: ujung miring, bukan kotak centang
+            void sw(Canvas c, float x, float y, boolean on) {
+                float w = 46, hh = 20;
+                pa.reset(); pa.moveTo(x + 7, y); pa.lineTo(x + w, y); pa.lineTo(x + w - 7, y + hh); pa.lineTo(x, y + hh); pa.close();
+                p.setStyle(Paint.Style.FILL); p.setColor(on ? 0xFFE81E25 : 0xFF26262C); c.drawPath(pa, p);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.2f); p.setColor(on ? 0xFFFF7A7A : 0x66FFFFFF); c.drawPath(pa, p);
+                float kx = on ? x + w - 21 : x + 5;
+                pa.reset(); pa.moveTo(kx + 5, y + 3); pa.lineTo(kx + 16, y + 3); pa.lineTo(kx + 11, y + hh - 3); pa.lineTo(kx, y + hh - 3); pa.close();
+                p.setStyle(Paint.Style.FILL); p.setColor(on ? 0xFFFFFFFF : 0xFF8A8D99); c.drawPath(pa, p);
+            }
+
+            @Override protected void onDraw(Canvas c) {
+                float s = sc() * dn;
+                c.scale(s, s);
+                p.setStrokeCap(Paint.Cap.ROUND);
+                rf.set(0.5f, 0.5f, MW - 0.5f, MH - 0.5f);
+                p.setStyle(Paint.Style.FILL); p.setColor(0xF0141418); c.drawRoundRect(rf, 14, 14, p);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1f); p.setColor(0x33FFFFFF); c.drawRoundRect(rf, 14, 14, p);
+                txt(c, "Monitor", 18, 36, 20, 0xFFFFFFFF, true, Paint.Align.LEFT);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.8f); p.setColor(0xFFB8BCC8);
+                c.drawLine(206, 19, 218, 31, p); c.drawLine(218, 19, 206, 31, p);
+                sw(c, 238, 15, monOn);
+                for (int i = 0; i < 8; i++) {
+                    float top = 56 + i * 30, cy = top + 15;
+                    int id = MROW_ID[i];
+                    txt(c, MROW_LB[i], 18, cy + 4.5f, 13, 0xFFFFFFFF, true, Paint.Align.LEFT);
+                    if (id == M_RAM) {
+                        rf.set(104, cy - 11, 224, cy + 11);
+                        p.setStyle(Paint.Style.FILL); p.setColor(0xFF26262C); c.drawRoundRect(rf, 6, 6, p);
+                        rf.set(monRam == 0 ? 104 : 164, cy - 11, monRam == 0 ? 164 : 224, cy + 11);
+                        p.setColor(0xFFE81E25); c.drawRoundRect(rf, 6, 6, p);
+                        txt(c, "Terpakai", 134, cy + 3.8f, 10.5f, 0xFFFFFFFF, true, Paint.Align.CENTER);
+                        txt(c, "Tersedia", 194, cy + 3.8f, 10.5f, 0xFFFFFFFF, true, Paint.Align.CENTER);
+                    }
+                    sw(c, 238, cy - 10, (monMask & id) != 0);
+                }
+                String hint = Shell.ready() ? "FPS dan GPU dibaca lewat Shizuku" : "FPS dan GPU butuh Shizuku aktif";
+                txt(c, hint, MW / 2f, MH - 8, 9, 0x77FFFFFF, false, Paint.Align.CENTER);
+            }
+
+            @Override public boolean onTouchEvent(MotionEvent e) {
+                int a = e.getActionMasked();
+                if (a == MotionEvent.ACTION_OUTSIDE) { removeMonEditor(); return true; }
+                if (a != MotionEvent.ACTION_DOWN) return true;
+                float s = sc() * dn;
+                float x = e.getX() / s, y = e.getY() / s;
+                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                if (Math.hypot(x - 212, y - 25) <= 17) { removeMonEditor(); return true; }
+                if (x >= 232 && y >= 10 && y <= 40) { toggleMon(); invalidate(); return true; }
+                if (y >= 56 && y < 56 + 8 * 30) {
+                    int i = (int) ((y - 56) / 30);
+                    int id = MROW_ID[i];
+                    if (id == M_RAM && x >= 104 && x <= 224) { monRam = x < 164 ? 0 : 1; }
+                    else {
+                        monMask ^= id;
+                        if (id == M_FPS) { fpsLayer = null; sFps = -1; }
+                        if (id == M_GPU && (monMask & M_GPU) != 0) { gpuFail = 0; sGpu = -1; }
+                        if (monOn && mon != null) { relayoutMon(true); if (id == M_PING || id == M_GPU) startTick(); }
+                    }
+                    if (mon != null) mon.invalidate();
+                    saveMon();
+                    invalidate();
+                }
+                return true;
+            }
         }
 
         // ===== crosshair =====
-        static final float XW = 330f, XHT = 252f; // ukuran editor (dp)
+        static final float XW = 330f, XHT = 262f; // ukuran editor (dp)
 
         void openXhEditor() {
             closePanel();
@@ -3097,7 +3428,7 @@ public class MainActivity extends Activity {
 
         void saveCross() {
             prefs.edit().putInt("xhs", xhShape).putInt("xhx", xhX).putInt("xhy", xhY)
-                .putInt("xhz", xhSize).putInt("xha", xhAlpha).putInt("xhc2", crossCol).apply();
+                .putInt("xhz", xhSize).putInt("xha", xhAlpha).putInt("xht", xhThick).putInt("xhc2", crossCol).apply();
         }
 
         // bentuk crosshair: u = ukuran satuan (piksel per "dp" desain). Warna dan lebar garis diatur pemanggil.
@@ -3142,10 +3473,11 @@ public class MainActivity extends Activity {
                 int al = Math.round(255f * xhAlpha / 100f);
                 p.setStrokeCap(Paint.Cap.ROUND);
                 p.setColor((al << 24));
-                p.setStrokeWidth(u * 3.4f);
+                float core = u * 1.7f * xhThick / 100f;
+                p.setStrokeWidth(core + u * 1.7f);
                 shapeDraw(c, crossStyle, cx, cy, u, p, true);
                 p.setColor((XH_COL[crossCol] & 0x00FFFFFF) | (al << 24));
-                p.setStrokeWidth(u * 1.7f);
+                p.setStrokeWidth(core);
                 shapeDraw(c, crossStyle, cx, cy, u, p, false);
             }
         }
@@ -3153,6 +3485,7 @@ public class MainActivity extends Activity {
         // ===== editor crosshair =====
         void showEditor() {
             if (xhPanel != null) return;
+            removeMonEditor();
             try {
                 if (crossStyle == 0) { crossStyle = xhShape; ensureCross(); }
                 xhPanel = new XhPanel(this);
@@ -3176,6 +3509,7 @@ public class MainActivity extends Activity {
         }
 
         void removeEditor() {
+            removeMonEditor();
             if (xhPanel == null) return;
             saveCross();
             try { wm.removeView(xhPanel); } catch (Throwable e) { }
@@ -3264,7 +3598,7 @@ public class MainActivity extends Activity {
                     shapeDraw(c, i, 38, cy, 0.8f, p, false);
                 }
                 // pad posisi
-                float px = 190, py = 120;
+                float px = 190, py = 116;
                 txt(c, "X: " + Math.round(xhX / dn), 86, 62, 9, 0x99FFFFFF, false, Paint.Align.LEFT);
                 txt(c, "Y: " + Math.round(xhY / dn), 86, 75, 9, 0x99FFFFFF, false, Paint.Align.LEFT);
                 p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f); p.setColor(0x44FFFFFF); c.drawCircle(px, py, 62, p);
@@ -3281,28 +3615,33 @@ public class MainActivity extends Activity {
                 float ty = 176 - (xhSize - 50) / 150f * 98f;
                 p.setStyle(Paint.Style.FILL); p.setColor(act == 1 ? 0xFFFF6A6A : RED);
                 rf.set(288, ty - 5, 304, ty + 5); c.drawRoundRect(rf, 2, 2, p);
-                // transparansi (horizontal)
-                txt(c, "Alpha", 86, 166, 9, 0x99FFFFFF, false, Paint.Align.LEFT);
-                txt(c, xhAlpha + "%", 86, 178, 9, 0xFFFFFFFF, true, Paint.Align.LEFT);
-                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3f); p.setColor(0x44FFFFFF); c.drawLine(88, 198, 276, 198, p);
-                float tx = 88 + (xhAlpha - 10) / 90f * 188f;
+                // transparansi dan ketebalan (horizontal)
+                txt(c, "Alpha " + xhAlpha + "%", 88, 190, 9, 0xFFFFFFFF, true, Paint.Align.LEFT);
+                txt(c, "Tebal " + xhThick + "%", 192, 190, 9, 0xFFFFFFFF, true, Paint.Align.LEFT);
+                p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3f); p.setColor(0x44FFFFFF);
+                c.drawLine(88, 203, 176, 203, p); c.drawLine(192, 203, 276, 203, p);
+                float tx = 88 + (xhAlpha - 10) / 90f * 88f;
                 p.setStyle(Paint.Style.FILL); p.setColor(act == 2 ? 0xFFFF6A6A : RED);
-                rf.set(tx - 5, 190, tx + 5, 206); c.drawRoundRect(rf, 2, 2, p);
+                rf.set(tx - 5, 195, tx + 5, 211); c.drawRoundRect(rf, 2, 2, p);
+                float tz = 192 + (xhThick - 50) / 250f * 84f;
+                p.setColor(act == 6 ? 0xFFFF6A6A : RED);
+                rf.set(tz - 5, 195, tz + 5, 211); c.drawRoundRect(rf, 2, 2, p);
                 // warna
                 for (int i = 0; i < XH_COL.length; i++) {
                     float cx = 100 + i * 38;
-                    rf.set(cx - 15, 209, cx + 15, 239);
+                    rf.set(cx - 15, 219, cx + 15, 249);
                     p.setStyle(Paint.Style.FILL); p.setColor(XH_COL[i]); c.drawRoundRect(rf, 9, 9, p);
                     if (i == crossCol) {
                         p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.2f); p.setColor(0xFFFFFFFF);
-                        rf.set(cx - 18, 206, cx + 18, 242); c.drawRoundRect(rf, 11, 11, p);
+                        rf.set(cx - 18, 216, cx + 18, 252); c.drawRoundRect(rf, 11, 11, p);
                     }
                 }
             }
 
             void slide(float x, float y) {
                 if (act == 1) xhSize = Math.max(50, Math.min(200, 50 + Math.round((176 - y) / 98f * 150f)));
-                else if (act == 2) xhAlpha = Math.max(10, Math.min(100, 10 + Math.round((x - 88) / 188f * 90f)));
+                else if (act == 2) xhAlpha = Math.max(10, Math.min(100, 10 + Math.round((x - 88) / 88f * 90f)));
+                else if (act == 6) xhThick = Math.max(50, Math.min(300, 50 + Math.round((x - 192) / 84f * 250f)));
                 if (crossStyle > 0) ensureCross();
                 invalidate();
             }
@@ -3319,12 +3658,12 @@ public class MainActivity extends Activity {
                     if (x >= 16 && x <= 60) for (int i = 1; i <= 5; i++) {
                         if (Math.abs(y - (60 + (i - 1) * 41)) <= 20) { xhSetShape(i); act = 5; invalidate(); return true; }
                     }
-                    double d = Math.hypot(x - 190, y - 120);
+                    double d = Math.hypot(x - 190, y - 116);
                     if (d <= 68) {
                         performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                         if (d <= 26) { xhX = 0; xhY = 0; act = 4; if (crossStyle > 0) ensureCross(); }
                         else {
-                            float dx = x - 190, dy = y - 120;
+                            float dx = x - 190, dy = y - 116;
                             arrow = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
                             act = 3; t0 = System.currentTimeMillis();
                             xhNudge(arrow, Math.max(1, Math.round(dn * 0.5f)));
@@ -3333,9 +3672,12 @@ public class MainActivity extends Activity {
                         invalidate(); return true;
                     }
                     if (x >= 276 && x <= 316 && y >= 66 && y <= 188) { act = 1; slide(x, y); return true; }
-                    if (y >= 184 && y <= 214 && x >= 78 && x <= 284) { act = 2; slide(x, y); return true; }
+                    if (y >= 184 && y <= 216) {
+                        if (x >= 80 && x <= 182) { act = 2; slide(x, y); return true; }
+                        if (x >= 184 && x <= 286) { act = 6; slide(x, y); return true; }
+                    }
                     for (int i = 0; i < XH_COL.length; i++) {
-                        if (Math.abs(x - (100 + i * 38)) <= 18 && Math.abs(y - 224) <= 19) {
+                        if (Math.abs(x - (100 + i * 38)) <= 18 && Math.abs(y - 234) <= 19) {
                             crossCol = i; act = 5;
                             if (cross != null) cross.invalidate();
                             invalidate(); return true;
@@ -3343,7 +3685,7 @@ public class MainActivity extends Activity {
                     }
                     return true;
                 } else if (a == MotionEvent.ACTION_MOVE) {
-                    if (act == 1 || act == 2) slide(x, y);
+                    if (act == 1 || act == 2 || act == 6) slide(x, y);
                 } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
                     h.removeCallbacks(rep);
                     act = 0; arrow = -1;
@@ -3373,7 +3715,7 @@ public class MainActivity extends Activity {
         void sample() {
             if (sampling) return;
             sampling = true;
-            final boolean doPing = (tickN++ % 2) == 0;
+            final boolean doPing = (tickN++ % 2) == 0 && (tvPing != null || (monMask & M_PING) != 0);
             new Thread(() -> {
                 try {
                     ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
@@ -3389,6 +3731,7 @@ public class MainActivity extends Activity {
                     if (lastCpu == null) { readCpu(); try { Thread.sleep(500); } catch (InterruptedException ie) { } }
                     sCpu = readCpu();
                     if (doPing) sPing = pingMs();
+                    if ((monMask & M_GPU) != 0) sGpu = readGpu();
                 } catch (Throwable e) { }
                 sampling = false;
                 h.post(this::paint);
@@ -3436,9 +3779,7 @@ public class MainActivity extends Activity {
                 tvBat.setText(sBat + "%");
             }
             if (panelOn && console != null) console.invalidate();
-            if (monOn && mon != null)
-                mon.setText("CPU " + cpu + "   RAM " + sRam + "%   " + (sPing > 0 ? sPing + "ms" : "– ms")
-                    + "   " + String.format(Locale.US, "%.1f°C", sTemp) + "   BAT " + sBat + "%");
+            if (monOn && mon != null) mon.invalidate();
         }
 
         // ===== status tile =====
@@ -3463,7 +3804,7 @@ public class MainActivity extends Activity {
                 T[SHOT].set(false, Shell.ready() ? "" : "Butuh Shizuku");
                 boolean tp = Settings.System.getInt(getContentResolver(), "show_touches", 0) == 1;
                 T[TAPS].set(tp, tp ? "ON" : "OFF");
-                T[EXIT].set(gyroBusy, gyroSub);
+                T[EXIT].set(false, "");
                 boolean x = prefs.getBoolean("x", false);
                 if (console != null) console.invalidate();
                 if (xChip != null) {

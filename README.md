@@ -1,5 +1,12 @@
-# DragonRiff v2.16.0
+# DragonRiff v2.17.0
 Game lobby dan monitor performa untuk Android.
+
+## Baru di 2.17.0
+- **Monitor baru**: ketuk tile Monitor untuk membuka panel pengaturan. Pilih metrik lewat saklar bergaya DragonRiff: CPU, GPU, RAM (Terpakai/Tersedia), level baterai, suhu baterai, FPS, jam, ping. Saklar kanan atas menyalakan monitor. Batang monitor di layar punya **gagang merah** untuk digeser, posisinya tersimpan. FPS dan GPU dibaca lewat Shizuku, tanpa itu tampil "—".
+- **Ketebalan crosshair** bisa diatur (slider Tebal 50–300%) di editor crosshair.
+- **Ganti warna lewat tahan tile Crosshair dihapus** (warna dipilih di editor).
+- **Kalibrasi Gyro dihapus** (tidak berguna), diganti tombol **Tutup Game Space**.
+- **Cincin Boost Cepat** diperkecil (112 dp menjadi 70 dp) dan animasinya diturunkan ke ±30 fps. Ping hanya diukur bila ditampilkan di monitor.
 
 ## Baru di 2.16.0 (editor crosshair)
 - **Ketuk tile Crosshair** di Game Space untuk membuka editor crosshair (menutup konsol, lalu editor muncul di tepi kanan layar lanskap atau di bawah layar potret).
