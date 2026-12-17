@@ -4,22 +4,29 @@ import android.content.pm.PackageManager;
 import java.io.InputStream;
 import rikka.shizuku.Shizuku;
 
-/** Eksekusi perintah shell: lewat Shizuku bila siap, kalau tidak sebagai aplikasi biasa. Dipakai Activity dan Service. */
+/** Eksekusi perintah shell: lewat Shizuku bila siap, lalu ADB nirkabel bawaan, kalau tidak sebagai aplikasi biasa. Dipakai Activity dan Service. */
 final class Shell {
     static final class R { int rc = -1; String out = ""; }
 
     private Shell() { }
 
-    static boolean ready() {
+    /** Shizuku aktif dan sudah diizinkan. */
+    static boolean shizukuReady() {
         try { return Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED; }
         catch (Throwable t) { return false; }
     }
 
+    /** Hak shell tersedia: lewat Shizuku, atau lewat ADB nirkabel bawaan (tanpa Shizuku). */
+    static boolean ready() {
+        return shizukuReady() || AdbShell.connected();
+    }
+
     static R run(String line) {
         R r = new R();
+        if (!shizukuReady() && AdbShell.connected()) return AdbShell.exec(line);
         try {
             Process p;
-            if (ready()) {
+            if (shizukuReady()) {
                 java.lang.reflect.Method m = Shizuku.class.getDeclaredMethod("newProcess", String[].class, String[].class, String.class);
                 m.setAccessible(true);
                 p = (Process) m.invoke(null, new Object[]{new String[]{"sh", "-c", line + " 2>&1"}, null, null});

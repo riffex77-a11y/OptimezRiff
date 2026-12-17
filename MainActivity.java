@@ -161,6 +161,19 @@ public class MainActivity extends Activity {
         web.resumeTimers();
         web.onResume();
         web.evaluateJavascript("if(window.back)back()", null);
+        adbAuto();
+    }
+
+    // Sambung ulang otomatis ke ADB nirkabel (bila sudah pernah pairing) tanpa mengganggu tampilan
+    void adbAuto() {
+        if (!AdbShell.supported() || AdbShell.connected() || !AdbShell.paired(this)) return;
+        if (!AdbShell.AUTO_BUSY.compareAndSet(false, true)) return;
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            try {
+                if (AdbShell.connect(app, 3000)) js("if(window.onAdb)onAdb(\"ok\",2)");
+            } finally { AdbShell.AUTO_BUSY.set(false); }
+        }).start();
     }
 
     @Override protected void onDestroy() {
@@ -495,10 +508,77 @@ public class MainActivity extends Activity {
 
         // ===== SHIZUKU =====
         int shzState() {
+            int s = 0;
             try {
-                if (!Shizuku.pingBinder()) return 0;
-                return Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED ? 2 : 1;
-            } catch (Throwable t) { return 0; }
+                if (Shizuku.pingBinder()) s = Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED ? 2 : 1;
+            } catch (Throwable t) { s = 0; }
+            // ADB nirkabel bawaan setara Shizuku: semua jalur "butuh Shizuku" ikut aktif
+            return s == 2 || AdbShell.connected() ? 2 : s;
+        }
+
+        // ===== ADB NIRKABEL (pengganti Shizuku, Android 11+) =====
+        // 0 = tidak didukung (Android 10 ke bawah), 1 = belum tersambung, 2 = tersambung
+        @JavascriptInterface public int adb() {
+            if (!AdbShell.supported()) return 0;
+            return AdbShell.connected() ? 2 : 1;
+        }
+
+        @JavascriptInterface public boolean adbPaired() { return AdbShell.supported() && AdbShell.paired(getApplicationContext()); }
+
+        void adbDone(String msg) {
+            js("if(window.onAdb)onAdb(" + JSONObject.quote(msg == null ? "" : msg) + "," + adb() + ")");
+        }
+
+        // Langkah 1 pairing: siapkan kunci, cari port pairing otomatis, tampilkan kolom kode di notifikasi, buka Opsi Pengembang
+        @JavascriptInterface public void adbGuide() {
+            if (!AdbShell.supported()) { adbDone("Butuh Android 11 atau lebih baru"); return; }
+            final Context app = getApplicationContext();
+            runOnUiThread(() -> {
+                try {
+                    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+                        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 77);
+                } catch (Throwable t) { }
+            });
+            new Thread(() -> {
+                AdbShell.warmUp(app);
+                AdbShell.startPairDiscovery(app);
+                AdbPairReceiver.post(app, "Buka Opsi Pengembang, aktifkan Debugging nirkabel, ketuk \"Pairing perangkat dengan kode pairing\", lalu ketik 6 angka di sini", true);
+            }).start();
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Throwable t) {
+                    try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable e) { }
+                }
+            });
+        }
+
+        // Pairing manual dari dalam aplikasi (cadangan bila notifikasi tidak muncul). port kosong = otomatis
+        @JavascriptInterface public void adbPair(String port, String code) {
+            final Context app = getApplicationContext();
+            int p = 0;
+            try { p = Integer.parseInt(port == null ? "" : port.trim()); } catch (Exception e) { p = 0; }
+            final int fp = p;
+            final String fc = code;
+            new Thread(() -> {
+                String r = AdbShell.pairAndConnect(app, fc, fp, 8000);
+                if ("ok".equals(r)) { AdbPairReceiver.clear(app); shzGrant(); }
+                adbDone(r);
+            }).start();
+        }
+
+        // Sambung ulang (sudah pernah pairing). Debugging nirkabel harus menyala dan WiFi aktif
+        @JavascriptInterface public void adbConnect() {
+            final Context app = getApplicationContext();
+            new Thread(() -> {
+                boolean ok = AdbShell.connect(app, 8000);
+                if (ok) shzGrant();
+                adbDone(ok ? "ok" : AdbShell.lastError);
+            }).start();
+        }
+
+        @JavascriptInterface public void adbOff() {
+            new Thread(() -> { AdbShell.disconnect(); adbDone(""); }).start();
         }
 
         @JavascriptInterface public int shz() { return shzState(); }

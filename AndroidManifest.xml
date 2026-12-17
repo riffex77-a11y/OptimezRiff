@@ -26,6 +26,7 @@
         <service android:name=".MainActivity$GameSpaceService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="game_overlay"/>
         </service>
+        <receiver android:name=".AdbPairReceiver" android:exported="false"/>
         <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku"
             android:multiprocess="false" android:enabled="true" android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"/>

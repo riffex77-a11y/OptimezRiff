@@ -1,6 +1,16 @@
 Game lobby dan monitor performa untuk Android.
 
-# DragonRiff v2.17.7
+# DragonRiff v2.18.0
+
+## Baru di 2.18.0 (ADB nirkabel, pengganti Shizuku)
+- **Tanpa Shizuku**: DragonRiff kini punya klien ADB sendiri yang tersambung ke Debugging nirkabel perangkat itu sendiri. Hak yang didapat sama dengan Shizuku mode ADB, jadi semua fitur yang tadinya "butuh Shizuku" (OPTIMEZ penuh, GPU/FPS, tangkapan layar, Mode Game, DNS, izin otomatis) ikut aktif. Bila Shizuku juga aktif, Shizuku yang dipakai lebih dulu.
+- **Syarat**: Android 11 atau lebih baru dan WiFi aktif (tidak perlu internet atau komputer). Android 10 ke bawah tetap memakai Shizuku.
+- **Cara pasang (sekali saja)**:
+  1. Tekan tombol status izin di Lobi, pilih **Mulai Pairing**. Opsi Pengembang terbuka dan muncul notifikasi DragonRiff.
+  2. Nyalakan **Debugging nirkabel**, ketuk **Pairing perangkat dengan kode pairing**.
+  3. Balas notifikasi DragonRiff dengan 6 angka kodenya. Port pairing dicari otomatis (mDNS). Cadangan: isi port dan kode manual di sheet yang sama.
+- **Sambung ulang otomatis**: setelah pairing, aplikasi menyambung sendiri tiap dibuka selama Debugging nirkabel menyala. Bila dimatikan atau WiFi berpindah, tekan **Sambungkan** (tanpa pairing ulang).
+- **Teknis**: `AdbShell.java` (klien ADB, kunci RSA tersimpan di penyimpanan aplikasi), `AdbPairReceiver.java` (kode pairing lewat balasan notifikasi), `Shell.java` memilih Shizuku, lalu ADB nirkabel, lalu proses biasa. Pustaka: libadb-android 3.1.1 (JitPack), sun-security-android, Conscrypt. Versi build: versionName 2.18.0, versionCode 47.
 
 ## Baru di 2.17.8
 - **Game Space, slider kecerahan dan suara**: angka persen kini terlihat saat digeser (sebelumnya terpotong di atas tampilan). Angka muncul di gelembung di atas penggeser dan bertahan 1 detik setelah dilepas.
