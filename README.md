@@ -1,11 +1,20 @@
-# DragonRiff v2.17.0
 Game lobby dan monitor performa untuk Android.
+
+# DragonRiff v2.17.1
+
+## Baru di 2.17.1
+- **Tombol "Tutup Game Space" menjadi "Hilangkan Game Space"** (fiturnya tetap ada, hanya namanya yang berubah, di layout lanskap dan potret).
+- **Batang monitor didesain ulang** gaya ROG: badan miring hitam transparan dengan aksen merah, tiap metrik punya label kecil (CPU, GPU, RAM, BATERAI, SUHU, PING, FPS, JAM) di atas angka tebal, pemisah miring, FPS hijau saat terbaca.
+- **Saklar monitor berganti desain**: saklar kapsul dengan bola bercincin merah dan tulisan ON/OFF. Gagang geser juga baru: bentuk cakar merah dengan tiga titik genggam (menggantikan ikon panah).
+- **Editor crosshair berganti desain**: panel bersudut potong dengan logo DragonRiff di header, judul CROSSHAIR, tombol bentuk dan swatch warna bersudut potong, slider berisi merah dengan kepala belah ketupat, cincin pad posisi bertanda, dan saklar blok berlampu indikator.
+
+# DragonRiff v2.17.0
 
 ## Baru di 2.17.0
 - **Monitor baru**: ketuk tile Monitor untuk membuka panel pengaturan. Pilih metrik lewat saklar bergaya DragonRiff: CPU, GPU, RAM (Terpakai/Tersedia), level baterai, suhu baterai, FPS, jam, ping. Saklar kanan atas menyalakan monitor. Batang monitor di layar punya **gagang merah** untuk digeser, posisinya tersimpan. FPS dan GPU dibaca lewat Shizuku, tanpa itu tampil "—".
 - **Ketebalan crosshair** bisa diatur (slider Tebal 50–300%) di editor crosshair.
 - **Ganti warna lewat tahan tile Crosshair dihapus** (warna dipilih di editor).
-- **Kalibrasi Gyro dihapus** (tidak berguna), diganti tombol **Tutup Game Space**.
+- **Kalibrasi Gyro dihapus** (tidak berguna), diganti tombol **Hilangkan Game Space**.
 - **Cincin Boost Cepat** diperkecil (112 dp menjadi 70 dp) dan animasinya diturunkan ke ±30 fps. Ping hanya diukur bila ditampilkan di monitor.
 
 ## Baru di 2.16.0 (editor crosshair)
@@ -89,7 +98,7 @@ Game lobby dan monitor performa untuk Android.
 - **Kalibrasi Gyro**: letakkan HP diam, tile mengukur drift sensor gyro 3 detik lalu menampilkan hasil (Stabil/Drift). Ini pengukuran, bukan penulisan kalibrasi ke sistem.
 - **Detail tambahan**: status kecil di bawah tiap tile, persen CPU/RAM di sisi kiri/kanan (pita menyala sesuai beban), nama game dan lama bermain di atas judul, suhu dan ping di bawah tengah, arsiran halus di sayap, tulisan AKTIF di tombol MODE X saat nyala, animasi geser naik, efek tekan, dan getar singkat.
 - **Perbaikan bug Game Space**: (1) sentuhan ke game tidak lagi terblokir oleh overlay monitor/crosshair di Android 12+ (alpha window 0,8); (2) MODE X menyimpan lalu memulihkan Jangan Ganggu dan refresh rate lama saat dimatikan, serta memberi tahu izin yang belum ada; (3) tombol pemicu dan panel tidak tertutup notch; (4) CPU langsung terbaca saat panel dibuka; (5) pendengar gyro dilepas bila Game Space ditutup saat pengukuran.
-- **Tutup Game Space**: tahan ikon roda gigi (bawah tengah) 0,8 detik, atau tahan tombol pemicu 1 detik, atau tombol Tutup di notifikasi. Layar potret tetap memakai panel kartu lama.
+- **Hilangkan Game Space**: tahan ikon roda gigi (bawah tengah) 0,8 detik, atau tahan tombol pemicu 1 detik, atau tombol Tutup di notifikasi. Layar potret tetap memakai panel kartu lama.
 
 ## Baru di 2.14.0 (Game Space)
 - **Game Space**: overlay di dalam game. Satu **tombol kecil di tepi layar** (bisa digeser, otomatis menempel ke kiri/kanan). **Ketuk** untuk membuka panel **DragonRiff**, ketuk di luar panel atau tombol ✕ untuk menutup. **Tahan 1 detik** untuk menutup Game Space.

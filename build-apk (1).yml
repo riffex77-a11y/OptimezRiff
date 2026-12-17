@@ -36,8 +36,8 @@ jobs:
             echo "::warning::data_extraction_rules.xml tidak ditemukan di repo, dibuat otomatis."
             echo '<?xml version="1.0" encoding="utf-8"?><data-extraction-rules><cloud-backup><exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/></cloud-backup><device-transfer><exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/></device-transfer></data-extraction-rules>' > app/src/main/res/xml/data_extraction_rules.xml
           fi
-          for f in drawable/dr_logo.png drawable/dr_mark.png drawable/dr_notif.png drawable/dr_icon_fg.png mipmap-xxxhdpi/dr_icon.png mipmap-anydpi-v26/dr_icon.xml; do
-            [ -f "app/src/main/res/$f" ] || { echo "::error::File logo $f belum diunggah ke repo (taruh di folder paling atas, sejajar index.html)."; exit 1; }
+          for f in dr_logo.png dr_mark.png dr_notif.png dr_icon_fg.png dr_icon.png dr_icon.xml; do
+            [ -f "$f" ] || find app/src/main/res -name "$f" | grep -q . || { echo "::error::File logo $f belum diunggah ke repo (taruh di folder paling atas, sejajar index.html)."; exit 1; }
           done
           echo "Versi di app/build.gradle:"; grep -n "versionName" app/build.gradle
       - uses: actions/setup-java@v4
