@@ -726,12 +726,17 @@ public class MainActivity extends Activity {
             finally { f.delete(); }
         }
 
-        JSONObject junk() throws Exception {
+        JSONObject junk(boolean fast) throws Exception {
             long before = freeBytes();
             wipe(getCacheDir());
             wipe(getExternalCacheDir());
-            boolean sys = shzState() == 2 ? Shell.runT("pm trim-caches 999G", 6000).rc == 0 : trimSystemCache();
-            try { Thread.sleep(400); } catch (InterruptedException e) { }
+            boolean sys;
+            if (shzState() == 2 && fast) {
+                // mode cepat: trim cache sistem berjalan di latar, tidak ditunggu
+                new Thread(() -> Shell.runT("pm trim-caches 999G", 8000)).start();
+                sys = true;
+            } else sys = shzState() == 2 ? Shell.runT("pm trim-caches 999G", 6000).rc == 0 : trimSystemCache();
+            if (!fast) { try { Thread.sleep(400); } catch (InterruptedException e) { } }
             long freed = Math.max(0, freeBytes() - before);
             String d = freed > 1048576 ? (freed / 1048576) + " MB sampah dibersihkan" : "Sudah bersih";
             if (!sys) d += " (cache aplikasi lain tidak terjangkau)";
@@ -740,9 +745,12 @@ public class MainActivity extends Activity {
             return o;
         }
 
-        JSONObject bg() throws Exception {
+        JSONObject bg(boolean fast) throws Exception {
             int n = killBg();
-            if (shzState() == 2) Shell.runT("am kill-all", 4000);
+            if (shzState() == 2) {
+                if (fast) new Thread(() -> Shell.runT("am kill-all", 4000)).start();
+                else Shell.runT("am kill-all", 4000);
+            }
             JSONObject o = st("opBg", true, n + " aplikasi latar ditutup");
             o.put("n", n);
             return o;
@@ -801,11 +809,12 @@ public class MainActivity extends Activity {
                     am.getMemoryInfo(mi);
                     long ramB = mi.availMem;
                     JSONArray r = new JSONArray();
-                    if (on(c, "opJunk")) r.put(junk());
-                    if (on(c, "opBg")) r.put(bg());
+                    final boolean fast = on(c, "fast");
+                    if (on(c, "opJunk")) r.put(junk(fast));
+                    if (on(c, "opBg")) r.put(bg(fast));
                     if (on(c, "opAnim")) r.put(anim());
                     if (on(c, "opLog")) r.put(logBuf());
-                    try { Thread.sleep(700); } catch (InterruptedException e) { }
+                    try { Thread.sleep(fast ? 150 : 700); } catch (InterruptedException e) { }
                     am.getMemoryInfo(mi);
                     JSONObject o = new JSONObject();
                     o.put("r", r); o.put("ramB", ramB); o.put("ramA", mi.availMem);

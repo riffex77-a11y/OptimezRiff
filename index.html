@@ -377,7 +377,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
  <div class="sec lsh"><span>Perpustakaan Game <span class="sub" id="cnt"></span></span><span class="sact"><button class="etg ic" id="viewTg" hidden aria-label="Ganti tampilan daftar"></button><button class="etg" id="editTg" hidden aria-pressed="false" aria-label="Mode hapus game"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/></svg><span id="editTgT">Hapus</span></button><button class="etg eall" id="eall" hidden>Hapus Semua</button><button class="btn s" id="addBtn" style="padding:10px 16px">+ Tambah</button></span></div>
 
  <div class="tools" id="tools" hidden><input id="gq" placeholder="Cari game…"><button class="btn s" id="sortB" style="padding:10px 16px;white-space:nowrap"></button></div>
- <div id="list"></div><div class="sub" style="text-align:center;margin-top:6px">Tekan ⚙ untuk profil game · tombol HAPUS untuk menghapus banyak sekaligus</div>
+ <div id="list"></div>
 
 </section>
 
@@ -535,7 +535,7 @@ const FORCE=[null,{clean:false,opz:false,gm:false,dnd:true,hz:false},{clean:true
 const forceOf=()=>S.x?XALL:FORCE[S.prof||0]||null;
 function effPf(g){return Object.assign({clean:false,opz:false,gm:false,dnd:false,hz:false},g.pf||{},forceOf()||{},!S.x&&S.prof===1?{cap:true}:{})}
 function launch(g,skip){
- if(effPf(g).opz&&!skip){PL=g;toast("OPTIMEZ berjalan…");runOpz();return}
+ if(effPf(g).opz&&!skip){PL=g;toast("OPTIMEZ berjalan…");runOpz(true);return}
  readStats();const before=ST.ramA||0,p=effPf(g),ap={};
  if(S.gs!==false){try{if(N.gsCan()){N.gsSnap(!!S.x);ap.sn=1}}catch(e){}} // native memulihkan DND/refresh rate saat keluar game
  if(S.lab.clean||p.clean){try{N.clean()}catch(e){}}
@@ -583,11 +583,12 @@ const OPL={opJunk:"Sampah & cache",opBg:"Aplikasi latar",opAnim:"Skala animasi",
 let PL=null;
 function opInfo(){}
 let T0=0;
-function runOpz(){if($("opz").disabled)return;T0=Date.now();tick();
+let FASTOPZ=false;
+function runOpz(fast){if($("opz").disabled)return;FASTOPZ=fast===true;T0=Date.now();tick();
  const o=$("orb");$("opz").disabled=true;$("opt").textContent="MEMPROSES";o.classList.remove("done");o.classList.add("run");
- try{N.optimez(JSON.stringify({opJunk:true,opBg:true,opAnim:true,opLog:true}))}catch(e){window.onOptimez({r:[],err:1})}}
-$("opz").onclick=runOpz;
-window.onOptimez=o=>{const w=Math.max(0,(PL?1200:2200)-(Date.now()-T0));setTimeout(()=>finishOpz(o),w)};
+ try{N.optimez(JSON.stringify({opJunk:true,opBg:true,opAnim:true,opLog:true,fast:FASTOPZ}))}catch(e){window.onOptimez({r:[],err:1})}}
+$("opz").onclick=()=>runOpz();
+window.onOptimez=o=>{const w=Math.max(0,(FASTOPZ?400:(PL?1200:2200))-(Date.now()-T0));setTimeout(()=>finishOpz(o),w)};
 function finishOpz(o){const ob=$("orb");ob.classList.remove("run");$("opz").disabled=false;
  const g=PL;PL=null;
  if(o.err||!o.r.length){$("opt").textContent="OPTIMEZ";toast("Optimasi gagal dijalankan");if(g)launch(g,true);return}
@@ -828,7 +829,7 @@ function xToggle(){
   if(N.hasDnd()){try{N.dnd(true);S.xe.dnd=1}catch(e){}}else miss.push("Jangan Ganggu");
   if(shzS()===2){S.xe.gm=S.games.map(g=>g.p);S.xe.gm.forEach(p=>{try{N.gameMode(p,true)}catch(e){}})}else miss.push("ADB nirkabel (Mode Game)");
   try{N.awake(true)}catch(e){}
-  sv();xUI();rogNotify("x","MODE X AKTIF",miss.length?"Izin belum ada: "+miss.join(", "):"Performa penuh · semua pengaturan menyala",miss.length?4200:2800,false);runOpz()}
+  sv();xUI();rogNotify("x","MODE X AKTIF",miss.length?"Izin belum ada: "+miss.join(", "):"Performa penuh · semua pengaturan menyala",miss.length?4200:2800,false);runOpz(true)}
  else{S.x=false;const xe=S.xe||{};S.xe=null;window._xoff=true;
   try{N.normal(JSON.stringify({opAnim:1,opLog:1}))}catch(e){}
   if(xe.dnd)try{N.dnd(false)}catch(e){}
