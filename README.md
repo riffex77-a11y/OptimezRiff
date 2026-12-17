@@ -4,9 +4,9 @@ Game lobby dan monitor performa untuk Android.
 
 ## Baru di 2.17.1
 - **Tombol "Tutup Game Space" menjadi "Hilangkan Game Space"** (fiturnya tetap ada, hanya namanya yang berubah, di layout lanskap dan potret).
-- **Batang monitor didesain ulang** gaya ROG: badan miring hitam transparan dengan aksen merah, tiap metrik punya label kecil (CPU, GPU, RAM, BATERAI, SUHU, PING, FPS, JAM) di atas angka tebal, pemisah miring, FPS hijau saat terbaca.
-- **Saklar monitor berganti desain**: saklar kapsul dengan bola bercincin merah dan tulisan ON/OFF. Gagang geser juga baru: bentuk cakar merah dengan tiga titik genggam (menggantikan ikon panah).
-- **Editor crosshair berganti desain**: panel bersudut potong dengan logo DragonRiff di header, judul CROSSHAIR, tombol bentuk dan swatch warna bersudut potong, slider berisi merah dengan kepala belah ketupat, cincin pad posisi bertanda, dan saklar blok berlampu indikator.
+- **Batang monitor meniru acuan**: satu baris, ikon bertulisan CPU/RAM/FPS, baterai tegak, termometer, jam, angka putih polos di bar gelap transparan, gagang geser merah bertepi putih di kiri.
+- **Saklar monitor sama dengan saklar crosshair**: blok bersudut potong dengan tiga lampu miring dan tulisan ON/OFF.
+- **Editor crosshair**: logo DragonRiff di header, latar pekat (tidak tembus), tata letak dirapikan sehingga label WARNA, ALPHA, TEBAL, dan POSISI tidak lagi menimpa tombol atau pad.
 
 # DragonRiff v2.17.0
 
