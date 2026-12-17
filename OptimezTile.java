@@ -32,7 +32,7 @@ public class OptimezTile extends TileService {
         pa.moveTo(52, 8); pa.lineTo(16, 56); pa.lineTo(40, 56); pa.lineTo(36, 88); pa.lineTo(72, 40); pa.lineTo(48, 40);
         pa.close();
         new Canvas(bm).drawPath(pa, p);
-        return Icon.createWithResource(getPackageName(), R.drawable.ic_launcher);
+        return Icon.createWithBitmap(bm);
     }
 
     void set(int state, String label) {
@@ -44,7 +44,7 @@ public class OptimezTile extends TileService {
         t.updateTile();
     }
 
-    @Override public void onStartListening() { if (!busy) set(Tile.STATE_INACTIVE, "Game Space"); }
+    @Override public void onStartListening() { if (!busy) set(Tile.STATE_INACTIVE, "OPTIMEZ"); }
 
     @Override public void onClick() {
         if (busy) return;
@@ -58,7 +58,7 @@ public class OptimezTile extends TileService {
             h.post(() -> {
                 busy = false;
                 set(Tile.STATE_ACTIVE, r);
-                h.postDelayed(() -> { if (!busy) set(Tile.STATE_INACTIVE, "Game Space"); }, 4000);
+                h.postDelayed(() -> { if (!busy) set(Tile.STATE_INACTIVE, "OPTIMEZ"); }, 4000);
             });
         }).start();
     }

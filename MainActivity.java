@@ -1277,7 +1277,7 @@ public class MainActivity extends Activity {
                 new Intent(this, GameSpaceService.class).setAction(ACT_STOP),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
-            b.setSmallIcon(R.drawable.ic_launcher)
+            b.setSmallIcon(R.drawable.dr_notif)
                 .setContentTitle("Game Space aktif")
                 .setContentText(gameName.isEmpty() ? "Ketuk tombol di tepi layar untuk membuka panel" : gameName)
                 .setOngoing(true)
@@ -1393,6 +1393,18 @@ public class MainActivity extends Activity {
                 p.setColor(accent);
                 c.drawPath(path, p);
                 p.setStyle(Paint.Style.FILL);
+                try {
+                    if (markBm == null) markBm = BitmapFactory.decodeResource(getResources(), R.drawable.dr_mark);
+                    if (markBm != null) {
+                        float pad = dn * 3f, aw = w - pad * 2 - k * 0.3f, ah = hh - pad * 2;
+                        float sc2 = Math.min(aw / markBm.getWidth(), ah / markBm.getHeight());
+                        float dw = markBm.getWidth() * sc2, dh = markBm.getHeight() * sc2;
+                        float cx0 = w / 2f + (side == 0 ? -k * 0.15f : k * 0.15f), cy0 = hh / 2f;
+                        p.setShader(null); p.setFilterBitmap(true); p.setColor(0xFFFFFFFF);
+                        c.drawBitmap(markBm, null, new RectF(cx0 - dw / 2, cy0 - dh / 2, cx0 + dw / 2, cy0 + dh / 2), p);
+                        return;
+                    }
+                } catch (Throwable ignored) { }
                 float bw = dn * 3.2f, gap = dn * 2.2f, total = 4 * bw + 3 * gap;
                 float x0 = (w - total) / 2f + (side == 0 ? -dn : dn), cy = hh / 2f;
                 float[] ht = {10, 18, 26, 16};
@@ -1402,6 +1414,7 @@ public class MainActivity extends Activity {
                     c.drawRect(x, cy - bh / 2, x + bw, cy + bh / 2, p);
                 }
             }
+            Bitmap markBm;
         }
 
         // ===== panel DragonRiff =====
@@ -2259,7 +2272,7 @@ public class MainActivity extends Activity {
             void hexLogo(Canvas c, float cx, float cy) {
                 try {
                     if (logoBm == null) {
-                        Bitmap raw = BitmapFactory.decodeResource(getResources(), R.drawable.ic_launcher);
+                        Bitmap raw = BitmapFactory.decodeResource(getResources(), R.drawable.dr_logo);
                         if (raw != null) logoBm = Bitmap.createScaledBitmap(raw, 96, 96, true);
                     }
                     if (logoBm != null) {

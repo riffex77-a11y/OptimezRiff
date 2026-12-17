@@ -11,8 +11,8 @@ android {
         applicationId 'com.optimezriff.app'
         minSdk 24
         targetSdk 35
-        versionCode 36
-        versionName '2.15.6'
+        versionCode 37
+        versionName '2.15.7'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     signingConfigs {
@@ -37,6 +37,19 @@ android {
         }
     }
 }
+// Berkas logo (dr_*) di folder paling atas repo disalin otomatis ke resource saat build,
+// jadi tidak bergantung pada workflow GitHub yang mungkin masih versi lama.
+def brandDir = new File(buildDir, 'generated/brand/res')
+tasks.register('prepareBrandRes', Copy) {
+    def root = rootProject.projectDir
+    into brandDir
+    from(root) { include 'dr_logo.png', 'dr_mark.png', 'dr_notif.png', 'dr_icon_fg.png'; into 'drawable' }
+    from(root) { include 'dr_icon.png'; into 'mipmap-xxxhdpi' }
+    from(root) { include 'dr_icon.xml'; into 'mipmap-anydpi-v26' }
+}
+android.sourceSets.main.res.srcDir(brandDir)
+tasks.named('preBuild') { dependsOn 'prepareBrandRes' }
+
 dependencies {
     implementation 'dev.rikka.shizuku:api:13.1.5'
     implementation 'dev.rikka.shizuku:provider:13.1.5'

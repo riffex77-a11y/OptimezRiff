@@ -16,21 +16,29 @@ jobs:
       - uses: actions/checkout@v4
       - name: Rapikan struktur proyek
         run: |
-          mkdir -p app/src/main/java/com/optimezriff/app app/src/main/assets app/src/main/res/drawable app/src/main/res/xml
+          mkdir -p app/src/main/java/com/optimezriff/app app/src/main/assets app/src/main/res/drawable app/src/main/res/mipmap-xxxhdpi app/src/main/res/mipmap-anydpi-v26 app/src/main/res/xml
           mv_if() { if [ -f "$1" ]; then mv -f "$1" "$2"; echo "dipindah: $1 -> $2"; fi; return 0; }
           for f in *.java; do [ -f "$f" ] && mv_if "$f" "app/src/main/java/com/optimezriff/app/$f"; done
           mv_if index.html app/src/main/assets/index.html
           mv_if AndroidManifest.xml app/src/main/AndroidManifest.xml
-          mv_if ic_launcher.png app/src/main/res/drawable/ic_launcher.png
+          # ikon/logo lama dibuang supaya tidak bentrok atau tertimpa
+          rm -f app/src/main/res/drawable/ic_launcher.xml app/src/main/res/drawable/ic_launcher.png
+          rm -f app/src/main/res/mipmap-*/ic_launcher*.* app/src/main/res/mipmap-*/ic_launcher*.xml
+          mv_if dr_logo.png app/src/main/res/drawable/dr_logo.png
+          mv_if dr_mark.png app/src/main/res/drawable/dr_mark.png
+          mv_if dr_notif.png app/src/main/res/drawable/dr_notif.png
+          mv_if dr_icon_fg.png app/src/main/res/drawable/dr_icon_fg.png
+          mv_if dr_icon.png app/src/main/res/mipmap-xxxhdpi/dr_icon.png
+          mv_if dr_icon.xml app/src/main/res/mipmap-anydpi-v26/dr_icon.xml
           mv_if data_extraction_rules.xml app/src/main/res/xml/data_extraction_rules.xml
           mv_if build-app.gradle app/build.gradle
           if [ ! -f app/src/main/res/xml/data_extraction_rules.xml ]; then
             echo "::warning::data_extraction_rules.xml tidak ditemukan di repo, dibuat otomatis."
             echo '<?xml version="1.0" encoding="utf-8"?><data-extraction-rules><cloud-backup><exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/></cloud-backup><device-transfer><exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/></device-transfer></data-extraction-rules>' > app/src/main/res/xml/data_extraction_rules.xml
           fi
-          if [ ! -f app/src/main/res/drawable/ic_launcher.png ] && [ ! -f app/src/main/res/drawable/ic_launcher.xml ]; then
-            echo "::error::ic_launcher.png belum diunggah ke repo (taruh di folder paling atas, sejajar index.html)."; exit 1
-          fi
+          for f in dr_logo.png dr_mark.png dr_notif.png dr_icon_fg.png dr_icon.png dr_icon.xml; do
+            [ -f "$f" ] || find app/src/main/res -name "$f" | grep -q . || { echo "::error::File logo $f belum diunggah ke repo (taruh di folder paling atas, sejajar index.html)."; exit 1; }
+          done
           echo "Versi di app/build.gradle:"; grep -n "versionName" app/build.gradle
       - uses: actions/setup-java@v4
         with:
