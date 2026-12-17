@@ -917,18 +917,37 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void gsSnap(boolean xOn) {
             try {
                 SharedPreferences sp = getSharedPreferences("gs", MODE_PRIVATE);
-                if (sp.getBoolean("a_snap", false)) return;
-                SharedPreferences.Editor ed = sp.edit().putBoolean("a_snap", true);
                 NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                Integer rd = null; Float rmn = null, rpk = null;
+                if (sp.getBoolean("a_snap", false)) {
+                    if (GameSpaceService.running) return; // sesi masih berjalan: pertahankan catatan awal
+                    // sisa sesi lama yang tak sempat dipulihkan (aplikasi dimatikan paksa): pulihkan dulu,
+                    // supaya catatan baru memakai kondisi asli dan bukan kondisi yang sudah diubah profil game
+                    try {
+                        if (nm.isNotificationPolicyAccessGranted() && sp.contains("a_dnd")) {
+                            rd = Math.max(NotificationManager.INTERRUPTION_FILTER_ALL, sp.getInt("a_dnd", NotificationManager.INTERRUPTION_FILTER_ALL));
+                            nm.setInterruptionFilter(rd);
+                        }
+                    } catch (Throwable e) { rd = null; }
+                    try {
+                        if (Settings.System.canWrite(MainActivity.this) && sp.contains("a_hzpk")) {
+                            rmn = sp.getFloat("a_hzmn", 0f); rpk = sp.getFloat("a_hzpk", 0f);
+                            ContentResolver c0 = getContentResolver();
+                            Settings.System.putFloat(c0, "min_refresh_rate", rmn);
+                            Settings.System.putFloat(c0, "peak_refresh_rate", rpk);
+                        }
+                    } catch (Throwable e) { rmn = null; rpk = null; }
+                }
+                SharedPreferences.Editor ed = sp.edit().putBoolean("a_snap", true);
                 if (nm.isNotificationPolicyAccessGranted())
                     ed.putInt("a_dnd", xOn ? NotificationManager.INTERRUPTION_FILTER_ALL
-                        : Math.max(NotificationManager.INTERRUPTION_FILTER_ALL, nm.getCurrentInterruptionFilter()));
+                        : (rd != null ? rd : Math.max(NotificationManager.INTERRUPTION_FILTER_ALL, nm.getCurrentInterruptionFilter())));
                 if (Settings.System.canWrite(MainActivity.this)) {
                     ContentResolver cr = getContentResolver();
                     if (xOn) { ed.putFloat("a_hzmn", 0f).putFloat("a_hzpk", maxHz()); }
                     else {
-                        ed.putFloat("a_hzmn", Settings.System.getFloat(cr, "min_refresh_rate", 0f));
-                        ed.putFloat("a_hzpk", Settings.System.getFloat(cr, "peak_refresh_rate", 0f));
+                        ed.putFloat("a_hzmn", rmn != null ? rmn : Settings.System.getFloat(cr, "min_refresh_rate", 0f));
+                        ed.putFloat("a_hzpk", rpk != null ? rpk : Settings.System.getFloat(cr, "peak_refresh_rate", 0f));
                     }
                 }
                 ed.apply();
@@ -1146,6 +1165,7 @@ public class MainActivity extends Activity {
         volatile boolean fpsBusy = false;
         String fpsLayer = null, gpuPath = null;
         int gpuFail = 0;
+        volatile boolean gpuFreq = false; // true: sGpu berisi frekuensi (MHz), bukan persen beban
 
         CrossView cross;
         WindowManager.LayoutParams clp;
@@ -1189,7 +1209,8 @@ public class MainActivity extends Activity {
                 if (prefs.getBoolean("x", false)) { try { releaseX(false); } catch (Throwable e) { } }
                 final ContentResolver scr = getContentResolver();
                 final NotificationManager snm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                final java.util.Map<String, String> orig0 = takeOrig();
+                final java.util.Map<String, String> orig0 = takeOrig(false);
+                restoreQuick(snm, orig0, false);
                 new Thread(() -> restoreSession(scr, snm, false, orig0)).start();
             }
         }
@@ -1253,7 +1274,8 @@ public class MainActivity extends Activity {
             if (prefs.getBoolean("x", false)) { try { releaseX(false); } catch (Throwable e) { } }
             final ContentResolver rcr = getContentResolver();
             final NotificationManager rnm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            final java.util.Map<String, String> orig1 = takeOrig();
+            final java.util.Map<String, String> orig1 = takeOrig(true);
+            restoreQuick(rnm, orig1, true); // langsung, sebelum proses dimatikan sistem
             new Thread(() -> restoreSession(rcr, rnm, true, orig1)).start();
             super.onDestroy();
         }
@@ -1821,19 +1843,59 @@ public class MainActivity extends Activity {
 
         // Ambil semua catatan setelan asli (o_*) dan hapus dari prefs SEKARANG (di thread pemanggil),
         // sehingga pemulihan yang berjalan di latar tidak menghapus catatan milik sesi baru.
-        java.util.Map<String, String> takeOrig() {
+        java.util.Map<String, String> takeOrig(boolean full) {
             java.util.Map<String, String> m = new java.util.HashMap<>();
             SharedPreferences.Editor ed = prefs.edit();
             for (java.util.Map.Entry<String, ?> en : prefs.getAll().entrySet()) {
-                if (en.getKey().startsWith("o_")) { m.put(en.getKey(), String.valueOf(en.getValue())); ed.remove(en.getKey()); }
+                String k = en.getKey();
+                if (k.startsWith("o_") || (full && (k.equals("a_snap") || k.equals("a_dnd") || k.equals("a_hzmn") || k.equals("a_hzpk")))) {
+                    m.put(k, String.valueOf(en.getValue()));
+                    ed.remove(k);
+                }
             }
             ed.apply();
             return m;
         }
 
+        // Target Jangan Ganggu saat keluar game: kondisi SEBELUM game dibuka (catatan Lobi) lebih diutamakan,
+        // sebab catatan tile bisa saja terambil setelah profil game menyalakan DND
+        int dndTarget(java.util.Map<String, String> o, boolean full) {
+            try {
+                if (full && "true".equals(o.get("a_snap")) && o.containsKey("a_dnd")) return Math.max(NotificationManager.INTERRUPTION_FILTER_ALL, Integer.parseInt(o.get("a_dnd")));
+                if (o.containsKey("o_dnd")) return Math.max(NotificationManager.INTERRUPTION_FILTER_ALL, Integer.parseInt(o.get("o_dnd")));
+            } catch (Throwable e) { }
+            return -1;
+        }
+
+        // Pemulihan cepat yang dijalankan LANGSUNG (di thread utama) saat Game Space ditutup, sebelum proses
+        // sempat dimatikan sistem: Jangan Ganggu dan refresh rate. Sisanya menyusul di thread latar.
+        void restoreQuick(NotificationManager nm, java.util.Map<String, String> o, boolean full) {
+            try {
+                int dt = dndTarget(o, full);
+                if (dt > 0 && nm != null && nm.isNotificationPolicyAccessGranted()) nm.setInterruptionFilter(dt);
+            } catch (Throwable e) { }
+            try {
+                if (canWrite()) {
+                    ContentResolver cr = getContentResolver();
+                    if (full && "true".equals(o.get("a_snap")) && o.containsKey("a_hzpk")) {
+                        Settings.System.putFloat(cr, "min_refresh_rate", Float.parseFloat(og(o, "a_hzmn", "0")));
+                        Settings.System.putFloat(cr, "peak_refresh_rate", Float.parseFloat(og(o, "a_hzpk", "0")));
+                    } else if (o.containsKey("o_hzmn")) {
+                        Settings.System.putFloat(cr, "min_refresh_rate", Float.parseFloat(og(o, "o_hzmn", "0")));
+                        Settings.System.putFloat(cr, "peak_refresh_rate", Float.parseFloat(og(o, "o_hzpk", "0")));
+                    }
+                }
+            } catch (Throwable e) { }
+        }
+
         static String og(java.util.Map<String, String> o, String k, String d) { String v = o.get(k); return v == null ? d : v; }
 
         void restoreSession(ContentResolver cr, NotificationManager nm, boolean full, final java.util.Map<String, String> o) {
+            // Jangan Ganggu paling dulu (dan dipastikan benar-benar berlaku), sebelum langkah lambat seperti DNS lewat Shizuku
+            try {
+                int dt = dndTarget(o, full);
+                if (dt > 0 && nm != null && nm.isNotificationPolicyAccessGranted()) setDndVerified(nm, dt);
+            } catch (Throwable e) { }
             try {
                 if (o.containsKey("o_hzmn") && canWrite()) {
                     Settings.System.putFloat(cr, "min_refresh_rate", Float.parseFloat(og(o, "o_hzmn", "0")));
@@ -1861,10 +1923,6 @@ public class MainActivity extends Activity {
                     Settings.System.putInt(cr, Settings.System.ACCELEROMETER_ROTATION, Integer.parseInt(og(o, "o_rot", "1")));
             } catch (Throwable e) { }
             try {
-                if (o.containsKey("o_dnd") && nm != null && nm.isNotificationPolicyAccessGranted())
-                    setDndVerified(nm, Integer.parseInt(og(o, "o_dnd", "1")));
-            } catch (Throwable e) { }
-            try {
                 if (o.containsKey("o_lp")) {
                     int v = Integer.parseInt(og(o, "o_lp", "400"));
                     boolean ok = false;
@@ -1889,20 +1947,20 @@ public class MainActivity extends Activity {
             } catch (Throwable e) { }
             // setelan sisi aplikasi (profil game / Mode X di Lobi): kembalikan ke kondisi sebelum game dibuka,
             // tanpa menunggu aplikasi dibuka lagi
-            if (full && prefs.getBoolean("a_snap", false)) {
+            if (full && "true".equals(o.get("a_snap"))) {
                 try {
-                    if (nm != null && nm.isNotificationPolicyAccessGranted() && prefs.contains("a_dnd"))
-                        setDndVerified(nm, prefs.getInt("a_dnd", NotificationManager.INTERRUPTION_FILTER_ALL));
-                } catch (Throwable e) { }
-                try {
-                    if (prefs.contains("a_hzpk") && canWrite()) {
-                        Settings.System.putFloat(cr, "min_refresh_rate", prefs.getFloat("a_hzmn", 0f));
-                        Settings.System.putFloat(cr, "peak_refresh_rate", prefs.getFloat("a_hzpk", 0f));
+                    if (o.containsKey("a_hzpk") && canWrite()) {
+                        Settings.System.putFloat(cr, "min_refresh_rate", Float.parseFloat(og(o, "a_hzmn", "0")));
+                        Settings.System.putFloat(cr, "peak_refresh_rate", Float.parseFloat(og(o, "a_hzpk", "0")));
                     }
                 } catch (Throwable e) { }
                 try { if (pkg != null && !pkg.isEmpty() && Shell.ready()) Shell.run("cmd game reset " + pkg); } catch (Throwable e) { }
-                prefs.edit().remove("a_snap").remove("a_dnd").remove("a_hzmn").remove("a_hzpk").apply();
             }
+            // pastikan Jangan Ganggu akhir sesuai target (tidak ditimpa langkah lain)
+            try {
+                int dt2 = dndTarget(o, full);
+                if (dt2 > 0 && nm != null && nm.isNotificationPolicyAccessGranted() && nm.getCurrentInterruptionFilter() != dt2) setDndVerified(nm, dt2);
+            } catch (Throwable e) { }
         }
 
         // Game Space ditutup: kembalikan mode kecerahan (otomatis/manual) seperti sebelum sesi, termasuk bila Kunci Kecerahan aktif
@@ -3170,6 +3228,20 @@ public class MainActivity extends Activity {
             } catch (Throwable e) { fpsBusy = false; }
         }
 
+        // Android 16: "--list" berformat "RequestedLayerState{hash NAMA parentId=...}". Ambil NAMA layer-nya saja.
+        static String layerName(String ln) {
+            ln = ln.trim();
+            if (ln.startsWith("RequestedLayerState{")) {
+                ln = ln.substring("RequestedLayerState{".length());
+                if (ln.endsWith("}")) ln = ln.substring(0, ln.length() - 1);
+                int cut = ln.indexOf(" parentId=");
+                if (cut > 0) ln = ln.substring(0, cut);
+                int sp = ln.indexOf(' ');
+                if (sp > 0) ln = ln.substring(sp + 1);
+            }
+            return ln.trim();
+        }
+
         // daftar layer milik game, urut dari yang paling mungkin: SurfaceView BLAST, SurfaceView, lainnya
         java.util.List<String> fpsCands() {
             java.util.List<String> l1 = new java.util.ArrayList<>(), l2 = new java.util.ArrayList<>(), l3 = new java.util.ArrayList<>();
@@ -3177,9 +3249,11 @@ public class MainActivity extends Activity {
             for (String ln : out.split("\n")) {
                 ln = ln.trim();
                 if (ln.isEmpty() || !ln.contains(pkg)) continue;
-                if (ln.startsWith("SurfaceView") && ln.contains("BLAST")) l1.add(ln);
-                else if (ln.startsWith("SurfaceView")) l2.add(ln);
-                else l3.add(ln);
+                String nm = layerName(ln);
+                if (nm.isEmpty() || nm.startsWith("Background for") || nm.startsWith("Bounds for") || nm.startsWith("ActivityRecord")) continue;
+                if (nm.startsWith("SurfaceView") && nm.contains("BLAST")) l1.add(nm);
+                else if (nm.startsWith("SurfaceView")) l2.add(nm);
+                else l3.add(nm);
             }
             l1.addAll(l2); l1.addAll(l3);
             return l1;
@@ -3222,8 +3296,14 @@ public class MainActivity extends Activity {
             int tried = 0;
             for (String l : fpsCands()) {
                 if (tried++ >= 5) break;
+                // nama dicoba apa adanya, lalu tanpa akhiran "#id" (format nama berbeda antar versi Android)
+                String bare = l.replaceAll("#\\d+$", "");
                 int v = fpsOf(l);
                 if (v > 0) { fpsLayer = l; return v; }
+                if (!bare.equals(l)) {
+                    v = fpsOf(bare);
+                    if (v > 0) { fpsLayer = bare; return v; }
+                }
             }
             return -1;
         }
@@ -3233,11 +3313,20 @@ public class MainActivity extends Activity {
             "/sys/kernel/gpu/gpu_busy", "/sys/class/misc/mali0/device/utilization", "/sys/devices/platform/mali/utilization",
             "/sys/class/kgsl/kgsl-3d0/gpubusy", "/sys/kernel/ged/hal/gpu_utilization", "/proc/mali/utilization",
             "/sys/class/devfreq/*mali*/load", "/sys/class/devfreq/*gpu*/load", "/sys/devices/platform/*mali*/utilization"};
+        // cadangan bila beban GPU tidak bisa dibaca (mis. MediaTek: jalur ged ditolak SELinux): frekuensi GPU saat ini
+        static final String[] GPU_FREQ = {"/sys/class/devfreq/*mali*/cur_freq", "/sys/class/devfreq/*gpu*/cur_freq", "/sys/kernel/gpu/gpu_clock"};
 
         int readGpu() {
             if (gpuPath == null && (gpuFail++ % 15) != 0) return -1;
-            String[] cands = gpuPath != null ? new String[]{gpuPath} : GPU_PATHS;
+            String[] cands;
+            if (gpuPath != null) cands = new String[]{gpuPath};
+            else {
+                cands = new String[GPU_PATHS.length + GPU_FREQ.length];
+                System.arraycopy(GPU_PATHS, 0, cands, 0, GPU_PATHS.length);
+                System.arraycopy(GPU_FREQ, 0, cands, GPU_PATHS.length, GPU_FREQ.length);
+            }
             for (String pth : cands) {
+                boolean fq = pth.endsWith("/cur_freq") || pth.endsWith("/gpu_clock");
                 String s = null;
                 try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(pth))) { s = br.readLine(); } catch (Throwable e) { }
                 if (s == null && Shell.ready()) {
@@ -3246,20 +3335,31 @@ public class MainActivity extends Activity {
                 }
                 if (s == null) continue;
                 int v = -1;
+                if (fq) {
+                    long n = -1;
+                    for (int i = 0; i < s.length(); i++) {
+                        char ch = s.charAt(i);
+                        if (ch >= '0' && ch <= '9') { n = 0; while (i < s.length() && s.charAt(i) >= '0' && s.charAt(i) <= '9') { n = n * 10 + (s.charAt(i) - '0'); i++; } break; }
+                    }
+                    if (n <= 0) continue;
+                    long mhz = n >= 1000000L ? n / 1000000L : (n >= 10000L ? n / 1000L : n); // Hz, kHz, atau MHz
+                    gpuPath = pth; gpuFail = 0; gpuFreq = true;
+                    return (int) Math.min(9999, mhz);
+                }
                 if (pth.endsWith("/gpubusy")) {
                     try {
                         String[] pr = s.trim().split("\\s+");
                         long bz = Long.parseLong(pr[0]), tt = Long.parseLong(pr[1]);
                         v = tt > 0 ? (int) (bz * 100 / tt) : 0;
                     } catch (Throwable e) { v = -1; }
-                    if (v >= 0) { gpuPath = pth; gpuFail = 0; return Math.min(100, v); }
+                    if (v >= 0) { gpuPath = pth; gpuFail = 0; gpuFreq = false; return Math.min(100, v); }
                     continue;
                 }
                 for (int i = 0; i < s.length(); i++) {
                     char ch = s.charAt(i);
                     if (ch >= '0' && ch <= '9') { v = 0; while (i < s.length() && s.charAt(i) >= '0' && s.charAt(i) <= '9') { v = v * 10 + (s.charAt(i) - '0'); i++; } break; }
                 }
-                if (v >= 0) { gpuPath = pth; gpuFail = 0; return Math.min(100, v); }
+                if (v >= 0) { gpuPath = pth; gpuFail = 0; gpuFreq = false; return Math.min(100, v); }
             }
             return -1;
         }
@@ -3283,13 +3383,24 @@ public class MainActivity extends Activity {
                         sb.append("\n== layer game ==\n");
                         String lst = Shell.run("dumpsys SurfaceFlinger --list 2>&1 | " + (gp.isEmpty() ? "head -n 15" : "grep -i '" + gp + "' | head -n 8")).out.trim();
                         sb.append(lst.isEmpty() ? "(tidak ada layer cocok)" : lst).append("\n");
-                        String first = lst.isEmpty() ? "" : lst.split("\n")[0].trim().replace("'", "");
-                        if (!first.isEmpty()) {
-                            sb.append("\n== latency layer pertama ==\n");
-                            sb.append(Shell.run("dumpsys SurfaceFlinger --latency '" + first + "' 2>&1 | head -n 6").out.trim()).append("\n");
+                        java.util.List<String> cs = fpsCands();
+                        sb.append("\n== kandidat layer (hasil parsing) ==\n");
+                        for (String c1 : cs) sb.append(c1).append("\n");
+                        int ti = 0;
+                        for (String c1 : cs) {
+                            if (ti++ >= 2) break;
+                            String bare = c1.replaceAll("#\\d+$", "");
+                            sb.append("\n== latency: ").append(c1).append(" ==\n");
+                            sb.append(Shell.run("dumpsys SurfaceFlinger --latency '" + c1.replace("'", "") + "' 2>&1 | head -n 5").out.trim()).append("\n");
+                            if (!bare.equals(c1)) {
+                                sb.append("== latency tanpa #id: ").append(bare).append(" ==\n");
+                                sb.append(Shell.run("dumpsys SurfaceFlinger --latency '" + bare.replace("'", "") + "' 2>&1 | head -n 5").out.trim()).append("\n");
+                            }
                         }
                         sb.append("\n== jalur GPU ==\n");
-                        for (String pth : GPU_PATHS) {
+                        java.util.List<String> allp = new java.util.ArrayList<>(java.util.Arrays.asList(GPU_PATHS));
+                        allp.addAll(java.util.Arrays.asList(GPU_FREQ));
+                        for (String pth : allp) {
                             String o = Shell.run("cat " + pth + " 2>&1 | head -c 70").out.trim().replace("\n", " ");
                             sb.append(pth).append(" => ").append(o).append("\n");
                         }
@@ -3337,6 +3448,7 @@ public class MainActivity extends Activity {
             String tmpl(int id) {
                 switch (id) {
                     case M_TEMP: return "99 °C";
+                    case M_GPU: return gpuFreq ? "1200 MHz" : "100 %";
                     case M_FPS: return "120";
                     case M_CLK: return "88:88:88";
                     case M_PING: return "999 ms";
@@ -3347,7 +3459,7 @@ public class MainActivity extends Activity {
             String val(int id) {
                 switch (id) {
                     case M_CPU: return sCpu >= 0 ? sCpu + " %" : "— %";
-                    case M_GPU: return sGpu >= 0 ? sGpu + " %" : "— %";
+                    case M_GPU: return sGpu >= 0 ? sGpu + (gpuFreq ? " MHz" : " %") : (gpuFreq ? "— MHz" : "— %");
                     case M_RAM: return (monRam == 0 ? sRam : 100 - sRam) + " %";
                     case M_BAT: return sBat + " %";
                     case M_TEMP: return Math.round(sTemp) + " °C";
@@ -3457,7 +3569,7 @@ public class MainActivity extends Activity {
                     p.setStyle(Paint.Style.FILL); p.setTextAlign(Paint.Align.LEFT); p.setTextSize(FS);
                     int col = COL;
                     if (id == M_TEMP) col = sTemp >= 44 ? 0xFFFF7A8A : sTemp >= 40 ? 0xFFFFC857 : col;
-                    else if ((id == M_CPU && sCpu >= 90) || (id == M_GPU && sGpu >= 90)) col = 0xFFFF7A8A;
+                    else if ((id == M_CPU && sCpu >= 90) || (id == M_GPU && !gpuFreq && sGpu >= 90)) col = 0xFFFF7A8A;
                     else if (id == M_BAT && sBat <= 15) col = 0xFFFF7A8A;
                     p.setColor(col);
                     c.drawText(val(id), x, RH / 2f + FS * 0.36f, p);

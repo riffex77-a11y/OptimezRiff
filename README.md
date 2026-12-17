@@ -10,9 +10,17 @@ Game lobby dan monitor performa untuk Android.
   - Tile: latar bergradasi, penanda aksen di tepi atas, lampu status kecil di pojok kanan atas (nyala bila aktif), halo di belakang ikon saat aktif, dan efek mengecil saat ditekan. Tile **Hilangkan Game Space** diberi nuansa merah supaya jelas berbeda dari tile lain.
   - Tombol pemicu di tepi layar: latar bergradasi, cahaya tepi lembut, dan batang aksen di sisi yang menempel ke tepi layar.
 - **Perbaikan build**: error `resource xml/data_extraction_rules not found` dihilangkan. Manifest tidak lagi merujuk `@xml/data_extraction_rules`; backup tetap mati lewat `allowBackup=false` dan `fullBackupContent=false`. `build-app.gradle` juga menyiapkan berkas itu otomatis bila ada yang masih memerlukannya.
+- **FPS di Android 16 diperbaiki**: daftar layer SurfaceFlinger kini berformat `RequestedLayerState{hash NAMA parentId=...}`, sehingga seluruh teks itu terkirim sebagai nama layer dan `--latency` kosong. Kini nama layer diambil dari dalamnya, layer pembantu (Background/Bounds/ActivityRecord) dilewati, dan nama dicoba dengan serta tanpa akhiran `#id`.
+- **GPU di MediaTek/Mali**: bila beban GPU tidak bisa dibaca (jalur `ged` ditolak SELinux), batang monitor menampilkan **frekuensi GPU dalam MHz** dari `devfreq`, bukan persen. Di chipset yang beban GPU-nya terbaca tetap tampil persen.
 - **GPU lebih banyak terbaca**: ditambah jalur Adreno `gpubusy` (format "sibuk total" kini dihitung benar), MediaTek `ged`, dan Mali/Exynos `devfreq`.
 - **Petunjuk saat GPU/FPS kosong**: bila monitor dinyalakan dengan GPU atau FPS tetapi Shizuku belum aktif, muncul pemberitahuan. Bila Shizuku aktif tetapi layer game tidak ditemukan, FPS memberi tahu setelah beberapa kali gagal.
 - **Diagnosa otomatis GPU/FPS**: bila setelah 12 detik monitor menyala GPU atau FPS masih kosong, aplikasi membuat laporan (perangkat, status Shizuku, layer game di SurfaceFlinger, isi jalur GPU) lalu menyalinnya ke clipboard dan, bila Shizuku aktif, menyimpannya di `Download/DragonRiff-diag.txt`. Dijalankan sekali per sesi.
+- **Pemulihan setelan saat keluar game diperbaiki** (Jangan Ganggu yang masih aktif, dll.):
+  - **Dikembalikan langsung**: Jangan Ganggu dan refresh rate kini dipulihkan seketika di thread utama saat Game Space ditutup. Sebelumnya semuanya jalan di thread latar setelah langkah lambat (DNS lewat Shizuku), sehingga proses aplikasi sering lebih dulu dimatikan sistem (memori penuh karena game) dan DND tertinggal.
+  - **Target DND benar**: bila ada catatan dari Lobi (kondisi sebelum game dibuka), itu yang dipakai. Sebelumnya catatan tile bisa terambil setelah profil game menyalakan DND, lalu DND dikembalikan ke kondisi "aktif".
+  - **Cek akhir**: setelah semua langkah selesai, DND dicek lagi dan diulang bila ditimpa.
+  - **Sisa sesi lama**: bila aplikasi sempat dimatikan paksa di tengah game, catatan lama dipulihkan dulu sebelum catatan baru dibuat, jadi kondisi "asli" tidak keliru.
+  - Catatan sisi Lobi (`a_*`) kini diambil dan dihapus sekaligus saat sesi ditutup, sehingga pemulihan yang masih berjalan tidak menghapus catatan sesi baru.
 - Versi build: versionName 2.17.2, versionCode 41.
 
 # DragonRiff v2.17.1
