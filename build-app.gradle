@@ -40,9 +40,21 @@ android {
 // Berkas logo (dr_*) di folder paling atas repo disalin otomatis ke resource saat build,
 // jadi tidak bergantung pada workflow GitHub yang mungkin masih versi lama.
 def brandDir = new File(buildDir, 'generated/brand/res')
+// data_extraction_rules.xml: bila sudah ada di app/src/main/res/xml (dipindah workflow) dipakai apa adanya;
+// bila tidak, disalin dari folder paling atas repo, atau dibuat otomatis. Mencegah error "resource xml/data_extraction_rules not found".
+def hasXmlRules = file('src/main/res/xml/data_extraction_rules.xml').exists()
 tasks.register('prepareBrandRes', Copy) {
     def root = rootProject.projectDir
     into brandDir
+    if (!hasXmlRules) from(root) { include 'data_extraction_rules.xml'; into 'xml' }
+    doLast {
+        def rules = new File(brandDir, 'xml/data_extraction_rules.xml')
+        if (!hasXmlRules && !rules.exists()) {
+            rules.parentFile.mkdirs()
+            def ex = '<exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/>'
+            rules.text = '<?xml version="1.0" encoding="utf-8"?><data-extraction-rules><cloud-backup>' + ex + '</cloud-backup><device-transfer>' + ex + '</device-transfer></data-extraction-rules>'
+        }
+    }
     from(root) { include 'dr_logo.png', 'dr_mark.png', 'dr_notif.png', 'dr_icon_fg.png'; into 'drawable' }
     from(root) { include 'dr_icon.png'; into 'mipmap-xxxhdpi' }
     from(root) { include 'dr_icon.xml'; into 'mipmap-anydpi-v26' }
