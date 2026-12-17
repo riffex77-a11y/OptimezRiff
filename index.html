@@ -385,7 +385,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
  <header><h1>Game-Labs</h1><div class="pill" id="labst">0 aktif</div></header>
  <div class="chips"><button class="fc on" data-f="all">Semua</button><button class="fc" data-f="vis">Visual</button><button class="fc" data-f="cfg">Konfigurasi</button></div>
  <div class="sec" style="margin-top:0">Setelan Fitur</div><div class="card" id="feat" style="padding:4px 18px"></div>
- <div class="card cfgc" id="gsc"><div class="lbl">GAME SPACE</div><div class="sub" id="gss" style="margin:6px 0 4px"></div><div class="row" style="padding-bottom:0"><div class="t"><b>Overlay saat bermain</b><small>Tombol di tepi layar membuka panel Game Corner di dalam game</small></div><button class="sw" id="gsw" aria-label="Game Space"></button></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="gsp">Izinkan Overlay</button><button class="btn s" id="gst">Uji Overlay</button></div><button class="btn s" id="gsu" style="margin-top:8px;width:100%" hidden>Akses Penggunaan (opsional): tutup otomatis tanpa Shizuku</button></div>
+ <div class="card cfgc" id="gsc"><div class="lbl">GAME SPACE</div><div class="sub" id="gss" style="margin:6px 0 4px"></div><div class="row" style="padding-bottom:0"><div class="t"><b>Overlay saat bermain</b><small>Tombol di tepi layar membuka panel Game Corner di dalam game</small></div><button class="sw" id="gsw" aria-label="Game Space"></button></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="gsp">Izinkan Overlay</button><button class="btn s" id="gst">Uji Overlay</button></div><button class="btn s" id="gsu" style="margin-top:8px;width:100%" hidden>Akses Penggunaan (opsional): tutup otomatis tanpa ADB nirkabel</button></div>
  <div class="card cfgc" id="dnsc"><div class="lbl">PENGATUR DNS &amp; LATENSI</div><div class="sub" id="dnss" style="margin:6px 0 4px"></div><div id="dnsl"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="dnst">Tes DNS</button><button class="btn s" id="dnsr">Kembali Otomatis</button></div></div>
  <div class="card cfgc" id="netc"><div class="lbl">UJI JARINGAN</div><div class="sub" id="nets" style="margin:6px 0 0">Ukur ping, jitter, dan packet loss ke server terpilih.</div><div class="lbl" style="margin-top:12px">SERVER</div><div class="seg" id="hsg"></div><input class="hin" id="hci" hidden maxlength="80" placeholder="host atau host:port, mis. 8.8.4.4:53" autocapitalize="off" autocomplete="off" spellcheck="false"><div class="kv" id="netk" hidden></div><div class="sub" id="netg" style="margin-top:10px"></div><button class="btn" id="nett" style="margin-top:12px">Mulai Tes</button></div>
  <div class="card cfgc" id="pwc"><div class="lbl">BATERAI &amp; SUHU</div><div class="kv" id="pwk"></div><button class="btn s" id="pwr" style="margin-top:12px;padding:9px 16px">Segarkan</button></div>
@@ -404,8 +404,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
 
 <div class="modal" id="adbm" style="z-index:40"><div class="sheet" style="overflow-y:auto">
  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">Izin khusus</b><button class="btn s" id="adbx" style="padding:8px 14px">Tutup</button></div>
- <div class="sub" style="margin:10px 2px 12px;line-height:1.5">Pilih salah satu. Shizuku, atau Debug Nirkabel bawaan DragonRiff yang tidak butuh aplikasi tambahan, komputer, atau internet.</div>
- <button class="btn s" id="adbShz" style="width:100%">Pakai Shizuku</button>
+ <div class="sub" style="margin:10px 2px 12px;line-height:1.5">Debug Nirkabel bawaan DragonRiff tidak butuh aplikasi tambahan, komputer, atau internet.</div>
  <div id="adbBox">
   <div class="lbl" style="margin-top:18px">DEBUG NIRKABEL · ANDROID 11+</div>
   <div class="sub" style="margin:8px 2px 12px;line-height:1.6">1. Sambungkan WiFi, lalu tekan <b>Mulai Pairing</b>. Opsi Pengembang terbuka dan notifikasi DragonRiff muncul.<br>2. Nyalakan <b>Debugging nirkabel</b>, ketuk <b>Pairing perangkat dengan kode pairing</b>.<br>3. Balas notifikasi DragonRiff dengan <b>6 angka</b> kodenya. Selesai, tidak perlu diulang.</div>
@@ -420,7 +419,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
  <h1 style="margin-top:10px;font-size:34px">Siapkan<br>DragonRiff</h1>
  <div class="sub" style="margin:14px 0 20px;font-size:14px;line-height:1.5">Beri izin sekali di awal, supaya semua fitur langsung siap dipakai tanpa muncul pop-up lagi.</div>
  <div class="card" id="perms" style="padding:4px 18px"></div>
- <div class="sub" style="margin:12px 2px;line-height:1.5">Cara termudah: hidupkan <b>Shizuku</b> atau pakai <b>Debug Nirkabel</b> bawaan (Android 11+, tanpa Shizuku), lalu tekan <b>Izinkan Semua</b>, semua izin diberikan otomatis. Tanpa Shizuku, beri izin satu per satu. Kalau ditolak sistem (Android 13+), buka Info Aplikasi, titik tiga kanan atas, pilih <b>Izinkan setelan terbatas</b>.</div>
+ <div class="sub" style="margin:12px 2px;line-height:1.5">Cara termudah: izinkan <b>Notifikasi</b>, sambungkan <b>Debug Nirkabel</b> bawaan (Android 11+), lalu tekan <b>Izinkan Semua</b>, semua izin diberikan otomatis. Tanpa ADB nirkabel, beri izin satu per satu. Kalau ditolak sistem (Android 13+), buka Info Aplikasi, titik tiga kanan atas, pilih <b>Izinkan setelan terbatas</b>.</div>
  <button class="btn" id="permAll" style="width:100%;margin-top:14px">Izinkan Semua</button>
  <button class="btn s" id="permGo" style="width:100%;margin-top:10px">Masuk ke Aplikasi</button></div></div>
 <div class="modal" id="pf"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px" id="pft"></b><button class="btn s" id="pfc" style="padding:8px 14px">Tutup</button></div><div class="sub" style="margin-top:4px" id="pfs">Profil ini otomatis aktif saat tombol › ditekan</div><div class="kv" id="pfk" hidden></div><div id="pfr"></div><button class="btn s" id="pfdel" style="margin-top:12px;color:#ff7a8a">Hapus dari Lobi</button></div></div>
@@ -454,7 +453,7 @@ window.onCpu=v=>{if(v===-2)return;cpuLoad=v;renderCpu()};
 function renderCpu(){const has=cpuLoad>=0,g=ST.cpu>0?ST.cpu/1e6:0,mx=ST.cpuMax>0?ST.cpuMax/1e6:0,bar=$("cr");
  if(has){$("cv").textContent=cpuLoad;$("cu").textContent="%";bar.style.width=cpuLoad+"%"}
  else if(g){$("cv").textContent=g.toFixed(1);$("cu").textContent="GHz";bar.style.width=Math.round((mx?g/mx:.3)*100)+"%"}
- else{$("cv").textContent="—";$("cu").textContent=shzS()<2?"Shizuku":"";bar.style.width="0"}}
+ else{$("cv").textContent="—";$("cu").textContent=shzS()<2?"ADB":"";bar.style.width="0"}}
 function readStats(){try{ST=JSON.parse(N.stats())}catch(e){ST={}}
  const rp=ST.ramT?Math.round((1-ST.ramA/ST.ramT)*100):0, sp=ST.stT?Math.round((1-ST.stF/ST.stT)*100):0;
  $("model").textContent=(ST.model||"")+(ST.cores?" · "+ST.cores+" inti":"");
@@ -561,7 +560,7 @@ function renderLast(){const l=S.last,c=$("lastc");c.hidden=!(S.lab.mon&&l);if(c.
 const accHex=()=>getComputedStyle(document.documentElement).getPropertyValue("--a").trim();
 function renderGs(){let can=false,on=false;try{can=N.gsCan();on=N.gsOn()}catch(e){}
  $("gsw").classList.toggle("on",S.gs!==false);
- $("gss").textContent=!can?"Izin “Tampil di Atas Aplikasi” belum aktif. Tekan Izinkan Overlay.":S.gs===false?"Mati. Game dibuka tanpa overlay.":on?"Overlay aktif. Tertutup otomatis saat keluar game (butuh Shizuku atau Akses Penggunaan), atau tahan tombol di tepi layar 1 detik.":"Siap. Overlay muncul otomatis saat game dibuka dari Lobi.";
+ $("gss").textContent=!can?"Izin “Tampil di Atas Aplikasi” belum aktif. Tekan Izinkan Overlay.":S.gs===false?"Mati. Game dibuka tanpa overlay.":on?"Overlay aktif. Tertutup otomatis saat keluar game (butuh ADB nirkabel atau Akses Penggunaan), atau tahan tombol di tepi layar 1 detik.":"Siap. Overlay muncul otomatis saat game dibuka dari Lobi.";
  $("gsp").hidden=can;$("gst").hidden=!can;let uc=true;try{uc=N.usageCan()}catch(e){}$("gsu").hidden=!can||uc;$("gst").textContent=on?"Tutup Overlay":"Uji Overlay"}
 $("gsw").onclick=()=>{S.gs=S.gs===false;sv();renderGs();tick()};
 $("gsu").onclick=()=>{try{N.usageAsk()}catch(e){}toast("Aktifkan DragonRiff di Akses Penggunaan, lalu kembali")};
@@ -597,28 +596,27 @@ function finishOpz(o){const ob=$("orb");ob.classList.remove("run");$("opz").disa
  S.opt=S.opt||{ap:{}};o.r.forEach(x=>{if(x.ok&&(x.k==="opAnim"||x.k==="opLog"))S.opt.ap[x.k]=true});S.opt.t=Date.now();S.opN=(S.opN||0)+1;S.opLog=(S.opLog||[]).concat({t:Date.now(),mb:Math.round(((o.ramA||0)-(o.ramB||0))/1048576)}).slice(-20);sv();
  const mb=Math.max(0,Math.round(((o.ramA||0)-(o.ramB||0))/1048576)),bad=o.r.filter(x=>!x.ok).map(x=>OPL[x.k]||x.k);
  opInfo();readStats();
- toast("Selesai · RAM bebas +"+mb+" MB"+(bad.length?" · belum berhasil: "+bad.join(", ")+" (butuh Shizuku)":""),bad.length?4200:2400);
+ toast("Selesai · RAM bebas +"+mb+" MB"+(bad.length?" · belum berhasil: "+bad.join(", ")+" (butuh ADB nirkabel)":""),bad.length?4200:2400);
  if(g)setTimeout(()=>launch(g,true),500)}
 $("opn").onclick=()=>{tick();if(S.x){xToggle();return}
  $("opn").disabled=true;try{N.normal(JSON.stringify({opAnim:1,opLog:1}))}catch(e){window.onNormal({r:[]})}};
 window.onNormal=o=>{$("opn").disabled=false;if(S.opt)S.opt.ap={};sv();opInfo();
  const q=window._xoff;window._xoff=false;
- if(o.r.some(x=>!x.ok))rogNotify("warn","BELUM TERPULIHKAN","Aktifkan Shizuku lalu coba lagi",3600);
+ if(o.r.some(x=>!x.ok))rogNotify("warn","BELUM TERPULIHKAN","Sambungkan ADB nirkabel lalu coba lagi",3600);
  else if(!q)rogNotify("ok","KEMBALI NORMAL","Sistem dipulihkan ke standar",2800)};
-// ---- Shizuku / ADB nirkabel ----
-const SHZ=["Izin khusus: aktifkan","Shizuku: izinkan","Shizuku siap"],DOT=["#ff7a8a","#ffb02e","#34d399"];let shzAuto=false;
+// ---- ADB nirkabel ----
+const SHZ=["Izin khusus: butuh Android 11+","Izin khusus: aktifkan","ADB nirkabel siap"],DOT=["#ff7a8a","#ffb02e","#34d399"];let shzAuto=false;
 function shzS(){try{return N.shz()}catch(e){return 0}}
 function adbS(){try{return N.adb()}catch(e){return 0}}
-function renderShz(){const s=shzS();$("shzt").textContent=s===2&&adbS()===2?"ADB nirkabel siap":SHZ[s];$("shzd").style.background=DOT[s];
+function renderShz(){const s=shzS();$("shzt").textContent=SHZ[s];$("shzd").style.background=DOT[s];
  if(s===2&&!shzAuto){shzAuto=true;try{if(!(N.canWrite()&&N.hasDnd()&&N.hasSecure()&&N.gsCan()))N.shzGrant()}catch(e){}}
  return s}
 function renderAdb(msg){const a=adbS(),paired=(()=>{try{return N.adbPaired()}catch(e){return false}})();
  $("adbBox").hidden=a===0;$("adbCon").hidden=!(paired&&a===1);$("adbOff").hidden=a!==2;
  $("adbGo").textContent=a===2?"Pairing Ulang":"Mulai Pairing";
- $("adbSt").textContent=msg?(msg==="ok"?"Tersambung. Izin khusus aktif.":msg):a===0?"Perangkat ini Android 10 ke bawah, Debug Nirkabel tidak tersedia. Pakai Shizuku.":a===2?"Tersambung. Izin khusus aktif.":""}
+ $("adbSt").textContent=msg?(msg==="ok"?"Tersambung. Izin khusus aktif.":msg):a===0?"Perangkat ini Android 10 ke bawah, Debug Nirkabel tidak tersedia.":a===2?"Tersambung. Izin khusus aktif.":""}
 function askShz(){renderAdb();$("adbm").classList.add("on")}
 $("adbx").onclick=()=>$("adbm").classList.remove("on");
-$("adbShz").onclick=()=>{try{N.shzAsk()}catch(e){}};
 $("adbGo").onclick=()=>{try{N.adbGuide()}catch(e){}$("adbSt").textContent="Menunggu pairing… balas notifikasi DragonRiff dengan kode 6 angka."};
 $("adbCon").onclick=()=>{$("adbSt").textContent="Menyambungkan…";try{N.adbConnect()}catch(e){}};
 $("adbOff").onclick=()=>{try{N.adbOff()}catch(e){}};
@@ -628,7 +626,7 @@ window.onShz=o=>{renderGs();const ok=o.r.filter(x=>x.ok).length;$("permAll").dis
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(renderShz,300)});
 $("copy").onclick=()=>{try{navigator.clipboard.writeText(S.id).then(()=>toast("ID disalin"),()=>toast(S.id))}catch(e){toast(S.id)}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)back()});addEventListener("focus",back);
-const MK={shz:()=>1,adb:()=>1,adbPaired:()=>false,adbGuide:()=>{},adbConnect:()=>{},adbOff:()=>{},shzAsk:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan",freed:192937984},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup",n:12},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5,"ma":820,"v":4120,"hl":2,"th":0}',hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
+const MK={shz:()=>1,adb:()=>1,adbPaired:()=>false,adbGuide:()=>{},adbConnect:()=>{},adbOff:()=>{},hasNotif:()=>true,askNotif:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan",freed:192937984},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup",n:12},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5,"ma":820,"v":4120,"hl":2,"th":0}',hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
 for(const k in MK)if(!N[k])N[k]=MK[k];
 function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  $("bp").innerHTML=(b.chg?"⚡":"")+(b.pct??"–")+"<small>%</small>";$("bbar").style.width=(b.pct||0)+"%";
@@ -640,11 +638,11 @@ function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  const mx=Math.max(30,...d.map(x=>x.m));$("wk").innerHTML=d.map(x=>`<div><i style="height:${x.m/mx*70}px"></i>${x.l}</div>`).join("")}
 function openPf(g,i){const p=g.pf=Object.assign({clean:false,opz:false,gm:false,dnd:false,hz:false},g.pf||{});$("pft").textContent=g.n;const F=forceOf();$("pfs").textContent=S.x?"MODE X aktif: semua opsi di bawah menyala otomatis":F?"Profil "+ARM[S.prof][0]+" aktif: opsi yang dikunci mengikuti profil":"Profil ini otomatis aktif saat tombol › ditekan";
  pfStats(g);
- const R=[["opz","OPTIMEZ Otomatis","Jalankan OPTIMEZ penuh sebelum game dibuka"],["gm","Mode Game Performa","Minta Android memakai Game Mode performa (Android 12+, butuh Shizuku)"],["dnd","Jangan Ganggu","Blokir notifikasi selama bermain (butuh izin)"],["hz","Refresh Rate Maksimal","Kunci layar ke refresh rate tertinggi selama bermain"]];
+ const R=[["opz","OPTIMEZ Otomatis","Jalankan OPTIMEZ penuh sebelum game dibuka"],["gm","Mode Game Performa","Minta Android memakai Game Mode performa (Android 12+, butuh ADB nirkabel)"],["dnd","Jangan Ganggu","Blokir notifikasi selama bermain (butuh izin)"],["hz","Refresh Rate Maksimal","Kunci layar ke refresh rate tertinggi selama bermain"]];
  const box=$("pfr");box.innerHTML="";
  R.forEach(([k,n,d])=>{const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${n}</b><small>${d}</small></div><button class="sw ${F&&k in F?(F[k]?"on":""):(p[k]?"on":"")}" aria-label="${n}"></button>`;
   r.querySelector(".sw").onclick=e=>{if(F&&k in F){toast(S.x?"Dikunci oleh MODE X":"Dikunci oleh profil "+ARM[S.prof][0]);e.target.classList.toggle("on",!!F[k]);return}p[k]=!p[k];e.target.classList.toggle("on",p[k]);
-   if(p[k]&&k==="gm"&&shzS()<2){askShz();toast("Mode Game butuh Shizuku atau ADB nirkabel")}
+   if(p[k]&&k==="gm"&&shzS()<2){askShz();toast("Mode Game butuh ADB nirkabel")}
    if(p[k]&&k==="dnd"&&!N.hasDnd()){N.askDnd();toast("Beri akses DragonRiff, lalu kembali")}
    if(p[k]&&k==="hz"&&!N.canWrite()){N.askWrite();toast("Izinkan ubah setelan sistem, lalu kembali")}
    sv()};box.appendChild(r)});
@@ -656,7 +654,7 @@ $("pfc").onclick=()=>$("pf").classList.remove("on");
 let DNSR=[];
 window.onDns=a=>{DNSR=a.sort((x,y)=>(x.ms<0?1e9:x.ms)-(y.ms<0?1e9:y.ms));$("dnst").disabled=false;$("dnst").textContent="Tes DNS";renderDns()};
 function renderDns(){const ok=N.hasSecure();
- $("dnss").innerHTML=ok?"Izin siap. Pilih DNS tercepat lalu tekan Pakai.":"Izin DNS diberikan otomatis oleh Shizuku atau ADB nirkabel. Sambungkan salah satunya di Lobi lalu tekan Izinkan Semua. Alternatif manual lewat ADB:<code>pm grant com.optimezriff.app android.permission.WRITE_SECURE_SETTINGS</code>";
+ $("dnss").innerHTML=ok?"Izin siap. Pilih DNS tercepat lalu tekan Pakai.":"Izin DNS diberikan otomatis lewat ADB nirkabel. Sambungkan di Lobi lalu tekan Izinkan Semua. Alternatif manual lewat ADB:<code>pm grant com.optimezriff.app android.permission.WRITE_SECURE_SETTINGS</code>";
  const l=$("dnsl");l.innerHTML="";
  DNSR.forEach((r,i)=>{const d=document.createElement("div");d.className="row";d.innerHTML='<div class="t"><b></b><small></small></div><button class="btn s" style="padding:9px 14px">Pakai</button>';
   d.querySelector("b").textContent=r.n+(i===0&&r.ms>0?" · tercepat":"");d.querySelector("small").textContent=r.ms>0?r.ms+" ms":"Tidak terjangkau";
@@ -688,10 +686,11 @@ const _re=renderExtra;renderExtra=function(){_re();const ss=S.sessions||[],tm=ss
  ss.forEach(e=>by[e.n]=(by[e.n]||0)+e.m);const top=Object.keys(by).sort((a,b)=>by[b]-by[a])[0];
  $("s1").textContent=ss.length;$("s2").textContent=ss.length?fmt(Math.round(tm/ss.length)):"–";$("s3").textContent=top?top+" · "+fmt(by[top]):"Belum ada sesi"};
 const PERMS=[
- {n:"Shizuku / ADB Nirkabel",d:"Satu izin untuk semuanya: OPTIMEZ penuh dan izin lain diberikan otomatis. Tanpa Shizuku pun bisa lewat Debug Nirkabel",ok:()=>shzS()===2,ask:()=>askShz()},
+ {n:"Notifikasi",d:"Dibutuhkan untuk kode pairing dan pemberitahuan DragonRiff",ok:()=>{try{return N.hasNotif()}catch(e){return true}},ask:()=>N.askNotif()},
+ {n:"ADB Nirkabel",d:"Satu izin untuk semuanya: OPTIMEZ penuh dan izin lain diberikan otomatis lewat Debug Nirkabel",ok:()=>shzS()===2,ask:()=>askShz()},
  {n:"Akses Jangan Ganggu",d:"Blokir notifikasi otomatis selama bermain",ok:()=>N.hasDnd(),ask:()=>N.askDnd()},
  {n:"Ubah Setelan Sistem",d:"Refresh rate maksimal per game",ok:()=>N.canWrite(),ask:()=>N.askWrite()},
- {n:"Izin Sistem (otomatis)",d:"Untuk animasi, log, dan ganti Private DNS. Diberikan otomatis oleh Shizuku atau ADB nirkabel",ok:()=>N.hasSecure(),ask:null}];
+ {n:"Izin Sistem (otomatis)",d:"Untuk animasi, log, dan ganti Private DNS. Diberikan otomatis lewat ADB nirkabel",ok:()=>N.hasSecure(),ask:null}];
 const ASKED=new Set();
 function renderPerm(){const box=$("perms");box.innerHTML="";
  PERMS.forEach(p=>{const ok=p.ok(),r=document.createElement("div");r.className="row";r.innerHTML='<div class="t"><b></b><small></small></div>';
@@ -699,12 +698,15 @@ function renderPerm(){const box=$("perms");box.innerHTML="";
   const b=document.createElement(!ok&&p.ask?"button":"span");
   if(ok){b.className="tg ok";b.textContent="Aktif"}else if(p.ask){b.className="btn s";b.style.padding="9px 14px";b.textContent="Izinkan";b.onclick=()=>{ASKED.add(p.n);p.ask()}}else{b.className="tg";b.textContent="Opsional"}
   r.appendChild(b);box.appendChild(r)});
- $("permAll").hidden=!PERMS.slice(0,5).some(p=>!p.ok());
+ $("permAll").hidden=!PERMS.some(p=>!p.ok());
  if(window._autoOnb&&!$("onb").hidden&&permsOk()){window._autoOnb=false;S.onb=true;S.chain=false;sv();$("onb").hidden=true;renderDns()}}
-function nextPerm(){const p=PERMS.slice(1,5).find(x=>!x.ok()&&!ASKED.has(x.n));if(p){ASKED.add(p.n);p.ask()}else{S.chain=false;sv();renderPerm()}}
-const permsOk=()=>PERMS.slice(1,5).every(p=>{try{return p.ok()}catch(e){return false}});
-function showOnb(auto){ASKED.clear();window._autoOnb=auto===true;renderPerm();$("onb").hidden=false}
-$("permAll").onclick=()=>{if(shzS()===2){$("permAll").disabled=true;try{N.shzGrant()}catch(e){$("permAll").disabled=false}return}S.chain=true;ASKED.clear();nextPerm()};
+function nextPerm(){const p=PERMS.filter((x,i)=>i!==1&&x.ask).find(x=>!x.ok()&&!ASKED.has(x.n));if(p){ASKED.add(p.n);p.ask()}else{S.chain=false;sv();renderPerm()}}
+const permsOk=()=>PERMS.filter((x,i)=>i!==1).every(p=>{try{return p.ok()}catch(e){return false}});
+function showOnb(auto){ASKED.clear();window._autoOnb=auto===true;renderPerm();$("onb").hidden=false;
+ // Aktivasi pertama: langsung minta izin notifikasi (dibutuhkan untuk kode pairing ADB nirkabel)
+ if(auto===true){let n=true;try{n=N.hasNotif()}catch(e){}if(!n){ASKED.add("Notifikasi");try{N.askNotif()}catch(e){}}}}
+window.onNotif=ok=>{renderPerm();if(ok){toast("Notifikasi diizinkan");if(!$("onb").hidden&&shzS()<2&&adbS()>0)askShz()}else toast("Notifikasi dibutuhkan untuk kode pairing")};
+$("permAll").onclick=()=>{if(!PERMS[0].ok()){ASKED.add(PERMS[0].n);try{N.askNotif()}catch(e){}return}if(shzS()===2){$("permAll").disabled=true;try{N.shzGrant()}catch(e){$("permAll").disabled=false}return}S.chain=true;ASKED.clear();nextPerm()};
 $("permGo").onclick=()=>{S.onb=true;S.chain=false;sv();$("onb").hidden=true;renderDns()};
 $("permBtn").onclick=()=>showOnb();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("onb").hidden){renderPerm();if(S.chain)setTimeout(nextPerm,600)}});
@@ -824,7 +826,7 @@ function xToggle(){
  if(!S.x){S.x=true;S.xn=(S.xn||0)+1;S.xe={};const miss=[];
   if(N.canWrite()){try{const m=N.maxHz();N.setHz(m,m);S.xe.hz=1}catch(e){}}else miss.push("Ubah Setelan");
   if(N.hasDnd()){try{N.dnd(true);S.xe.dnd=1}catch(e){}}else miss.push("Jangan Ganggu");
-  if(shzS()===2){S.xe.gm=S.games.map(g=>g.p);S.xe.gm.forEach(p=>{try{N.gameMode(p,true)}catch(e){}})}else miss.push("Shizuku (Mode Game)");
+  if(shzS()===2){S.xe.gm=S.games.map(g=>g.p);S.xe.gm.forEach(p=>{try{N.gameMode(p,true)}catch(e){}})}else miss.push("ADB nirkabel (Mode Game)");
   try{N.awake(true)}catch(e){}
   sv();xUI();rogNotify("x","MODE X AKTIF",miss.length?"Izin belum ada: "+miss.join(", "):"Performa penuh · semua pengaturan menyala",miss.length?4200:2800,false);runOpz()}
  else{S.x=false;const xe=S.xe||{};S.xe=null;window._xoff=true;

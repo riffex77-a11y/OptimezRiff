@@ -47,8 +47,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Pengganti Shizuku lewat Debug Nirkabel (Android 11+). Aplikasi menjadi klien ADB untuk perangkatnya sendiri,
- * jadi perintah shell berjalan dengan hak "shell" yang sama seperti Shizuku mode ADB.
+ * Hak shell lewat Debug Nirkabel (Android 11+). Aplikasi menjadi klien ADB untuk perangkatnya sendiri,
+ * jadi perintah shell berjalan dengan hak "shell" ADB.
  * Alur: pairing sekali (kode 6 angka) lalu sambung otomatis lewat mDNS selama Debugging nirkabel menyala.
  */
 final class AdbShell {

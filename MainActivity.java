@@ -58,7 +58,6 @@ import java.util.Locale;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import org.json.JSONArray;
-import rikka.shizuku.Shizuku;
 import org.json.JSONObject;
 
 import android.app.Notification;
@@ -147,6 +146,27 @@ public class MainActivity extends Activity {
         String p = i.getStringExtra("pkg");
         // pkg datang dari intent (Activity ini exported): hanya terima nama paket valid, cegah injeksi JS
         if (p != null && PKG_OK.matcher(p).matches()) js("openGame('" + p + "')");
+    }
+
+    void openNotifSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Throwable t) {
+            try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable e) { }
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code != 77 || perms == null) return;
+        for (int k = 0; k < perms.length; k++) {
+            if (!"android.permission.POST_NOTIFICATIONS".equals(perms[k])) continue;
+            boolean ok = k < res.length && res[k] == PackageManager.PERMISSION_GRANTED;
+            // Ditolak dan sistem tidak mau menampilkan dialog lagi: arahkan ke setelan notifikasi aplikasi
+            if (!ok && Build.VERSION.SDK_INT >= 33 && !shouldShowRequestPermissionRationale(perms[k])) openNotifSettings();
+            js("if(window.onNotif)onNotif(" + ok + ")");
+        }
     }
 
     @Override protected void onPause() {
@@ -552,18 +572,33 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public int clean() { return killBg(); }
 
-        // ===== SHIZUKU =====
+        // ===== IZIN SHELL (ADB NIRKABEL) =====
+        // 0 = tidak didukung (Android 10 ke bawah), 1 = belum tersambung, 2 = tersambung
         int shzState() {
-            int s = 0;
-            try {
-                if (Shizuku.pingBinder()) s = Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED ? 2 : 1;
-            } catch (Throwable t) { s = 0; }
-            // ADB nirkabel bawaan setara Shizuku: semua jalur "butuh Shizuku" ikut aktif
-            return s == 2 || AdbShell.connected() ? 2 : s;
+            if (!AdbShell.supported()) return 0;
+            return AdbShell.connected() ? 2 : 1;
         }
 
-        // ===== ADB NIRKABEL (pengganti Shizuku, Android 11+) =====
-        // 0 = tidak didukung (Android 10 ke bawah), 1 = belum tersambung, 2 = tersambung
+        // ===== IZIN NOTIFIKASI (diminta saat aktivasi pertama, dibutuhkan untuk kode pairing) =====
+        @JavascriptInterface public boolean hasNotif() {
+            try { return ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).areNotificationsEnabled(); }
+            catch (Throwable t) { return true; }
+        }
+
+        @JavascriptInterface public void askNotif() {
+            runOnUiThread(() -> {
+                try {
+                    if (hasNotif()) { js("if(window.onNotif)onNotif(true)"); return; }
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 77);
+                    } else {
+                        openNotifSettings();
+                    }
+                } catch (Throwable t) { }
+            });
+        }
+
+        // ===== ADB NIRKABEL (Android 11+) =====
         @JavascriptInterface public int adb() {
             if (!AdbShell.supported()) return 0;
             return AdbShell.connected() ? 2 : 1;
@@ -615,18 +650,6 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public int shz() { return shzState(); }
 
-        @JavascriptInterface public void shzAsk() {
-            try {
-                if (Shizuku.pingBinder()) {
-                    if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) Shizuku.requestPermission(77);
-                    return;
-                }
-            } catch (Throwable t) { }
-            Intent i = getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api");
-            if (i == null) i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/"));
-            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        }
-
         @JavascriptInterface public void shzGrant() {
             new Thread(() -> {
                 JSONArray r = new JSONArray();
@@ -653,7 +676,7 @@ public class MainActivity extends Activity {
         // ===== OPTIMEZ =====
         class Sh { int rc = -1; String out = ""; }
 
-        // Jalankan perintah shell: lewat Shizuku bila siap, kalau tidak sebagai aplikasi biasa
+        // Jalankan perintah shell: lewat ADB nirkabel bila tersambung, kalau tidak sebagai aplikasi biasa
         Sh run(String line) {
             Shell.R x = Shell.run(line);
             Sh r = new Sh();
@@ -686,7 +709,7 @@ public class MainActivity extends Activity {
             return n;
         }
 
-        // Tanpa Shizuku (Android 8+): meminta ruang besar membuat sistem membuang cache semua aplikasi
+        // Tanpa ADB nirkabel (Android 8+): meminta ruang besar membuat sistem membuang cache semua aplikasi
         boolean trimSystemCache() {
             if (Build.VERSION.SDK_INT < 26) return false;
             File f = new File(getCacheDir(), "trim.tmp");
@@ -741,7 +764,7 @@ public class MainActivity extends Activity {
                 remember("a_" + k, Settings.Global.getFloat(getContentResolver(), k, 1f));
                 ok &= putAnim(k, 0f);
             }
-            return st("opAnim", ok, ok ? "Animasi jendela, transisi, dan animator = 0x" : "Butuh Shizuku agar animasi bisa dimatikan");
+            return st("opAnim", ok, ok ? "Animasi jendela, transisi, dan animator = 0x" : "Butuh ADB nirkabel agar animasi bisa dimatikan");
         }
 
         boolean restoreAnim() {
@@ -763,7 +786,7 @@ public class MainActivity extends Activity {
         JSONObject logBuf() throws Exception {
             run("logcat -G 64K");
             boolean ok = logIs("64");
-            return st("opLog", ok, ok ? "Buffer log = 64K" : "Butuh Shizuku agar buffer log bisa diubah");
+            return st("opLog", ok, ok ? "Buffer log = 64K" : "Butuh ADB nirkabel agar buffer log bisa diubah");
         }
 
         boolean on(JSONObject c, String k) { return c.optBoolean(k, false) || c.optInt(k, 0) != 0; }
@@ -807,7 +830,7 @@ public class MainActivity extends Activity {
             }).start();
         }
 
-        // Game Mode (Android 12+), upaya terbaik lewat Shizuku
+        // Game Mode (Android 12+), upaya terbaik lewat ADB nirkabel
         @JavascriptInterface public void gameMode(String pkg, boolean on) {
             if (shzState() != 2 || pkg == null || !PKG_OK.matcher(pkg).matches()) return;
             new Thread(() -> {
@@ -878,7 +901,7 @@ public class MainActivity extends Activity {
 
         long[] lastCpu = null;
 
-        // Beban CPU dari /proc/stat (butuh Shizuku di Android 8+). -1 = tidak tersedia, -2 = sampel pertama
+        // Beban CPU dari /proc/stat (butuh ADB nirkabel di Android 8+). -1 = tidak tersedia, -2 = sampel pertama
         @JavascriptInterface public void cpu() {
             new Thread(() -> {
                 int pct = -1;
@@ -1854,7 +1877,7 @@ public class MainActivity extends Activity {
                 m = java.util.regex.Pattern.compile("\\bu\\d+\\s+([A-Za-z0-9_.]+)/").matcher(r.out);
                 if (m.find()) return m.group(1);
             }
-            return null; // tidak bisa mendeteksi (tanpa Shizuku dan tanpa Akses Penggunaan)
+            return null; // tidak bisa mendeteksi (tanpa ADB nirkabel dan tanpa Akses Penggunaan)
         }
 
         static final java.util.regex.Pattern SYS_OK = java.util.regex.Pattern.compile(
@@ -1994,7 +2017,7 @@ public class MainActivity extends Activity {
         static String og(java.util.Map<String, String> o, String k, String d) { String v = o.get(k); return v == null ? d : v; }
 
         void restoreSession(ContentResolver cr, NotificationManager nm, boolean full, final java.util.Map<String, String> o) {
-            // Jangan Ganggu paling dulu (dan dipastikan benar-benar berlaku), sebelum langkah lambat seperti DNS lewat Shizuku
+            // Jangan Ganggu paling dulu (dan dipastikan benar-benar berlaku), sebelum langkah lambat seperti DNS lewat ADB nirkabel
             try {
                 int dt = dndTarget(o, full);
                 if (dt > 0 && nm != null && nm.isNotificationPolicyAccessGranted()) setDndVerified(nm, dt);
@@ -2879,7 +2902,7 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 final boolean ok = setDns(host);
                 h.post(() -> {
-                    if (!ok) toast("Tuner DNS butuh Shizuku atau izin WRITE_SECURE_SETTINGS");
+                    if (!ok) toast("Tuner DNS butuh ADB nirkabel atau izin WRITE_SECURE_SETTINGS");
                     refreshTiles();
                 });
             }).start();
@@ -2973,7 +2996,7 @@ public class MainActivity extends Activity {
                 try { ok = Settings.Secure.putInt(getContentResolver(), "long_press_timeout", to); } catch (Throwable e) { }
                 if (!ok && Shell.ready()) ok = Shell.run("settings put secure long_press_timeout " + to).rc == 0;
                 final boolean f = ok;
-                h.post(() -> { if (!f) toast("Respons Sentuh butuh Shizuku atau izin WRITE_SECURE_SETTINGS"); refreshTiles(); });
+                h.post(() -> { if (!f) toast("Respons Sentuh butuh ADB nirkabel atau izin WRITE_SECURE_SETTINGS"); refreshTiles(); });
             }).start();
         }
 
@@ -2989,7 +3012,7 @@ public class MainActivity extends Activity {
                 }
                 if (!ok && Shell.ready()) ok = Shell.run("settings put system show_touches " + to).rc == 0;
                 final boolean f = ok;
-                h.post(() -> { if (!f) toast("Tampilan Ketukan butuh Shizuku atau izin Ubah Setelan"); refreshTiles(); });
+                h.post(() -> { if (!f) toast("Tampilan Ketukan butuh ADB nirkabel atau izin Ubah Setelan"); refreshTiles(); });
             }).start();
         }
 
@@ -3135,7 +3158,7 @@ public class MainActivity extends Activity {
         wipeDir(c.getCacheDir());
         wipeDir(c.getExternalCacheDir());
         if (Shell.ready()) {
-            // Shizuku: buang cache semua aplikasi dan sisa file sementara
+            // ADB nirkabel: buang cache semua aplikasi dan sisa file sementara
             try { Shell.run("pm trim-caches 999G"); } catch (Throwable e) { }
             try { Shell.run("rm -rf /sdcard/Android/data/*/cache/* 2>/dev/null; rm -rf /data/local/tmp/*.tmp 2>/dev/null"); } catch (Throwable e) { }
         }
@@ -3154,7 +3177,7 @@ public class MainActivity extends Activity {
     }
 
     void shot() {
-            if (!Shell.ready()) { toast("Tangkapan layar butuh Shizuku atau ADB nirkabel"); return; }
+            if (!Shell.ready()) { toast("Tangkapan layar butuh ADB nirkabel"); return; }
             graceUntil = System.currentTimeMillis() + 12000; miss = 0;
             hidePanel();
             setOverlayVisible(false);
@@ -3285,7 +3308,7 @@ public class MainActivity extends Activity {
                 monTick = 0;
                 h.removeCallbacks(monR);
                 h.post(monR);
-                if ((monMask & (M_GPU | M_FPS)) != 0 && !Shell.ready()) toast("GPU dan FPS butuh Shizuku atau ADB nirkabel yang tersambung (tekan tombol status izin di Lobi)");
+                if ((monMask & (M_GPU | M_FPS)) != 0 && !Shell.ready()) toast("GPU dan FPS butuh ADB nirkabel yang tersambung (tekan tombol status izin di Lobi)");
             } catch (Throwable e) { removeMon(); monOn = false; toast("Gagal menampilkan monitor"); }
         }
 
@@ -3331,7 +3354,7 @@ public class MainActivity extends Activity {
             }
         };
 
-        // FPS game: dibaca dari SurfaceFlinger lewat Shizuku. Tanpa Shizuku tampil "—".
+        // FPS game: dibaca dari SurfaceFlinger lewat ADB nirkabel. Tanpa itu tampil "—".
         int fpsMiss = 0;
 
         final int[] fpsHist = new int[3];
@@ -3562,7 +3585,7 @@ public class MainActivity extends Activity {
         }
 
         // Diagnosa GPU/FPS: dijalankan sekali bila nilainya masih kosong. Laporan disalin ke clipboard
-        // dan (bila Shizuku aktif) disimpan di Download/DragonRiff-diag.txt
+        // dan (bila ADB nirkabel tersambung) disimpan di Download/DragonRiff-diag.txt
         void runDiag() {
             final String gp = pkg == null ? "" : pkg;
             new Thread(() -> {
@@ -3574,7 +3597,7 @@ public class MainActivity extends Activity {
                 sb.append("Perangkat: ").append(Build.MANUFACTURER).append(" ").append(Build.MODEL)
                     .append(" | board ").append(Build.BOARD).append(" | hw ").append(Build.HARDWARE)
                     .append(" | Android ").append(Build.VERSION.RELEASE).append(" (SDK ").append(Build.VERSION.SDK_INT).append(")\n");
-                sb.append("Game: ").append(gp.isEmpty() ? "(kosong)" : gp).append(" | Shizuku siap: ").append(sh).append("\n");
+                sb.append("Game: ").append(gp.isEmpty() ? "(kosong)" : gp).append(" | ADB nirkabel siap: ").append(sh).append("\n");
                 sb.append("sGpu=").append(sGpu).append(" sFps=").append(sFps).append(" gpuPath=").append(gpuPath)
                     .append(" fpsLayer=").append(fpsLayer).append(" fpsMiss=").append(fpsMiss).append("\n");
                 if (sh) {
@@ -3626,7 +3649,7 @@ public class MainActivity extends Activity {
                         sb.append(Shell.run("ls /sys/class/devfreq /sys/class/kgsl /sys/kernel/ged/hal /sys/kernel/gpu 2>&1 | head -n 40").out.trim()).append("\n");
                     } catch (Throwable e) { sb.append("galat: ").append(e).append("\n"); }
                 } else {
-                    sb.append("\nShizuku tidak aktif/diizinkan, jadi GPU dan FPS memang tidak bisa dibaca.\n");
+                    sb.append("\nADB nirkabel belum tersambung, jadi GPU dan FPS memang tidak bisa dibaca.\n");
                 }
                 final String rep = sb.toString();
                 boolean saved = false;
@@ -3947,7 +3970,7 @@ public class MainActivity extends Activity {
                     }
                     sw(c, 236, cy - 11, (monMask & id) != 0);
                 }
-                String hint = Shell.ready() ? "FPS dan GPU dibaca lewat izin shell (Shizuku/ADB nirkabel)" : "FPS dan GPU butuh Shizuku atau ADB nirkabel";
+                String hint = Shell.ready() ? "FPS dan GPU dibaca lewat izin shell (ADB nirkabel)" : "FPS dan GPU butuh ADB nirkabel";
                 txt(c, hint, MW / 2f, MH - 8, 9, 0x77FFFFFF, false, Paint.Align.CENTER);
             }
 
@@ -4447,7 +4470,7 @@ public class MainActivity extends Activity {
                 T[BR].set(bl, bl ? "Terkunci" : "Otomatis");
                 boolean fast = lpNow() <= 300;
                 T[TOUCH].set(fast, fast ? "Cepat" : "Normal");
-                T[SHOT].set(false, Shell.ready() ? "" : "Butuh Shizuku/ADB");
+                T[SHOT].set(false, Shell.ready() ? "" : "Butuh ADB nirkabel");
                 boolean tp = Settings.System.getInt(getContentResolver(), "show_touches", 0) == 1;
                 T[TAPS].set(tp, tp ? "ON" : "OFF");
                 T[EXIT].set(false, "");

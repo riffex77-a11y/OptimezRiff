@@ -1,3 +1,10 @@
+# DragonRiff v2.18.2
+
+## Baru di 2.18.2 (tanpa Shizuku, izin notifikasi saat aktivasi)
+- **Shizuku dihapus**: pustaka, provider di manifest, tombol "Pakai Shizuku", dan semua jalur kodenya dibuang. Izin shell kini hanya lewat **ADB nirkabel** bawaan (Android 11+). Semua teks "butuh Shizuku" diganti "butuh ADB nirkabel".
+- **Izin notifikasi saat pertama dibuka**: pada aktivasi pertama aplikasi langsung meminta izin notifikasi, lalu membuka sheet ADB nirkabel supaya pairing bisa langsung dimulai. Notifikasi dibutuhkan karena kode pairing 6 angka dibalas lewat notifikasi. Bila ditolak permanen, aplikasi membuka setelan notifikasi. Izin ini juga muncul sebagai baris pertama di layar Pengaturan awal.
+- Versi build: versionName 2.18.2, versionCode 49.
+
 # DragonRiff v2.18.1
 
 ## Baru di 2.18.1 (perbaikan ADB nirkabel)
@@ -331,16 +338,16 @@ Game lobby dan monitor performa untuk Android.
 - Getaran halus saat OPTIMEZ ditekan dan selesai.
 
 ## Sebelumnya di 1.5.0
-- Integrasi **Shizuku**: satu izin untuk semuanya. Setelah Shizuku aktif dan DragonRiff diizinkan, semua izin (Jangan Ganggu, ubah setelan, DNS) diberikan otomatis.
+- Integrasi **ADB nirkabel**: satu izin untuk semuanya. Setelah tersambung, semua izin (Jangan Ganggu, ubah setelan, DNS) diberikan otomatis.
 - Tombol **OPTIMEZ** di Lobi, tanpa pengaturan: hapus sampah/cache semua aplikasi, tutup aplikasi latar, skala animasi 0, buffer log 64K. Tombol **Kembalikan Normal** memulihkan nilai asli.
 - Per game: **OPTIMEZ Otomatis** (jalan sebelum game dibuka) dan **Mode Game Performa** (Android 12+).
 
-## Tanpa Shizuku
-Hapus sampah (cache aplikasi sendiri dan trik sistem Android 8+) dan tutup aplikasi latar tetap jalan. Animasi, log, dan Mode Game butuh Shizuku.
+## Tanpa ADB nirkabel
+Hapus sampah (cache aplikasi sendiri dan trik sistem Android 8+) dan tutup aplikasi latar tetap jalan. Animasi, log, dan Mode Game butuh ADB nirkabel.
 
 ## Build
 Unggah **seluruh isi zip dengan struktur foldernya** ke repo GitHub (jangan diratakan), lalu tab Actions > Build DragonRiff APK > Run workflow > unduh APK dari Artifacts.
-Build memerlukan internet untuk mengunduh library Shizuku (dev.rikka.shizuku:api dan provider 13.1.5).
+Build memerlukan internet untuk mengunduh library ADB nirkabel (libadb-android, sun-security-android, Conscrypt).
 
 ### Tanda tangan tetap (agar update bisa menimpa versi lama, tanpa hapus data)
 1. Jalankan `./buat-keystore.sh` sekali di PC atau Termux (butuh JDK/keytool). Skrip membuat `optimezriff.jks` dan `keystore-rahasia.txt`.
