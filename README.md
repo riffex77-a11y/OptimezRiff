@@ -1,5 +1,11 @@
 # DragonRiff (perubahan terbaru)
 
+## 2.20.7
+- **Panel Game Space (gaya ROG tetap)**: teks tile sedikit lebih besar dan terbaca (judul 11 dp, keterangan 10 dp, otomatis mengecil bila kepanjangan). Tile yang butuh izin atau ADB kini menampilkan keterangan kuning ("Izinkan" / "Butuh ADB") alih-alih tampil seolah aktif. Tile Boost menampilkan RAM yang dibebaskan pada boost terakhir. Gradien tile dipakai ulang agar tidak membuat objek baru tiap digambar.
+
+## 2.20.6
+- **Boost Cepat di Game Space lebih mendalam**: tutup proses latar (`am kill-all`), hapus cache eksternal semua aplikasi kecuali game yang sedang dimainkan, thumbnail, file sementara, buffer log, lalu `pm trim-caches` untuk cache internal semua aplikasi (batas waktu 25 detik lebih longgar, 30 dtk). Hasil menampilkan RAM, MB sampah, dan jumlah proses yang ditutup. Tanpa ADB nirkabel hanya cache aplikasi ini dan pembersihan sistem biasa.
+
 ## 2.20.5
 - **FPS**: pembacaan FPS tidak lagi dilewati saat jalur ADB dipakai pembaca lain (CPU, aplikasi depan); kini menunggu giliran sampai 4 detik. Cadangan TimeStats dihapus karena angkanya ~4x lipat di perangkat uji.
 - **Debugging nirkabel mati sendiri**: aplikasi memantau setelan `adb_wifi_enabled` dan menyambung ulang otomatis begitu Anda menyalakannya lagi. Notifikasi "masukkan kode" yang tertinggal dihapus tiap kali sambungan berhasil.

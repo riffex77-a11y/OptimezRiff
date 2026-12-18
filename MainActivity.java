@@ -2904,7 +2904,12 @@ public class MainActivity extends Activity {
                 tp.setTextAlign(Paint.Align.CENTER);
             }
 
-            void set(boolean o, String s) { on = o; sub = s == null ? "" : s; invalidate(); }
+            boolean need = false;   // izin/ADB belum ada: keterangan tampil kuning
+            Shader gSh; float gH = -1; boolean gOn, gEx; int gAc;
+
+            void set(boolean o, String s) { set(o, s, false); }
+
+            void set(boolean o, String s, boolean n) { on = o; sub = s == null ? "" : s; need = n; invalidate(); }
 
             @Override public void setPressed(boolean pr) { super.setPressed(pr); setAlpha(pr ? 0.8f : 1f); setScaleX(pr ? 0.95f : 1f); setScaleY(pr ? 0.95f : 1f); }
 
@@ -2917,9 +2922,14 @@ public class MainActivity extends Activity {
                 boolean ex = id == EXIT;
                 int edge = ex ? 0xFFFF4D5E : accent;
                 bg.setStyle(Paint.Style.FILL);
-                bg.setShader(new LinearGradient(0, 0, 0, hh,
-                    on ? al(accent, 0x70) : (ex ? 0xFF2A161B : 0xFF22222B),
-                    on ? al(accent, 0x1C) : (ex ? 0xFF170D10 : 0xFF14141A), Shader.TileMode.CLAMP));
+                // gradien dipakai ulang: tidak dibuat baru tiap gambar (mengurangi sampah memori saat game berjalan)
+                if (gSh == null || gH != hh || gOn != on || gEx != ex || gAc != accent) {
+                    gSh = new LinearGradient(0, 0, 0, hh,
+                        on ? al(accent, 0x70) : (ex ? 0xFF2A161B : 0xFF22222B),
+                        on ? al(accent, 0x1C) : (ex ? 0xFF170D10 : 0xFF14141A), Shader.TileMode.CLAMP);
+                    gH = hh; gOn = on; gEx = ex; gAc = accent;
+                }
+                bg.setShader(gSh);
                 c.drawPath(path, bg);
                 bg.setShader(null);
                 bg.setStyle(Paint.Style.STROKE);
@@ -2942,14 +2952,16 @@ public class MainActivity extends Activity {
 
                 icon(c, id, w / 2f, hh * 0.30f, dn * 22, ex ? 0xFFFF8A94 : (on ? 0xFFFFFFFF : 0xFFC9CEDB));
 
-                float ts = dn * 10.5f;
+                float ts = dn * 11f;
                 tp.setTextSize(ts);
                 while (tp.measureText(LABELS[id]) > w - dn * 8 && ts > dn * 7) { ts -= dn * 0.5f; tp.setTextSize(ts); }
                 tp.setColor(0xFFE8EAF2);
                 c.drawText(LABELS[id], w / 2f, hh * 0.68f, tp);
                 if (!sub.isEmpty()) {
-                    tp.setTextSize(dn * 9f);
-                    tp.setColor(on ? accent : 0xFF8A93AB);
+                    float ss = dn * 10f;
+                    tp.setTextSize(ss);
+                    while (tp.measureText(sub) > w - dn * 6 && ss > dn * 6.5f) { ss -= dn * 0.5f; tp.setTextSize(ss); }
+                    tp.setColor(need ? 0xFFFFB02E : (on ? accent : 0xFF9AA3BA));
                     c.drawText(sub, w / 2f, hh * 0.89f, tp);
                 }
             }
@@ -3279,7 +3291,7 @@ public class MainActivity extends Activity {
         void boost() {
             if (boosting) return;
             boosting = true;
-            graceUntil = System.currentTimeMillis() + 20000; miss = 0;
+            graceUntil = System.currentTimeMillis() + 45000; miss = 0;
             hidePanel();
             setOverlayVisible(false);
             showRing();
@@ -3391,26 +3403,81 @@ public class MainActivity extends Activity {
             }
         }
 
+        // Boost Cepat (pembersihan mendalam). Game yang sedang dimainkan dikecualikan dari penghapusan cache eksternalnya
+        // supaya aset/shader-nya tidak diunduh ulang.
+        String lastBoost = "";   // hasil Boost Cepat terakhir, tampil di bawah tile
+
+        long freeNow() {
+            try { return new StatFs(Environment.getDataDirectory().getPath()).getAvailableBytes(); } catch (Throwable e) { return 0; }
+        }
+
+        static long tagL(String out, String tag) {
+            int i = out == null ? -1 : out.indexOf(tag);
+            if (i < 0) return 0;
+            i += tag.length();
+            int j = i;
+            while (j < out.length() && Character.isDigit(out.charAt(j))) j++;
+            try { return Long.parseLong(out.substring(i, j)); } catch (Exception e) { return 0; }
+        }
+
+        // Tanpa ADB nirkabel (Android 8+): meminta ruang besar supaya sistem membuang cache semua aplikasi
+        void trimSys() {
+            if (Build.VERSION.SDK_INT < 26) return;
+            File f = new File(getCacheDir(), "trim.tmp");
+            try {
+                StorageManager sm = (StorageManager) getSystemService(Context.STORAGE_SERVICE);
+                long can = sm.getAllocatableBytes(StorageManager.UUID_DEFAULT);
+                if (can - freeNow() < (16L << 20)) return;
+                try (FileOutputStream o = new FileOutputStream(f)) { sm.allocateBytes(o.getFD(), can - (8L << 20)); }
+            } catch (Throwable e) { }
+            finally { f.delete(); }
+        }
+
         String boostRun() {
         Context c = getApplicationContext();
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(mi);
-        long before = mi.availMem;
+        long before = mi.availMem, stBefore = freeNow();
+        // 1) tutup semua proses aplikasi pengguna di latar (kecuali game dan aplikasi ini)
         for (ApplicationInfo a : c.getPackageManager().getInstalledApplications(0)) {
             if ((a.flags & ApplicationInfo.FLAG_SYSTEM) != 0 || a.packageName.equals(c.getPackageName())) continue;
             if (pkg != null && a.packageName.equals(pkg)) continue; // jangan ganggu game yang sedang dimainkan
             am.killBackgroundProcesses(a.packageName);
         }
+        // 2) cache aplikasi ini
         wipeDir(c.getCacheDir());
         wipeDir(c.getExternalCacheDir());
-        if (Shell.ready()) {
-            // ADB nirkabel: buang cache semua aplikasi dan sisa file sementara
-            try { Shell.runT("pm trim-caches 999G; rm -f /data/local/tmp/*.tmp", 6000); } catch (Throwable e) { }
+        long procGone = 0;
+        boolean adb = Shell.ready();
+        if (adb) {
+            // 3) lewat ADB nirkabel, satu skrip: proses latar tersisa, cache eksternal semua aplikasi (kecuali game),
+            //    thumbnail, sisa file sementara, buffer log, lalu cache internal semua aplikasi
+            String keep = pkg != null && MainActivity.PKG_OK.matcher(pkg).matches() ? pkg : "";
+            String ps = "ps -A -o NAME 2>/dev/null | grep -c '\\.'";
+            String cmd = "echo \"__P0:$(" + ps + ")\"; am kill-all; echo \"__P1:$(" + ps + ")\"; "
+                + "for d in /sdcard/Android/data/*/cache /sdcard/Android/media/*/cache; do case \"$d\" in */" + keep + "/cache) ;; *) rm -rf \"$d\"/* 2>/dev/null;; esac; done; "
+                + "rm -rf /sdcard/.thumbnails/* /sdcard/DCIM/.thumbnails/* 2>/dev/null; "
+                + "rm -f /data/local/tmp/*.tmp 2>/dev/null; logcat -b all -c 2>/dev/null; "
+                + "pm trim-caches 999G";
+            Shell.HOLD.incrementAndGet();   // jeda pembacaan latar (CPU, FPS) selama pembersihan
+            try {
+                Shell.R r = Shell.runT(cmd, 30000);
+                procGone = Math.max(0, tagL(r.out, "__P0:") - tagL(r.out, "__P1:"));
+            } catch (Throwable e) { }
+            finally { Shell.HOLD.decrementAndGet(); }
+        } else {
+            trimSys();
         }
         try { Thread.sleep(700); } catch (InterruptedException e) { }
         am.getMemoryInfo(mi);
-        return "RAM +" + Math.max(0, (mi.availMem - before) >> 20) + " MB" + (Shell.ready() ? " · cache bersih" : "");
+        long ram = Math.max(0, (mi.availMem - before) >> 20), st = Math.max(0, (freeNow() - stBefore) >> 20);
+        lastBoost = "+" + ram + " MB";
+        StringBuilder sb = new StringBuilder("RAM +").append(ram).append(" MB");
+        if (st > 0) sb.append(" \u00B7 ").append(st).append(" MB sampah");
+        if (procGone > 0) sb.append(" \u00B7 ").append(procGone).append(" proses");
+        if (!adb) sb.append(" \u00B7 tanpa ADB");
+        return sb.toString();
     }
 
     void wipeDir(File d) {
@@ -4696,23 +4763,32 @@ public class MainActivity extends Activity {
             if (!panelOn || T[HZ] == null) return;
             try {
                 String hm = hzMode();
-                T[HZ].set(hm.equals("max"), hm.equals("max") ? Math.round(maxHz()) + "Hz" : hm.equals("60") ? "60Hz" : "Auto");
+                boolean wr = canWrite(), adb = Shell.ready();
+                boolean sec = adb || checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == PackageManager.PERMISSION_GRANTED;
+                if (wr) T[HZ].set(hm.equals("max"), hm.equals("max") ? Math.round(maxHz()) + "Hz" : hm.equals("60") ? "60Hz" : "Auto");
+                else T[HZ].set(false, "Izinkan", true);
                 T[MON].set(monOn, monOn ? "ON" : "OFF");
                 int di = dnsIdx();
-                T[DNS].set(di >= 0, di >= 0 ? DNS_N[di] : "Otomatis");
+                if (sec) T[DNS].set(di >= 0, di >= 0 ? DNS_N[di] : "Otomatis");
+                else T[DNS].set(false, "Butuh ADB", true);
                 T[XH].set(crossStyle > 0, XH_N[crossStyle]);
-                T[BOOST].set(false, "");
-                T[ROT].set(rotLocked(), rotLocked() ? "Terkunci" : "Otomatis");
+                T[BOOST].set(false, lastBoost);
+                if (wr) T[ROT].set(rotLocked(), rotLocked() ? "Terkunci" : "Otomatis");
+                else T[ROT].set(false, "Izinkan", true);
                 NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
                 boolean d = nm.isNotificationPolicyAccessGranted() && dndOn(nm);
-                T[DND].set(d, d ? "Aktif" : "Mati");
+                if (nm.isNotificationPolicyAccessGranted()) T[DND].set(d, d ? "Aktif" : "Mati");
+                else T[DND].set(false, "Izinkan", true);
                 boolean bl = brLocked();
-                T[BR].set(bl, bl ? "Terkunci" : "Otomatis");
+                if (wr) T[BR].set(bl, bl ? "Terkunci" : "Otomatis");
+                else T[BR].set(false, "Izinkan", true);
                 boolean fast = lpNow() <= 300;
-                T[TOUCH].set(fast, fast ? "Cepat" : "Normal");
-                T[SHOT].set(false, Shell.ready() ? "" : "Butuh ADB nirkabel");
+                if (sec) T[TOUCH].set(fast, fast ? "Cepat" : "Normal");
+                else T[TOUCH].set(false, "Butuh ADB", true);
+                T[SHOT].set(false, adb ? "" : "Butuh ADB", !adb);
                 boolean tp = Settings.System.getInt(getContentResolver(), "show_touches", 0) == 1;
-                T[TAPS].set(tp, tp ? "ON" : "OFF");
+                if (wr || adb) T[TAPS].set(tp, tp ? "ON" : "OFF");
+                else T[TAPS].set(false, "Izinkan", true);
                 T[EXIT].set(false, "");
                 boolean x = prefs.getBoolean("x", false);
                 if (console != null) console.invalidate();
