@@ -5,6 +5,8 @@
 - **Dihapus**: Pangkat Gamer, Pencapaian (termasuk toast Ping Emas), dan bagian Perawatan (Bersih Mendalam, termasuk fungsi native-nya). Data cadangan lama tetap bisa dipulihkan.
 - **Game-Labs dirampingkan**: sakelar **Monitor Sesi**, **Pemantau Latensi** (grafik ping), dan **Layar Selalu Menyala** dihapus, begitu juga kartu **Baterai & Suhu**. **Getaran Halus** kini selalu aktif tanpa sakelar. Layar tetap menyala selama MODE X aktif. Setelan lama dari fitur-fitur ini dibersihkan otomatis dari data tersimpan.
 - **Sisa buffer log 64K dibersihkan**: perintah pengubah ukuran buffer log, pengecekan dan pemulihan ukuran aslinya saat Normal atau Mode X dimatikan, serta teks UI yang menyebutnya dihapus. OPTIMEZ memang sudah tidak mengubah buffer log sejak 2.20.10.
+- **OPTIMEZ tidak diulang bila masih segar**: selain Mode X, game yang dibuka dalam 5 menit setelah OPTIMEZ terakhir selesai langsung dibuka tanpa OPTIMEZ dan tutup proses latar ulang. Tombol Normal membuat OPTIMEZ dianggap tidak segar lagi, jadi pengaturannya diterapkan ulang bila perlu.
+- **Cadangan lewat file**: **Simpan ke File** dan **Pulihkan dari File** memakai pemilih file Android (tanpa izin penyimpanan tambahan), menggantikan salin dan tempel clipboard. Format cadangan tidak berubah, jadi cadangan lama yang disimpan ke file teks tetap bisa dipulihkan.
 - **MODE X tidak lagi OPTIMEZ dobel**: OPTIMEZ berjalan sekali saat MODE X dinyalakan. Selama MODE X aktif dan OPTIMEZ-nya sudah selesai, membuka game dari Lobi langsung masuk tanpa OPTIMEZ atau tutup proses latar ulang. Bila game dibuka saat OPTIMEZ Mode X masih berjalan, game menunggu lalu terbuka otomatis begitu selesai. Mematikan MODE X mengosongkan status ini.
 
 ## 2.20.10

@@ -25,8 +25,6 @@ import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.os.PowerManager;
 import android.os.BatteryManager;
 import android.provider.Settings;
@@ -556,6 +554,42 @@ public class MainActivity extends Activity {
             out[i] = (short) (o[i] * g * 0.82f * 32767);
         }
         return out;
+    }
+
+    static final int REQ_BK_SAVE = 4101, REQ_BK_LOAD = 4102;
+    String bkPending;
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_BK_SAVE && req != REQ_BK_LOAD) return;
+        final String pend = bkPending;
+        bkPending = null;
+        if (res != RESULT_OK || data == null || data.getData() == null) { js("onBackup({\"cancel\":1})"); return; }
+        final Uri u = data.getData();
+        new Thread(() -> {
+            try {
+                if (req == REQ_BK_SAVE) {
+                    if (pend == null) throw new Exception("kosong");
+                    try (java.io.OutputStream o = getContentResolver().openOutputStream(u, "wt")) {
+                        o.write(pend.getBytes("UTF-8"));
+                    }
+                    js("onBackup({\"ok\":1})");
+                } else {
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                    byte[] b = new byte[8192];
+                    int n;
+                    long tot = 0;
+                    try (InputStream in = getContentResolver().openInputStream(u)) {
+                        while ((n = in.read(b)) > 0) {
+                            tot += n;
+                            if (tot > 2000000) throw new Exception("terlalu besar");
+                            bo.write(b, 0, n);
+                        }
+                    }
+                    js("onBackup({\"ok\":1,\"data\":" + JSONObject.quote(bo.toString("UTF-8")) + "})");
+                }
+            } catch (Throwable e) { js("onBackup({\"err\":1})"); }
+        }).start();
     }
 
     // U+2028/U+2029 (mis. di nama aplikasi) memutus literal string JS di WebView lama, jadi di-escape
@@ -1280,25 +1314,29 @@ public class MainActivity extends Activity {
             }).start();
         }
 
-        @JavascriptInterface public void copy(String text) {
+        // ===== Cadangan lewat file (pemilih file sistem, tanpa izin penyimpanan) =====
+        @JavascriptInterface public void backupSave(String json) {
+            bkPending = json;
             runOnUiThread(() -> {
                 try {
-                    ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                    cm.setPrimaryClip(ClipData.newPlainText("DragonRiff", text));
-                } catch (Exception e) { }
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("application/json");
+                    i.putExtra(Intent.EXTRA_TITLE, "DragonRiff-cadangan.json");
+                    startActivityForResult(i, REQ_BK_SAVE);
+                } catch (Throwable e) { bkPending = null; js("onBackup({\"err\":1})"); }
             });
         }
 
-        @JavascriptInterface public String paste() {
-            try {
-                ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                ClipData d = cm.getPrimaryClip();
-                if (d != null && d.getItemCount() > 0) {
-                    CharSequence c = d.getItemAt(0).coerceToText(MainActivity.this);
-                    return c == null ? "" : c.toString();
-                }
-            } catch (Exception e) { }
-            return "";
+        @JavascriptInterface public void backupLoad() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    startActivityForResult(i, REQ_BK_LOAD);
+                } catch (Throwable e) { js("onBackup({\"err\":1})"); }
+            });
         }
 
         @JavascriptInterface public boolean hasDnd() {
