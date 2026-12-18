@@ -666,6 +666,13 @@ public class MainActivity extends Activity {
             return "data:image/webp;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
         }
 
+        // Intro tombol Main: paksa landscape saat video, kembali bebas setelahnya
+        @JavascriptInterface public void orient(boolean land) {
+            runOnUiThread(() -> setRequestedOrientation(land
+                ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED));
+        }
+
         @JavascriptInterface public boolean launch(String pkg) {
             if (pkg == null || !PKG_OK.matcher(pkg).matches()) return false;
             Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
