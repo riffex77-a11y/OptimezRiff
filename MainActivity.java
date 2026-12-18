@@ -1103,21 +1103,6 @@ public class MainActivity extends Activity {
             }).start();
         }
 
-        // Pembersihan cache sistem penuh: lambat, jadi terpisah dari OPTIMEZ dan Mode X
-        @JavascriptInterface public void deepClean() {
-            new Thread(() -> {
-                JSONObject o = new JSONObject();
-                try {
-                    long before = freeBytes();
-                    if (shzState() == 2) Shell.runT("pm trim-caches 999G", 25000);
-                    else trimSystemCache();
-                    try { Thread.sleep(500); } catch (InterruptedException e) { }
-                    o.put("mb", Math.max(0, freeBytes() - before) / 1048576);
-                } catch (Exception e) { try { o.put("err", 1); } catch (Exception x) { } }
-                js("onDeep(" + o + ")");
-            }).start();
-        }
-
         @JavascriptInterface public void normal(String cfg) {
             new Thread(() -> {
                 try {

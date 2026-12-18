@@ -1,9 +1,13 @@
 # DragonRiff (perubahan terbaru)
 
+## 2.20.11
+- **Aura Sync**: mode **Suhu (Otomatis)** dihapus. Mode pertama kini **Aksen**: garis cahaya mengalir dengan warna tema aksen yang dipilih (tidak lagi berubah cyan, kuning, merah menurut suhu atau RAM). Pilihan Kecepatan kini berlaku juga untuk Aksen. Pengguna lama otomatis pindah ke Aksen.
+- **Dihapus**: Pangkat Gamer, Pencapaian (termasuk toast Ping Emas), dan bagian Perawatan (Bersih Mendalam, termasuk fungsi native-nya). Data cadangan lama tetap bisa dipulihkan.
+- **MODE X tidak lagi OPTIMEZ dobel**: OPTIMEZ berjalan sekali saat MODE X dinyalakan. Selama MODE X aktif dan OPTIMEZ-nya sudah selesai, membuka game dari Lobi langsung masuk tanpa OPTIMEZ atau tutup proses latar ulang. Bila game dibuka saat OPTIMEZ Mode X masih berjalan, game menunggu lalu terbuka otomatis begitu selesai. Mematikan MODE X mengosongkan status ini.
+
 ## 2.20.10
 - **Dihapus**: Skor Perangkat, Statistik Bermain (jam main 7 hari, total sesi, rata-rata, game favorit), kartu Sesi Terakhir, Riwayat Sesi, Riwayat OPTIMEZ, Peringatan Suhu (di aplikasi dan di Game Space), "Perkecil Buffer Log" (OPTIMEZ tidak lagi mengubah buffer log), dan Sesi ADB Singkat.
 - **Boost Cepat di Game Space** tidak lagi menampilkan hasil boost terakhir di bawah tile.
-- Pencapaian dan Pangkat Gamer tetap berjalan; jumlah sesi dan OPTIMEZ masih dicatat di latar untuk keperluan itu.
 
 - **Pembersihan cache sistem lebih aman**: sisa ruang kosong sementara dinaikkan dari 8 MB ke 64 MB agar aplikasi lain tidak gagal menulis saat pembersihan.
 - **Daftar aplikasi lebih ringan**: ikon dikirim sebagai WebP (jauh lebih kecil dari PNG) dan di-cache per paket.
