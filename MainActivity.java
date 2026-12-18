@@ -133,6 +133,13 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setAllowFileAccessFromFileURLs(false);
         s.setAllowUniversalAccessFromFileURLs(false);
+        // Poster video bawaan WebView = ikon play abu-abu; ganti dengan bitmap transparan
+        web.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override public Bitmap getDefaultVideoPoster() {
+                return Bitmap.createBitmap(new int[]{0}, 1, 1, Bitmap.Config.ARGB_8888);
+            }
+            @Override public View getVideoLoadingProgressView() { return new View(MainActivity.this); }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 return !r.getUrl().toString().startsWith("file:///android_asset/");
@@ -176,7 +183,7 @@ public class MainActivity extends Activity {
         super.onPause();
         stopBoot();
         netWatch(false);
-        try { web.evaluateJavascript("if(window.svFlush)svFlush()", null); } catch (Throwable t) { }
+        try { web.evaluateJavascript("if(window.svFlush)svFlush();if(window.leaveHub)leaveHub()", null); } catch (Throwable t) { }
         web.onPause();
         web.pauseTimers();
     }
