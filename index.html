@@ -579,16 +579,16 @@ function doLaunch(g,skip){
  g.lt=Date.now();S.lastG=g.p;S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv()}
 
 // ===== TOMBOL MAIN: intro video -> halaman miring -> game =====
-let IG=null,IGstage=0,IGt=0;
+let IG=null,IGstage=0,IGt=0,IGerr=0;
 function launch(g,skip){if(skip||IG){if(!IG)doLaunch(g,skip);return}playIntro(g)}
 function playIntro(g){
  IG=g;IGstage=1;const v=$("introV"),box=$("intro");
  box.classList.remove("out");box.classList.add("on");
- v.onended=v.onerror=showHub;
+ IGerr=0;v.onended=showHub;v.onerror=()=>{IGerr=1;showHub()};
  try{v.currentTime=0}catch(e){}
  v.muted=false;
  let pr;try{pr=v.play()}catch(e){}
- if(pr&&pr.catch)pr.catch(()=>{v.muted=true;const q=v.play();if(q&&q.catch)q.catch(showHub)});
+ if(pr&&pr.catch)pr.catch(()=>{v.muted=true;const q=v.play();if(q&&q.catch)q.catch(()=>{IGerr=1;showHub()})});
  clearTimeout(IGt);IGt=setTimeout(showHub,((v.duration&&isFinite(v.duration)?v.duration:6.6)+2.5)*1000)}
 function ago(t){if(!t)return"Baru";const m=Math.round((Date.now()-t)/60000);if(m<1)return"Barusan";if(m<60)return m+" mnt";const h=Math.round(m/60);if(h<24)return h+" jam";return Math.round(h/24)+" hari"}
 function showHub(){
@@ -601,7 +601,7 @@ function showHub(){
  const pn=S.x?"MODE X":["Manual","Silent","Performa"][S.prof||0];$("hS3").textContent=pn;
  const p=effPf(g),fx=[["opz","OPTIMEZ"],["clean","Bersih RAM"],["gm","Game Mode"],["dnd","Jangan Ganggu"],["hz","Hz Maks"],["cap","Batas 60Hz"]];
  const on=fx.filter(f=>p[f[0]]);$("hFx").innerHTML="";
- (on.length?on:[["","Tanpa optimasi"]]).forEach(f=>{const e=document.createElement("span");if(!f[0])e.className="no";e.textContent=f[1];$("hFx").appendChild(e)});
+ (on.length?on:[["","Tanpa optimasi"]]).concat(IGerr?[["","Video intro tidak terbaca"]]:[]).forEach(f=>{const e=document.createElement("span");if(!f[0])e.className="no";e.textContent=f[1];$("hFx").appendChild(e)});
  $("hub").classList.add("on");
  $("intro").classList.add("out");setTimeout(()=>{if(IGstage===2)$("intro").classList.remove("on")},480)}
 function closeHub(){IGstage=0;IG=null;clearTimeout(IGt);const v=$("introV");try{v.pause()}catch(e){}$("hub").classList.remove("on");$("intro").classList.remove("on","out")}
