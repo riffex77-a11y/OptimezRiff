@@ -361,6 +361,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
    <svg class="arc a1" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.6"/></svg>
    <svg class="arc a2" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.6"/></svg>
    <button class="opz" id="opz"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span id="opt">OPTIMEZ</span></button></div>
+  <button class="btn s" id="deep" style="display:block;margin:10px auto 0;padding:8px 16px">Bersih Mendalam</button>
   <div class="lg" id="live">
    <div class="lm"><div class="lbl">CPU</div><div class="lvv grad"><span id="cv">—</span><small id="cu"></small></div><div class="mb"><i id="cr"></i></div></div>
    <div class="lm"><div class="lbl">RAM</div><div class="lvv grad" id="rv">–</div><div class="mb"><i id="rr"></i></div></div>
@@ -588,6 +589,8 @@ function runOpz(fast){if($("opz").disabled)return;FASTOPZ=fast===true;T0=Date.no
  const o=$("orb");$("opz").disabled=true;$("opt").textContent="MEMPROSES";o.classList.remove("done");o.classList.add("run");
  try{N.optimez(JSON.stringify({opJunk:true,opBg:true,opAnim:true,opLog:true,fast:FASTOPZ}))}catch(e){window.onOptimez({r:[],err:1})}}
 $("opz").onclick=()=>runOpz();
+$("deep").onclick=()=>{if($("deep").disabled)return;$("deep").disabled=true;$("deep").textContent="Membersihkan…";toast("Bersih mendalam berjalan, bisa 10–20 detik",3000);try{N.deepClean()}catch(e){window.onDeep({err:1})}};
+window.onDeep=o=>{$("deep").disabled=false;$("deep").textContent="Bersih Mendalam";toast(o.err?"Bersih mendalam gagal":"Bersih mendalam selesai · "+(o.mb||0)+" MB dibersihkan",3200)};
 window.onOptimez=o=>{const w=Math.max(0,(FASTOPZ?400:(PL?1200:2200))-(Date.now()-T0));setTimeout(()=>finishOpz(o),w)};
 function finishOpz(o){const ob=$("orb");ob.classList.remove("run");$("opz").disabled=false;
  const g=PL;PL=null;
@@ -597,7 +600,9 @@ function finishOpz(o){const ob=$("orb");ob.classList.remove("run");$("opz").disa
  S.opt=S.opt||{ap:{}};o.r.forEach(x=>{if(x.ok&&(x.k==="opAnim"||x.k==="opLog"))S.opt.ap[x.k]=true});S.opt.t=Date.now();S.opN=(S.opN||0)+1;S.opLog=(S.opLog||[]).concat({t:Date.now(),mb:Math.round(((o.ramA||0)-(o.ramB||0))/1048576)}).slice(-20);sv();
  const mb=Math.max(0,Math.round(((o.ramA||0)-(o.ramB||0))/1048576)),bad=o.r.filter(x=>!x.ok).map(x=>OPL[x.k]||x.k);
  opInfo();readStats();
- toast("Selesai · RAM bebas +"+mb+" MB"+(bad.length?" · belum berhasil: "+bad.join(", ")+" (butuh ADB nirkabel)":""),bad.length?4200:2400);
+ const jk=o.r.find(x=>x.k==="opJunk"),jm=jk&&jk.freed?jk.freed/1048576:0,js2=jm?" · sampah "+(jm<10?jm.toFixed(1):Math.round(jm))+" MB":"",tm=o.ms?" · "+(o.ms/1000).toFixed(1)+" dtk":"";
+ if(o.det)try{console.log("OPTIMEZ "+o.det)}catch(e){}
+ toast("Selesai · RAM bebas +"+mb+" MB"+js2+tm+(o.det?" ("+o.det+")":"")+(bad.length?" · belum berhasil: "+bad.join(", ")+" (butuh ADB nirkabel)":""),bad.length?5000:4200);
  if(g)setTimeout(()=>launch(g,true),500)}
 $("opn").onclick=()=>{tick();if(S.x){xToggle();return}
  $("opn").disabled=true;try{N.normal(JSON.stringify({opAnim:1,opLog:1}))}catch(e){window.onNormal({r:[]})}};
@@ -627,7 +632,7 @@ window.onShz=o=>{renderGs();const ok=o.r.filter(x=>x.ok).length;$("permAll").dis
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(renderShz,300)});
 $("copy").onclick=()=>{try{navigator.clipboard.writeText(S.id).then(()=>toast("ID disalin"),()=>toast(S.id))}catch(e){toast(S.id)}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)back()});addEventListener("focus",back);
-const MK={shz:()=>1,adb:()=>1,adbPaired:()=>false,adbGuide:()=>{},adbConnect:()=>{},adbOff:()=>{},hasNotif:()=>true,askNotif:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan",freed:192937984},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup",n:12},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5,"ma":820,"v":4120,"hl":2,"th":0}',hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
+const MK={deepClean:()=>{setTimeout(()=>window.onDeep({mb:0}),400)},shz:()=>1,adb:()=>1,adbPaired:()=>false,adbGuide:()=>{},adbConnect:()=>{},adbOff:()=>{},hasNotif:()=>true,askNotif:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan",freed:192937984},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup",n:12},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5,"ma":820,"v":4120,"hl":2,"th":0}',hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
 for(const k in MK)if(!N[k])N[k]=MK[k];
 function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  $("bp").innerHTML=(b.chg?"⚡":"")+(b.pct??"–")+"<small>%</small>";$("bbar").style.width=(b.pct||0)+"%";

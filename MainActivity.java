@@ -726,36 +726,62 @@ public class MainActivity extends Activity {
             finally { f.delete(); }
         }
 
-        JSONObject junk(boolean fast) throws Exception {
+        // ===== Skrip ADB digabung: satu perintah untuk seluruh OPTIMEZ =====
+        final String JUNK_CMD = "echo \"__J:$(du -sck /sdcard/Android/data/*/cache /sdcard/Android/media/*/cache 2>/dev/null | tail -n 1)\"; rm -rf /sdcard/Android/data/*/cache/* /sdcard/Android/media/*/cache/* 2>/dev/null";
+        final String PS_CNT = "ps -A -o NAME 2>/dev/null | grep -c '\\.'";
+        final String BG_CMD = "echo \"__P0:$(" + PS_CNT + ")\"; am kill-all; echo \"__P1:$(" + PS_CNT + ")\"";
+        final String LOG_CMD = "echo __L; logcat -G 64K; logcat -g";
+
+        long t0() { return android.os.SystemClock.elapsedRealtime(); }
+
+        long tagLong(String s, String tag) {
+            try {
+                int i = s == null ? -1 : s.indexOf(tag);
+                if (i < 0) return 0;
+                i += tag.length();
+                int e = i;
+                while (e < s.length() && Character.isDigit(s.charAt(e))) e++;
+                return e > i ? Long.parseLong(s.substring(i, e)) : 0;
+            } catch (Throwable t) { return 0; }
+        }
+
+        JSONObject junk(boolean fast, String batch) throws Exception {
+            long ts = t0();
             long before = freeBytes();
             long freed = wipe(getCacheDir()) + wipe(getExternalCacheDir());
             boolean sys = true;
             if (shzState() == 2) {
-                // satu perintah cepat: ukur lalu hapus cache eksternal SEMUA aplikasi (angka nyata, tidak bergantung trim sistem)
-                Shell.R r = Shell.runT("du -sck /sdcard/Android/data/*/cache /sdcard/Android/media/*/cache 2>/dev/null | tail -n 1; rm -rf /sdcard/Android/data/*/cache/* /sdcard/Android/media/*/cache/* 2>/dev/null", 5000);
-                try {
-                    String t = r.out == null ? "" : r.out.trim();
-                    int e = 0;
-                    while (e < t.length() && Character.isDigit(t.charAt(e))) e++;
-                    if (e > 0) freed += Long.parseLong(t.substring(0, e)) * 1024L;
-                } catch (Throwable x) { }
+                String out = batch != null ? batch : Shell.runT(JUNK_CMD, 5000).out;
+                freed += tagLong(out, "__J:") * 1024L;
             } else {
                 sys = trimSystemCache();
-                try { Thread.sleep(400); } catch (InterruptedException e) { }
+                try { Thread.sleep(fast ? 150 : 400); } catch (InterruptedException e) { }
                 freed = Math.max(freed, freeBytes() - before);
             }
             String d = freed > 1048576 ? (freed / 1048576) + " MB sampah dibersihkan" : (freed > 1024 ? (freed / 1024) + " KB sampah dibersihkan" : "Sudah bersih");
             if (!sys) d += " (cache aplikasi lain tidak terjangkau)";
             JSONObject o = st("opJunk", true, d);
             o.put("freed", freed);
+            o.put("ms", t0() - ts);
             return o;
         }
 
-        JSONObject bg(boolean fast) throws Exception {
-            int n = killBg();
-            if (shzState() == 2) Shell.runT("am kill-all", 3000);
-            JSONObject o = st("opBg", true, n + " aplikasi latar ditutup");
+        JSONObject bg(String batch) throws Exception {
+            long ts = t0();
+            int n;
+            String d;
+            if (shzState() == 2) {
+                String out = batch != null ? batch : Shell.runT(BG_CMD, 4000).out;
+                // jumlah proses aplikasi yang benar-benar hilang (sebelum dan sesudah), bukan jumlah aplikasi terpasang
+                n = (int) Math.max(0, tagLong(out, "__P0:") - tagLong(out, "__P1:"));
+                d = n + " proses latar ditutup";
+            } else {
+                n = killBg();
+                d = "Perintah tutup dikirim ke " + n + " aplikasi";
+            }
+            JSONObject o = st("opBg", true, d);
             o.put("n", n);
+            o.put("ms", t0() - ts);
             return o;
         }
 
@@ -770,13 +796,19 @@ public class MainActivity extends Activity {
             return Settings.Global.getFloat(getContentResolver(), k, -1f) == v;
         }
 
-        JSONObject anim() throws Exception {
+        String animCmd() {
+            return "settings put global " + ANIM[0] + " 0; settings put global " + ANIM[1] + " 0; settings put global " + ANIM[2] + " 0";
+        }
+
+        JSONObject anim(boolean batched) throws Exception {
+            long ts = t0();
             boolean ok = true;
             for (String k : ANIM) remember("a_" + k, Settings.Global.getFloat(getContentResolver(), k, 1f));
-            // satu perintah untuk ketiganya (sebelumnya tiga kali buka aliran ADB)
-            if (shzState() == 2) run("settings put global " + ANIM[0] + " 0; settings put global " + ANIM[1] + " 0; settings put global " + ANIM[2] + " 0");
+            if (!batched && shzState() == 2) run(animCmd());
             for (String k : ANIM) ok &= putAnim(k, 0f);
-            return st("opAnim", ok, ok ? "Animasi jendela, transisi, dan animator = 0x" : "Butuh ADB nirkabel agar animasi bisa dimatikan");
+            JSONObject o = st("opAnim", ok, ok ? "Animasi jendela, transisi, dan animator = 0x" : "Butuh ADB nirkabel agar animasi bisa dimatikan");
+            o.put("ms", t0() - ts);
+            return o;
         }
 
         boolean restoreAnim() {
@@ -795,36 +827,95 @@ public class MainActivity extends Activity {
             return o.contains("ring buffer is " + kb + " kib") || o.contains("ring buffer is " + kb + "kb");
         }
 
-        JSONObject logBuf() throws Exception {
-            String lo = run("logcat -G 64K; logcat -g").out.toLowerCase(Locale.US);
+        JSONObject logBuf(String batch) throws Exception {
+            long ts = t0();
+            String raw = batch != null ? batch : run(LOG_CMD).out;
+            int li = raw.indexOf("__L");
+            String lo = (li >= 0 ? raw.substring(li) : raw).toLowerCase(Locale.US);
             boolean ok = lo.contains("ring buffer is 64 kib") || lo.contains("ring buffer is 64kb");
-            return st("opLog", ok, ok ? "Buffer log = 64K" : "Butuh ADB nirkabel agar buffer log bisa diubah");
+            JSONObject o = st("opLog", ok, ok ? "Buffer log = 64K" : "Butuh ADB nirkabel agar buffer log bisa diubah");
+            o.put("ms", t0() - ts);
+            return o;
         }
 
         boolean on(JSONObject c, String k) { return c.optBoolean(k, false) || c.optInt(k, 0) != 0; }
 
+        String sec(long ms) { return String.format(Locale.US, "%.1f", ms / 1000.0); }
+
         @JavascriptInterface public void optimez(String cfg) {
             new Thread(() -> {
+                Shell.HOLD.incrementAndGet();   // pembacaan CPU/FPS/foreground berhenti sebentar agar tidak antre di jalur ADB
                 try {
+                    long tAll = t0();
                     JSONObject c = new JSONObject(cfg);
                     ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
                     ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
                     am.getMemoryInfo(mi);
                     long ramB = mi.availMem;
-                    JSONArray r = new JSONArray();
                     final boolean fast = on(c, "fast");
-                    if (on(c, "opJunk")) r.put(junk(fast));
-                    if (on(c, "opBg")) r.put(bg(fast));
-                    if (on(c, "opAnim")) r.put(anim());
-                    if (on(c, "opLog")) r.put(logBuf());
-                    try { Thread.sleep(fast ? 150 : 700); } catch (InterruptedException e) { }
+                    boolean doJ = on(c, "opJunk"), doB = on(c, "opBg"), doA = on(c, "opAnim"), doL = on(c, "opLog");
+                    String batch = null;
+                    long adbMs = 0;
+                    Thread kt = null;
+                    if (shzState() == 2) {
+                        if (doA) for (String k : ANIM) remember("a_" + k, Settings.Global.getFloat(getContentResolver(), k, 1f));
+                        StringBuilder sb = new StringBuilder();
+                        if (doJ) sb.append(JUNK_CMD).append("; ");
+                        if (doB) sb.append(BG_CMD).append("; ");
+                        if (doA) sb.append(animCmd()).append("; ");
+                        if (doL) sb.append(LOG_CMD);
+                        // penutupan lewat API berjalan paralel dengan skrip ADB (ditunda sebentar supaya hitungan 'sebelum' tidak terpengaruh)
+                        if (doB) {
+                            kt = new Thread(() -> {
+                                try { Thread.sleep(300); } catch (InterruptedException e) { }
+                                try { killBg(); } catch (Throwable e) { }
+                            });
+                            kt.start();
+                        }
+                        long ta = t0();
+                        batch = Shell.runT(sb.toString(), 8000).out;
+                        adbMs = t0() - ta;
+                        if (kt != null) kt.join(3000);
+                    }
+                    JSONArray r = new JSONArray();
+                    if (doJ) r.put(junk(fast, batch));
+                    if (doB) r.put(bg(batch));
+                    if (doA) r.put(anim(batch != null));
+                    if (doL) r.put(logBuf(batch));
+                    try { Thread.sleep(fast ? 100 : 400); } catch (InterruptedException e) { }
                     am.getMemoryInfo(mi);
+                    StringBuilder det = new StringBuilder();
+                    if (batch != null) det.append("adb ").append(sec(adbMs));
+                    for (int i = 0; i < r.length(); i++) {
+                        JSONObject x = r.getJSONObject(i);
+                        String k = x.optString("k");
+                        String nm = k.equals("opJunk") ? "sampah" : k.equals("opBg") ? "latar" : k.equals("opAnim") ? "animasi" : "log";
+                        if (det.length() > 0) det.append(" · ");
+                        det.append(nm).append(' ').append(sec(x.optLong("ms")));
+                    }
+                    long total = t0() - tAll;
+                    android.util.Log.i("OPTIMEZ", "total " + sec(total) + "s · " + det);
                     JSONObject o = new JSONObject();
                     o.put("r", r); o.put("ramB", ramB); o.put("ramA", mi.availMem);
+                    o.put("ms", total); o.put("det", det.toString());
                     js("onOptimez(" + o + ")");
-                    // pembersihan cache sistem penuh itu lambat: dikerjakan sesudah hasil tampil (hanya OPTIMEZ manual)
-                    if (!fast && on(c, "opJunk") && shzState() == 2) Shell.runT("pm trim-caches 999G", 6000);
                 } catch (Exception e) { js("onOptimez({\"r\":[],\"err\":1})"); }
+                finally { Shell.HOLD.decrementAndGet(); }
+            }).start();
+        }
+
+        // Pembersihan cache sistem penuh: lambat, jadi terpisah dari OPTIMEZ dan Mode X
+        @JavascriptInterface public void deepClean() {
+            new Thread(() -> {
+                JSONObject o = new JSONObject();
+                try {
+                    long before = freeBytes();
+                    if (shzState() == 2) Shell.runT("pm trim-caches 999G", 25000);
+                    else trimSystemCache();
+                    try { Thread.sleep(500); } catch (InterruptedException e) { }
+                    o.put("mb", Math.max(0, freeBytes() - before) / 1048576);
+                } catch (Exception e) { try { o.put("err", 1); } catch (Exception x) { } }
+                js("onDeep(" + o + ")");
             }).start();
         }
 
@@ -923,7 +1014,7 @@ public class MainActivity extends Activity {
                 try {
                     String line = null;
                     try (BufferedReader r = new BufferedReader(new FileReader("/proc/stat"))) { line = r.readLine(); } catch (Exception e) { }
-                    if ((line == null || !line.startsWith("cpu")) && shzState() == 2) line = run("head -n 1 /proc/stat").out.trim();
+                    if ((line == null || !line.startsWith("cpu")) && shzState() == 2) line = Shell.runQ("head -n 1 /proc/stat", 3000).out.trim();
                     if (line != null && line.startsWith("cpu")) {
                         String[] p = line.split("\\s+");
                         long idle = 0, total = 0;
@@ -1896,10 +1987,10 @@ public class MainActivity extends Activity {
             }
             if (Shell.ready()) {
                 slowFg = true;
-                Shell.R r = Shell.run("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity|ResumedActivity:' | head -n 3");
+                Shell.R r = Shell.runQ("dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity|ResumedActivity:' | head -n 3", 5000);
                 java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\bu\\d+\\s+([A-Za-z0-9_.]+)/").matcher(r.out);
                 if (m.find()) return m.group(1);
-                r = Shell.run("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -n 2");
+                r = Shell.runQ("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -n 2", 5000);
                 m = java.util.regex.Pattern.compile("\\bu\\d+\\s+([A-Za-z0-9_.]+)/").matcher(r.out);
                 if (m.find()) return m.group(1);
             }
@@ -3426,7 +3517,7 @@ public class MainActivity extends Activity {
         // daftar layer milik game, urut dari yang paling mungkin: SurfaceView BLAST, SurfaceView, lainnya
         java.util.List<String> fpsCands() {
             java.util.List<String> l1 = new java.util.ArrayList<>(), l2 = new java.util.ArrayList<>(), l3 = new java.util.ArrayList<>();
-            String out = Shell.run("dumpsys SurfaceFlinger --list").out;
+            String out = Shell.runQ("dumpsys SurfaceFlinger --list", 5000).out;
             for (String ln : out.split("\n")) {
                 ln = ln.trim();
                 if (ln.isEmpty() || !ln.contains(pkg)) continue;
@@ -3442,7 +3533,7 @@ public class MainActivity extends Activity {
 
         // FPS satu layer dari riwayat waktu tampil (tidak bergantung pada jam perangkat)
         int fpsOf(String layer) {
-            String out = Shell.run("dumpsys SurfaceFlinger --latency '" + layer.replace("'", "") + "'").out;
+            String out = Shell.runQ("dumpsys SurfaceFlinger --latency '" + layer.replace("'", "") + "'", 5000).out;
             String[] ls = out.split("\n");
             if (ls.length < 4) return -1;
             long[] ts = new long[ls.length];
@@ -3574,7 +3665,7 @@ public class MainActivity extends Activity {
                 String s = null;
                 try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(pth))) { s = br.readLine(); } catch (Throwable e) { }
                 if (s == null && Shell.ready()) {
-                    Shell.R r = Shell.run("cat " + pth);
+                    Shell.R r = Shell.runQ("cat " + pth, 3000);
                     if (r.rc == 0) s = r.out;
                 }
                 if (s == null) continue;

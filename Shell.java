@@ -35,6 +35,16 @@ final class Shell {
     /** Perintah berat/opsional: batas waktu pendek dan tidak antre lama di belakang perintah lain. */
     static R runT(String line, long ms) { return run(line, ms, ms); }
 
+    /** Dipakai OPTIMEZ: selama > 0, pembacaan latar (CPU, FPS, foreground) dilewati. */
+    static final java.util.concurrent.atomic.AtomicInteger HOLD = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** Pembacaan berkala (CPU, FPS, foreground): langsung dilewati bila jalur ADB sedang dipakai perintah lain, tidak pernah antre. */
+    static R runQ(String line, long ms) {
+        R r = new R();
+        if (HOLD.get() > 0) { r.out = "ADB sibuk"; return r; }
+        return run(line, ms, 0);
+    }
+
     private static R run(String line, long killMs, long lockMs) {
         R r = new R();
         if (AdbShell.connected()) return adb(line, killMs, lockMs);
