@@ -11,8 +11,8 @@ android {
         applicationId 'com.optimezriff.app'
         minSdk 24
         targetSdk 35
-        versionCode 61
-        versionName '2.20.1'
+        versionCode 62
+        versionName '2.20.2'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     signingConfigs {

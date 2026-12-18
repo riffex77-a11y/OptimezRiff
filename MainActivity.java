@@ -634,6 +634,10 @@ public class MainActivity extends Activity {
             });
         }
 
+        @JavascriptInterface public String ver() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Throwable t) { return ""; }
+        }
+
         // ===== Pengecualian hemat baterai (supaya service Game Space tidak dimatikan sistem) =====
         @JavascriptInterface public boolean hasBatt() {
             try { return ((PowerManager) getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName()); }
