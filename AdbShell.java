@@ -75,6 +75,16 @@ final class AdbShell {
 
     static boolean connected() { return up && mgr != null; }
 
+    /** Uji ringan apakah sambungan masih hidup. Jalur sibuk dianggap hidup. Bila mati, penanda up dimatikan agar UI meminta sambung ulang. */
+    static boolean alive() {
+        if (!connected()) return false;
+        Shell.R r = exec("echo ok", 3000, 0);
+        String o = r.out == null ? "" : r.out;
+        if (o.contains("ADB sibuk") || o.contains("ok")) return true;
+        up = false;
+        return false;
+    }
+
     /** Sudah pernah pairing berhasil di perangkat ini (kunci tersimpan dan ditandai). */
     static boolean paired(Context c) {
         return prefs(c).getBoolean("paired", false);

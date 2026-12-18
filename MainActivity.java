@@ -172,6 +172,7 @@ public class MainActivity extends Activity {
     @Override protected void onPause() {
         super.onPause();
         stopBoot();
+        netWatch(false);
         web.onPause();
         web.pauseTimers();
     }
@@ -182,6 +183,41 @@ public class MainActivity extends Activity {
         web.onResume();
         web.evaluateJavascript("if(window.back)back()", null);
         adbAuto();
+        netWatch(true);
+    }
+
+    // Jaringan berganti (WiFi pindah): periksa sambungan ADB, bila putus coba sambung ulang beberapa kali
+    private ConnectivityManager.NetworkCallback netCb;
+
+    void netWatch(boolean on) {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            if (on && netCb == null) {
+                netCb = new ConnectivityManager.NetworkCallback() {
+                    @Override public void onAvailable(android.net.Network n) {
+                        if (!AdbShell.supported() || !AdbShell.paired(MainActivity.this)) return;
+                        final Context app = getApplicationContext();
+                        new Thread(() -> {
+                            try { Thread.sleep(2000); } catch (InterruptedException e) { }   // beri waktu mDNS di jaringan baru
+                            if (AdbShell.connected() && AdbShell.alive()) return;
+                            for (int i = 0; i < 3 && !AdbShell.connected(); i++) {
+                                if (AdbShell.AUTO_BUSY.compareAndSet(false, true)) {
+                                    try {
+                                        if (AdbShell.connect(app, 3000)) { js("if(window.onAdb)onAdb(\"ok\",2)"); return; }
+                                    } finally { AdbShell.AUTO_BUSY.set(false); }
+                                }
+                                try { Thread.sleep(2500); } catch (InterruptedException e) { }
+                            }
+                        }).start();
+                    }
+                };
+                cm.registerDefaultNetworkCallback(netCb);
+            } else if (!on && netCb != null) {
+                cm.unregisterNetworkCallback(netCb);
+                netCb = null;
+            }
+        } catch (Throwable t) { netCb = null; }
     }
 
     // Sambung ulang otomatis ke ADB nirkabel (bila sudah pernah pairing) tanpa mengganggu tampilan
@@ -598,6 +634,30 @@ public class MainActivity extends Activity {
             });
         }
 
+        // ===== Pengecualian hemat baterai (supaya service Game Space tidak dimatikan sistem) =====
+        @JavascriptInterface public boolean hasBatt() {
+            try { return ((PowerManager) getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName()); }
+            catch (Throwable t) { return true; }
+        }
+
+        @JavascriptInterface public void askBatt() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Throwable t) {
+                    try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable e) { }
+                }
+            });
+        }
+
+        // Cek hidup-tidaknya sambungan ADB (ringan, tidak antre). Hasil dikirim ke JS lewat onAdbPing(true/false)
+        @JavascriptInterface public void adbPing() {
+            new Thread(() -> {
+                boolean ok = AdbShell.alive();
+                js("if(window.onAdbPing)onAdbPing(" + ok + ")");
+            }).start();
+        }
+
         // ===== ADB NIRKABEL (Android 11+) =====
         @JavascriptInterface public int adb() {
             if (!AdbShell.supported()) return 0;
@@ -660,7 +720,9 @@ public class MainActivity extends Activity {
                             {"WRITE_SECURE_SETTINGS", "pm grant " + p + " android.permission.WRITE_SECURE_SETTINGS"},
                             {"WRITE_SETTINGS", "appops set " + p + " WRITE_SETTINGS allow"},
                             {"DND", "cmd notification allow_dnd " + p},
-                            {"OVERLAY", "appops set " + p + " SYSTEM_ALERT_WINDOW allow"}};
+                            {"OVERLAY", "appops set " + p + " SYSTEM_ALERT_WINDOW allow"},
+                            {"BATTERY", "cmd deviceidle whitelist +" + p},
+                            {"USAGE", "appops set " + p + " GET_USAGE_STATS allow"}};
                         for (String[] x : c) {
                             Sh s = run(x[1]);
                             r.put(st(x[0], s.rc == 0, s.out.trim()));
