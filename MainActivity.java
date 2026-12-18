@@ -855,7 +855,6 @@ public class MainActivity extends Activity {
         final String JUNK_CMD = "echo \"__J:$(du -sck /sdcard/Android/data/*/cache /sdcard/Android/media/*/cache 2>/dev/null | tail -n 1)\"; rm -rf /sdcard/Android/data/*/cache/* /sdcard/Android/media/*/cache/* 2>/dev/null";
         final String PS_CNT = "ps -A -o NAME 2>/dev/null | grep -c '\\.'";
         final String BG_CMD = "echo \"__P0:$(" + PS_CNT + ")\"; am kill-all; echo \"__P1:$(" + PS_CNT + ")\"";
-        final String LOG_CMD = "echo __ORIG; logcat -g; echo __L; logcat -G 64K; logcat -g";
 
         long t0() { return android.os.SystemClock.elapsedRealtime(); }
 
@@ -947,31 +946,6 @@ public class MainActivity extends Activity {
             return ok;
         }
 
-        boolean logIs(String kb) {
-            String o = run("logcat -g").out.toLowerCase(Locale.US);
-            return o.contains("ring buffer is " + kb + " kib") || o.contains("ring buffer is " + kb + "kb");
-        }
-
-        JSONObject logBuf(String batch) throws Exception {
-            long ts = t0();
-            String raw = batch != null ? batch : run(LOG_CMD).out;
-            int li = raw.indexOf("__L");
-            int oi = raw.indexOf("__ORIG");
-            // catat ukuran buffer asli (hanya sekali) supaya "Normal" mengembalikan nilai sebenarnya, bukan angka tetap 256K
-            if (oi >= 0 && li > oi && !pr().contains("log_orig")) {
-                java.util.regex.Matcher mm = java.util.regex.Pattern.compile("ring buffer is (\\d+)\\s*([km])i?b").matcher(raw.substring(oi, li).toLowerCase(Locale.US));
-                if (mm.find()) {
-                    long kb = Long.parseLong(mm.group(1)) * (mm.group(2).equals("m") ? 1024L : 1L);
-                    if (kb != 64 && kb > 0) pr().edit().putLong("log_orig", kb).apply();
-                }
-            }
-            String lo = (li >= 0 ? raw.substring(li) : raw).toLowerCase(Locale.US);
-            boolean ok = lo.contains("ring buffer is 64 kib") || lo.contains("ring buffer is 64kb");
-            JSONObject o = st("opLog", ok, ok ? "Buffer log = 64K" : "Butuh ADB nirkabel agar buffer log bisa diubah");
-            o.put("ms", t0() - ts);
-            return o;
-        }
-
         // ===== Pemindaian WiFi/Bluetooth di latar: dimatikan saat OPTIMEZ, dikembalikan ke nilai asli saat Normal =====
         final String[] SCAN = {"wifi_scan_always_enabled", "ble_scan_always_enabled"};
 
@@ -1041,7 +1015,7 @@ public class MainActivity extends Activity {
                     am.getMemoryInfo(mi);
                     long ramB = mi.availMem;
                     final boolean fast = on(c, "fast");
-                    boolean doJ = on(c, "opJunk"), doB = on(c, "opBg"), doA = on(c, "opAnim"), doL = on(c, "opLog"), doS = on(c, "opScan");
+                    boolean doJ = on(c, "opJunk"), doB = on(c, "opBg"), doA = on(c, "opAnim"), doS = on(c, "opScan");
                     String batch = null;
                     boolean busy = false;
                     long adbMs = 0;
@@ -1054,7 +1028,6 @@ public class MainActivity extends Activity {
                         if (doB) sb.append(BG_CMD).append("; ");
                         if (doA) sb.append(animCmd()).append("; ");
                         if (doS) sb.append(scanCmd()).append("; ");
-                        if (doL) sb.append(LOG_CMD);
                         // penutupan lewat API berjalan paralel dengan skrip ADB (ditunda sebentar supaya hitungan 'sebelum' tidak terpengaruh)
                         if (doB) {
                             kt = new Thread(() -> {
@@ -1066,12 +1039,12 @@ public class MainActivity extends Activity {
                         final String script = sb.toString();
                         long ta = t0();
                         batch = Shell.runT(script, 8000).out;
-                        if (batchFailed(batch, doJ || doB || doL)) {
+                        if (batchFailed(batch, doJ || doB)) {
                             // jalur ADB sibuk atau keluaran kosong: coba sekali lagi sebelum menyerah
                             try { Thread.sleep(600); } catch (InterruptedException e) { }
                             batch = Shell.runT(script, 8000).out;
                         }
-                        busy = batchFailed(batch, doJ || doB || doL);
+                        busy = batchFailed(batch, doJ || doB);
                         adbMs = t0() - ta;
                         if (kt != null) kt.join(3000);
                     }
@@ -1080,7 +1053,6 @@ public class MainActivity extends Activity {
                     if (doB) r.put(bg(batch));
                     if (doA) r.put(anim(batch != null));
                     if (doS) r.put(scan(batch != null));
-                    if (doL) r.put(logBuf(batch));
                     try { Thread.sleep(fast ? 100 : 400); } catch (InterruptedException e) { }
                     am.getMemoryInfo(mi);
                     StringBuilder det = new StringBuilder();
@@ -1088,7 +1060,7 @@ public class MainActivity extends Activity {
                     for (int i = 0; i < r.length(); i++) {
                         JSONObject x = r.getJSONObject(i);
                         String k = x.optString("k");
-                        String nm = k.equals("opJunk") ? "sampah" : k.equals("opBg") ? "latar" : k.equals("opAnim") ? "animasi" : k.equals("opScan") ? "scan" : "log";
+                        String nm = k.equals("opJunk") ? "sampah" : k.equals("opBg") ? "latar" : k.equals("opAnim") ? "animasi" : k.equals("opScan") ? "scan" : k;
                         if (det.length() > 0) det.append(" · ");
                         det.append(nm).append(' ').append(sec(x.optLong("ms")));
                     }
@@ -1110,13 +1082,6 @@ public class MainActivity extends Activity {
                     JSONArray r = new JSONArray();
                     if (on(c, "opAnim")) r.put(st("opAnim", restoreAnim(), "Skala animasi dikembalikan"));
                     if (on(c, "opScan")) r.put(st("opScan", restoreScan(), "Pemindaian latar dikembalikan"));
-                    if (on(c, "opLog")) {
-                        long kbOrig = pr().getLong("log_orig", 256);
-                        if (logIs("64")) run("logcat -G " + kbOrig + "K");
-                        boolean logOk = !logIs("64");
-                        if (logOk) pr().edit().remove("log_orig").apply();
-                        r.put(st("opLog", logOk, "Buffer log kembali " + kbOrig + "K"));
-                    }
                     JSONObject o = new JSONObject();
                     o.put("r", r);
                     js("onNormal(" + o + ")");

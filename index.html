@@ -67,7 +67,7 @@ h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
 .lvv{font-size:16px;font-weight:700;letter-spacing:-.3px;margin:1px 0 4px;white-space:nowrap;line-height:1.2}.lvv small{font-size:10px;color:var(--mu);font-weight:500;letter-spacing:0;margin-left:1px;-webkit-text-fill-color:var(--mu)}.lvv.warn{background:none;color:var(--b);-webkit-text-fill-color:var(--b)}.lvv.bad{background:none;color:var(--bad);-webkit-text-fill-color:var(--bad)}
 .mb{height:3px;background:rgba(255,255,255,.09);border-radius:9px;overflow:hidden}.mb[hidden]{display:none}.mb i{display:block;height:100%;width:0;background:var(--g);border-radius:9px;transition:width .8s var(--ease)}
 
-.lm .spark{height:10px;margin-top:0}
+.lm 
 .chr{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.chr .shz{margin:0;padding:8px 14px;font-size:13px}.shz[hidden]{display:none}
 .game .ico,.game .t{cursor:pointer}
 .shz{display:inline-flex;align-items:center;gap:8px;margin-top:14px;border:1px solid var(--ln);background:var(--p);color:var(--tx);border-radius:999px;padding:9px 16px;font:600 13.5px var(--f);transition:transform .25s var(--spring)}.shz:active{transform:scale(.95)}.shz i{width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 10px currentColor}
@@ -103,7 +103,6 @@ nav button.on{background:var(--as);color:var(--b);padding:0 18px}nav button.on s
 .onb{position:fixed;inset:0;z-index:30;background:radial-gradient(120% 42% at 50% -8%,var(--ag),transparent 72%),var(--bg);padding:24px 16px 40px;overflow-y:auto}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(22,26,40,.96);border:1px solid var(--ln);border-radius:20px;padding:12px 20px;font-weight:600;font-size:14.5px;display:none;z-index:40;max-width:90%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:tin .4s var(--spring) both}
 @keyframes tin{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}
-.spark{display:flex;gap:3px;align-items:flex-end;height:30px;margin-top:12px}.spark i{flex:1;background:var(--g);min-height:3px;opacity:.9;border-radius:3px;transition:height .4s var(--ease)}
 .wk{display:flex;gap:8px;align-items:flex-end;height:90px;margin-top:14px}.wk div{flex:1;text-align:center;font-size:12px;font-weight:600;color:var(--mu);height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}.wk i{display:block;background:var(--g);min-height:4px;border-radius:8px}
 code{font-size:11.5px;color:var(--b);word-break:break-all;display:block;margin-top:8px;line-height:1.45;font-weight:600}
 
@@ -135,7 +134,7 @@ header h1::before{content:"";display:inline-block;width:7px;height:.78em;backgro
 .btn.s{background:rgba(255,255,255,.08)}
 .fc,.sg,.shz{padding-left:20px;padding-right:20px}
 .pill b{color:var(--a)}
-.bar,.bar i,.mb,.mb i,.segs i,.spark i,.wk i{border-radius:0}
+.bar,.bar i,.mb,.mb i,.segs i,
 .bar{height:6px;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 .sw{border-radius:0;width:52px;height:28px;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
 .sw::after{border-radius:0;width:22px;height:20px;top:4px;left:5px;box-shadow:none;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
@@ -343,7 +342,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
    <div class="lm"><div class="lbl">CPU</div><div class="lvv grad"><span id="cv">—</span><small id="cu"></small></div><div class="mb"><i id="cr"></i></div></div>
    <div class="lm"><div class="lbl">RAM</div><div class="lvv grad" id="rv">–</div><div class="mb"><i id="rr"></i></div></div>
    <div class="lm"><div class="lbl">Disk</div><div class="lvv grad" id="sv">–</div><div class="mb"><i id="sb"></i></div></div>
-   <div class="lm"><div class="lbl">Ping</div><div class="lvv grad" id="pv">–<small>ms</small></div><div class="mb"><i id="pb"></i></div><div class="spark" id="sp" hidden></div></div>
+   <div class="lm"><div class="lbl">Ping</div><div class="lvv grad" id="pv">–<small>ms</small></div><div class="mb"><i id="pb"></i></div></div>
    <div class="lm"><div class="lbl">Baterai</div><div class="lvv grad" id="bp">–</div><div class="mb"><i id="bbar"></i></div></div>
    <div class="lm"><div class="lbl">Suhu</div><div class="lvv grad" id="bt">–</div><div class="mb"><i id="tbar"></i></div></div>
   </div></div>
@@ -366,7 +365,6 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
  <div class="card cfgc" id="gsc"><div class="lbl">GAME SPACE</div><div class="sub" id="gss" style="margin:6px 0 4px"></div><div class="row" style="padding-bottom:0"><div class="t"><b>Overlay saat bermain</b><small>Tombol di tepi layar membuka panel Game Corner di dalam game</small></div><button class="sw" id="gsw" aria-label="Game Space"></button></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="gsp">Izinkan Overlay</button><button class="btn s" id="gst">Uji Overlay</button></div><button class="btn s" id="gsu" style="margin-top:8px;width:100%" hidden>Akses Penggunaan (opsional): tutup otomatis tanpa ADB nirkabel</button></div>
  <div class="card cfgc" id="dnsc"><div class="lbl">PENGATUR DNS &amp; LATENSI</div><div class="sub" id="dnss" style="margin:6px 0 4px"></div><div id="dnsl"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="dnst">Tes DNS</button><button class="btn s" id="dnsr">Kembali Otomatis</button></div></div>
  <div class="card cfgc" id="netc"><div class="lbl">UJI JARINGAN</div><div class="sub" id="nets" style="margin:6px 0 0">Ukur ping, jitter, dan packet loss ke server terpilih.</div><div class="lbl" style="margin-top:12px">SERVER</div><div class="seg" id="hsg"></div><input class="hin" id="hci" hidden maxlength="80" placeholder="host atau host:port, mis. 8.8.4.4:53" autocapitalize="off" autocomplete="off" spellcheck="false"><div class="kv" id="netk" hidden></div><div class="sub" id="netg" style="margin-top:10px"></div><button class="btn" id="nett" style="margin-top:12px">Mulai Tes</button></div>
- <div class="card cfgc" id="pwc"><div class="lbl">BATERAI &amp; SUHU</div><div class="kv" id="pwk"></div><button class="btn s" id="pwr" style="margin-top:12px;padding:9px 16px">Segarkan</button></div>
  <div class="card visc" id="auc"><div class="lbl">AURA SYNC</div><div class="sub" style="margin:6px 0 0">Pola cahaya di tepi layar, seperti lampu Aura di perangkat ROG.</div><div class="seg" id="aum"></div><div class="lbl" style="margin-top:16px">KECEPATAN</div><div class="seg" id="aup"></div><div class="row" style="padding-bottom:0;margin-top:6px"><div class="t"><b>Bingkai Penuh</b><small>Tambah garis cahaya di sisi kiri dan kanan layar</small></div><button class="sw" id="auf" aria-label="Bingkai Penuh"></button></div></div>
  <div class="card cfgc" id="bnc"><div class="lbl">ROG BENCH</div><div class="sub" id="bns" style="margin:6px 0 0">Uji CPU, memori, dan grafis selama ±8 detik. Skor bersifat relatif: dipakai untuk membandingkan HP ini sebelum dan sesudah OPTIMEZ.</div><div class="bsg" id="bsg"><i></i><i></i><i></i><i></i></div><div class="kv" id="bnk" hidden style="grid-template-columns:repeat(2,1fr)"></div><div style="display:flex;align-items:baseline;gap:14px;margin-top:14px"><div class="btot grad" id="bnt">–</div><div class="sub bnr" id="bnr" style="margin:0"></div></div><div id="bnh" style="margin-top:8px"></div><button class="btn" id="bnb" style="margin-top:12px">Mulai Uji</button></div>
 </section>
@@ -399,7 +397,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
  <div id="obProg" style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;gap:10px"><span id="obStep"></span><span id="obCnt"></span></div><div class="bar" style="margin-top:8px"><i id="obBar" style="width:0"></i></div></div>
  <div class="card" id="perms" style="padding:4px 18px"></div>
  <div class="card" id="shzSum" hidden style="margin-top:12px;padding:14px 18px"></div>
- <div class="sub" id="skipNote" hidden style="margin:12px 2px;line-height:1.5;color:#ffb02e">Tanpa ADB nirkabel: sampah dan proses latar tidak terukur, animasi dan buffer log tidak bisa diubah, CPU tidak terbaca, dan ganti Private DNS tidak tersedia.</div>
+ <div class="sub" id="skipNote" hidden style="margin:12px 2px;line-height:1.5;color:#ffb02e">Tanpa ADB nirkabel: sampah dan proses latar tidak terukur, animasi tidak bisa diubah, CPU tidak terbaca, dan ganti Private DNS tidak tersedia.</div>
  <div class="sub" style="margin:12px 2px;line-height:1.5">Cara termudah: sambungkan <b>Debug Nirkabel</b> bawaan (Android 11+; izin notifikasi diminta saat pairing), lalu tekan <b>Izinkan Semua</b>, semua izin diberikan otomatis. Tanpa ADB nirkabel, beri izin satu per satu. Kalau ditolak sistem (Android 13+), buka Info Aplikasi, titik tiga kanan atas, pilih <b>Izinkan setelan terbatas</b>.</div>
  <button class="btn" id="permAll" style="width:100%;margin-top:14px">Izinkan Semua</button>
  <button class="btn s" id="permGo" style="width:100%;margin-top:10px">Masuk ke Aplikasi</button></div></div>
@@ -411,7 +409,7 @@ const N=window.Native||{ // pratinjau di browser
  stats:()=>JSON.stringify({ramT:8e9,ramA:3.6e9,stT:224e9,stF:181e9,cpu:1.2e6,cpuMax:2.5e6,cores:8,model:"Pratinjau Browser"}),
  apps:()=>setTimeout(()=>onApps([{p:"a.b",n:"Free Fire",i:""},{p:"c.d",n:"Mobile Legends",i:""},{p:"e.f",n:"Chrome",i:""}]),300),
  launch:()=>true,gsCan:()=>true,gsOn:()=>false,usageCan:()=>true,usageAsk:()=>{},gsStart:()=>true,gsStop:()=>{},gsSnap:()=>{},gsSnapClear:()=>{},gsAsk:()=>{},clean:()=>12,ping:()=>setTimeout(()=>onPing(15+Math.floor(Math.random()*30)),200),awake:()=>{}};
-let S={id:Math.random().toString(16).slice(2,10),games:[],lab:{lat:false,mon:true,clean:true,awake:false,live:true,hap:true},last:null,play:null};
+let S={id:Math.random().toString(16).slice(2,10),games:[],lab:{clean:true,live:true},last:null,play:null};
 const safeAssign=(t,s)=>{for(const k of Object.keys(s))if(k!=="__proto__"&&k!=="constructor"&&k!=="prototype")t[k]=s[k];return t};
 // Data dibaca dari localStorage DAN penyimpanan native (SharedPreferences); yang lebih baru dipakai.
 // localStorage WebView bisa gagal tertulis bila aplikasi dimatikan sebentar setelah menambah game.
@@ -420,7 +418,7 @@ const safeAssign=(t,s)=>{for(const k of Object.keys(s))if(k!=="__proto__"&&k!=="
  try{const r=window.Native&&Native.loadState&&Native.loadState();if(r)b=JSON.parse(r)}catch(e){}
  const p=a&&b?((b._ts||0)>(a._ts||0)?b:a):(a||b);
  if(p&&typeof p==="object")S=safeAssign(S,p)}
-if(S.lab.live===undefined)S.lab.live=true;if(S.lab.hap===undefined)S.lab.hap=true;delete S.lab.oled;delete S.lab.tele;delete S.lab.aura;delete S.lab.snd;delete S.lab.crt;delete S.lab.fps;delete S.grp;S.set=Object.assign({host:0,sort:0},S.set||{});delete S.set.osz;delete S.set.oal;if(S.accV!==2){S.acc=0;S.accV=2}
+if(S.lab.live===undefined)S.lab.live=true;delete S.lab.oled;delete S.lab.tele;delete S.lab.aura;delete S.lab.snd;delete S.lab.crt;delete S.lab.fps;delete S.grp;S.set=Object.assign({host:0,sort:0},S.set||{});delete S.set.osz;delete S.set.oal;if(S.accV!==2){S.acc=0;S.accV=2}
 let _svT=0,_svJ="";
 function svFlush(){clearTimeout(_svT);_svT=0;if(!_svJ)return;const j=_svJ;_svJ="";try{N.saveState&&N.saveState(j)}catch(e){}}
 const sv=()=>{S._ts=Date.now();let j;try{j=JSON.stringify(S)}catch(e){return}
@@ -428,18 +426,14 @@ const sv=()=>{S._ts=Date.now();let j;try{j=JSON.stringify(S)}catch(e){return}
  _svJ=j;if(!_svT)_svT=setTimeout(svFlush,200)};
 addEventListener("pagehide",svFlush);document.addEventListener("visibilitychange",()=>{if(document.hidden)svFlush()});
 const snd=(f,...a)=>{try{N[f](...a)}catch(e){}};
-let ST={},hist=[],ping=-1,APPS=[],filt="all";
+let ST={},APPS=[],filt="all";
 const toast=(t,ms)=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",ms||2400)};
 const fmt=m=>Math.floor(m/60)+"j "+(m%60)+"m",gb=b=>(b/1073741824).toFixed(1);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const FEATS=[
- {k:"lat",c:"cfg",n:"Pemantau Latensi",d:"Tampilkan grafik ping dan jitter di panel Real-time Lobi"},
- {k:"mon",c:"cfg",n:"Monitor Sesi",d:"Catat durasi, RAM, dan ping setiap kali selesai bermain"},
  {k:"clean",c:"cfg",n:"Pembersih RAM Otomatis",d:"Tutup aplikasi latar belakang sebelum game dibuka"},
  {k:"rm",c:"vis",n:"Kurangi Animasi",d:"Matikan animasi dekoratif untuk hemat baterai dan suhu"},
- {k:"live",c:"vis",n:"Panel Real-time",d:"Tampilkan CPU, RAM, ping, baterai, dan suhu di Lobi"},
- {k:"hap",c:"vis",n:"Getaran Halus",d:"Getar singkat saat OPTIMEZ ditekan dan selesai"},
- {k:"awake",c:"vis",n:"Layar Selalu Menyala",d:"Cegah layar mati saat DragonRiff terbuka"}];
+ {k:"live",c:"vis",n:"Panel Real-time",d:"Tampilkan CPU, RAM, ping, baterai, dan suhu di Lobi"}];
 let cpuLoad=-1;
 window.onCpu=v=>{if(v===-2)return;cpuLoad=v;renderCpu()};
 function renderCpu(){const has=cpuLoad>=0,g=ST.cpu>0?ST.cpu/1e6:0,mx=ST.cpuMax>0?ST.cpuMax/1e6:0,bar=$("cr");
@@ -458,10 +452,9 @@ function readStats(){try{ST=JSON.parse(N.stats())}catch(e){ST={}}
  const sp2=$("spec");if(sp2)sp2.textContent=(ST.ramT?"RAM "+gb(ST.ramT)+" GB":"")+(ST.stT?" · Penyimpanan "+gb(ST.stT)+" GB (terpakai "+sp+"%)":"")+(ST.cpuMax>0?" · CPU maks "+(ST.cpuMax/1e6).toFixed(2)+" GHz":"");
  $("tot").textContent=fmt(S.games.reduce((a,g)=>a+(g.m||0),0));renderExtra();
 }
-window.onPing=ms=>{ping=ms;if(ms>0){hist.push(ms);if(hist.length>24)hist.shift()}
+window.onPing=ms=>{
  $("pv").innerHTML=(ms>0?ms:"–")+"<small>ms</small>";
- {const e=$("pv");e.classList.toggle("bad",ms<0||ms>=100);e.classList.toggle("warn",ms>=50&&ms<100);$("pb").style.width=(ms>0?clamp(100-ms/1.5,8,100):0)+"%"}
- const sp=$("sp");sp.hidden=!S.lab.lat;$("pb").parentNode.hidden=!!S.lab.lat;if(S.lab.lat){const mx=Math.max(...hist,50);sp.innerHTML=hist.map(v=>`<i style="height:${v/mx*100}%"></i>`).join("");$("pb").parentNode.hidden=true}};
+ {const e=$("pv");e.classList.toggle("bad",ms<0||ms>=100);e.classList.toggle("warn",ms>=50&&ms<100);$("pb").style.width=(ms>0?clamp(100-ms/1.5,8,100):0)+"%"}};
 window.onApps=a=>{APPS=a.sort((x,y)=>x.n.localeCompare(y.n));renderList();renderApps()};
 const SORTN=["Terakhir","Nama","Jam main"];
 // ---- Mode Hapus (v2.7) ----
@@ -545,7 +538,7 @@ function back(){if(!S.play)return;const p=S.play;S.play=null;try{N.gsStop()}catc
  if(S.x){try{xToggle()}catch(e){}} // keluar game: Mode X Lobi ikut dimatikan
  const min=Math.max(0,Math.round((Date.now()-p.t)/60000));const g=S.games.find(x=>x.p===p.p);if(g)g.m=(g.m||0)+min;
  S.sessions=(S.sessions||[]).concat({t:Date.now(),m:min,n:p.n}).slice(-300);
- readStats();if(S.lab.mon){toast("Sesi "+p.n+": "+fmt(min))}
+ readStats();
  sv();renderList()}
 const accHex=()=>getComputedStyle(document.documentElement).getPropertyValue("--a").trim();
 function renderGs(){let can=false,on=false;try{can=N.gsCan();on=N.gsOn()}catch(e){}
@@ -559,17 +552,16 @@ $("gst").onclick=()=>{try{if(N.gsOn())N.gsStop();else if(!N.gsStart("",accHex())
 function renderFeat(){$("feat").innerHTML="";let on=0;
  FEATS.forEach(f=>{if(S.lab[f.k])on++;if(filt!=="all"&&f.c!==filt)return;
   const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${f.n}</b><small>${f.d}</small></div><button class="sw ${S.lab[f.k]?"on":""}" aria-label="${f.n}"></button>`;
-  r.querySelector(".sw").onclick=()=>{S.lab[f.k]=!S.lab[f.k];sv();apply();renderFeat();onPing(ping)};$("feat").appendChild(r)});
+  r.querySelector(".sw").onclick=()=>{S.lab[f.k]=!S.lab[f.k];sv();apply();renderFeat()};$("feat").appendChild(r)});
  $("labst").textContent=on+" aktif";document.querySelectorAll(".cfgc").forEach(e=>e.hidden=filt==="vis");document.querySelectorAll(".visc").forEach(e=>e.hidden=filt==="cfg")}
-function apply(){$("live").hidden=S.lab.live===false;$("top").classList.toggle("solo",S.lab.live===false);try{N.awake(!!S.lab.awake)}catch(e){}
- document.body.classList.toggle("rm",!!S.lab.rm);}
+function apply(){$("live").hidden=S.lab.live===false;$("top").classList.toggle("solo",S.lab.live===false);document.body.classList.toggle("rm",!!S.lab.rm);}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
  document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t));document.body.dataset.t=b.dataset.t;if(b.dataset.t==="me"||b.dataset.t==="lobi"){readStats();N.ping();N.cpu()}if(b.dataset.t==="lab")renderGs();scrollTo(0,0)});
 document.querySelectorAll(".fc").forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll(".fc").forEach(x=>x.classList.toggle("on",x===b));renderFeat()});
 $("addBtn").onclick=()=>{$("q").value="";$("modal").classList.add("on");renderApps()};
 $("close").onclick=()=>$("modal").classList.remove("on");$("q").oninput=renderApps;
-const tick=()=>{if(S.lab.hap!==false)try{N.tick()}catch(e){}};
-const OPL={opJunk:"Sampah & cache",opBg:"Aplikasi latar",opAnim:"Skala animasi",opLog:"Buffer log",opScan:"Pemindaian latar"};
+const tick=()=>{try{N.tick()}catch(e){}};
+const OPL={opJunk:"Sampah & cache",opBg:"Aplikasi latar",opAnim:"Skala animasi",opScan:"Pemindaian latar"};
 let PL=null;
 function opInfo(){}
 let T0=0;
@@ -586,14 +578,14 @@ function finishOpz(o){const ob=$("orb");ob.classList.remove("run");$("opz").disa
  if(XOPZ===1&&S.x)XOPZ=2;
  ob.classList.add("done");$("opt").textContent="SELESAI";tick();
  setTimeout(()=>{ob.classList.remove("done");if(!$("opz").disabled&&!ob.classList.contains("run"))$("opt").textContent="OPTIMEZ"},2200);
- S.opt=S.opt||{ap:{}};o.r.forEach(x=>{if(x.ok&&(x.k==="opAnim"||x.k==="opLog"||x.k==="opScan"))S.opt.ap[x.k]=true});S.opt.t=Date.now();S.opN=(S.opN||0)+1;sv();
+ S.opt=S.opt||{ap:{}};o.r.forEach(x=>{if(x.ok&&(x.k==="opAnim"||x.k==="opScan"))S.opt.ap[x.k]=true});S.opt.t=Date.now();S.opN=(S.opN||0)+1;sv();
  const mb=Math.max(0,Math.round(((o.ramA||0)-(o.ramB||0))/1048576)),bad=o.r.filter(x=>!x.ok).map(x=>OPL[x.k]||x.k);
  opInfo();readStats();
  if(o.det)try{console.log("OPTIMEZ "+o.det)}catch(e){}
  toast("OPTIMEZ berhasil",2400);
  if(g)setTimeout(()=>launch(g,true),500)}
 $("opn").onclick=()=>{tick();if(S.x){xToggle();return}
- $("opn").disabled=true;try{N.normal(JSON.stringify({opAnim:1,opLog:1,opScan:1}))}catch(e){window.onNormal({r:[]})}};
+ $("opn").disabled=true;try{N.normal(JSON.stringify({opAnim:1,opScan:1}))}catch(e){window.onNormal({r:[]})}};
 window.onNormal=o=>{$("opn").disabled=false;if(S.opt)S.opt.ap={};sv();opInfo();
  const q=window._xoff;window._xoff=false;
  if(o.r.some(x=>!x.ok))rogNotify("warn","BELUM TERPULIHKAN","Sambungkan ADB nirkabel lalu coba lagi",3600);
@@ -631,7 +623,7 @@ window.onAdbPing=ok=>{
 setInterval(()=>{if(document.hidden)return;if(adbS()===2||adbWas){try{N.adbPing()}catch(e){}}},8000);
 $("shz").onclick=()=>{const s=renderShz();if(s<2){askShz()}else{window._shzToast=true;try{N.shzGrant()}catch(e){}toast("Memberi izin otomatis…")}};
 window.onShz=o=>{renderGs();const ok=o.r.filter(x=>x.ok).length;$("permAll").disabled=false;renderPerm();renderDns();
- if(o.r.length){const L={WRITE_SECURE_SETTINGS:"Izin sistem (animasi, buffer log, Private DNS)",WRITE_SETTINGS:"Ubah setelan sistem",DND:"Jangan Ganggu",OVERLAY:"Tampil di atas aplikasi lain",BATTERY:"Bebas hemat baterai",USAGE:"Akses penggunaan"};
+ if(o.r.length){const L={WRITE_SECURE_SETTINGS:"Izin sistem (animasi, Private DNS)",WRITE_SETTINGS:"Ubah setelan sistem",DND:"Jangan Ganggu",OVERLAY:"Tampil di atas aplikasi lain",BATTERY:"Bebas hemat baterai",USAGE:"Akses penggunaan"};
   const sm=$("shzSum");sm.innerHTML="";const h=document.createElement("div");h.className="lbl";h.textContent="ADB tersambung · "+ok+"/"+o.r.length+" izin diberikan";sm.appendChild(h);
   o.r.forEach(x=>{const d=document.createElement("div");d.className="sub";d.style.margin="6px 0 0";if(!x.ok)d.style.color="#ff7a8a";d.textContent=(x.ok?"✓ ":"✗ ")+(L[x.k]||x.k);sm.appendChild(d)});
   sm.hidden=false;
@@ -639,7 +631,7 @@ window.onShz=o=>{renderGs();const ok=o.r.filter(x=>x.ok).length;$("permAll").dis
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(renderShz,300)});
 $("copy").onclick=()=>{try{navigator.clipboard.writeText(S.id).then(()=>toast("ID disalin"),()=>toast(S.id))}catch(e){toast(S.id)}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)back()});addEventListener("focus",back);
-const MK={hasBatt:()=>true,askBatt:()=>{},adbPing:()=>setTimeout(()=>window.onAdbPing&&window.onAdbPing(true),50),shz:()=>1,adb:()=>1,adbPaired:()=>false,adbGuide:()=>{},adbConnect:()=>{},adbOff:()=>{},hasNotif:()=>true,askNotif:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan",freed:192937984},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup",n:12},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"},{k:"opLog",ok:false,d:"Butuh izin READ_LOGS lewat ADB (lihat Game-Labs)"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5,"ma":820,"v":4120,"hl":2,"th":0}',hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
+const MK={hasBatt:()=>true,askBatt:()=>{},adbPing:()=>setTimeout(()=>window.onAdbPing&&window.onAdbPing(true),50),shz:()=>1,adb:()=>1,adbPaired:()=>false,adbGuide:()=>{},adbConnect:()=>{},adbOff:()=>{},hasNotif:()=>true,askNotif:()=>{},shzGrant:()=>setTimeout(()=>onShz({r:[{k:"DND",ok:true,d:""}]}),400),gameMode:()=>{},optimez:c=>setTimeout(()=>onOptimez({r:[{k:"opJunk",ok:true,d:"184 MB sampah dibersihkan",freed:192937984},{k:"opBg",ok:true,d:"12 aplikasi latar ditutup",n:12},{k:"opAnim",ok:true,d:"Animasi jendela, transisi, dan animator = 0x"}],ramB:3.6e9,ramA:4.1e9}),900),normal:c=>setTimeout(()=>onNormal({r:[{k:"opAnim",ok:true,d:"Skala animasi dikembalikan"}]}),300),battery:()=>'{"pct":80,"temp":34.5,"ma":820,"v":4120,"hl":2,"th":0}',hasDnd:()=>false,askDnd:()=>{},dnd:()=>{},hasSecure:()=>false,setDns:()=>true,dnsTest:()=>setTimeout(()=>onDns([{n:"Google",h:"dns.google",ms:21},{n:"Cloudflare",h:"one.one.one.one",ms:14}]),500)};
 for(const k in MK)if(!N[k])N[k]=MK[k];
 function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  $("bp").innerHTML=(b.chg?"⚡":"")+(b.pct??"–")+"<small>%</small>";$("bbar").style.width=(b.pct||0)+"%";
@@ -693,12 +685,12 @@ const _ap=apply;apply=function(){_ap();hzApply()};
 const rg=(x,a)=>{const n=parseInt(x.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 Object.assign(MK3={getBright:()=>'{"v":128,"m":1}',setBright:()=>{}},{});for(const k in MK3)if(!N[k])N[k]=MK3[k];
 const PERMS=[
- {n:"ADB Nirkabel",d:"Disarankan: OPTIMEZ penuh (sampah, proses latar, animasi, log) dan semua izin lain diberikan otomatis lewat Debug Nirkabel",ok:()=>shzS()===2,ask:()=>askShz()},
+ {n:"ADB Nirkabel",d:"Disarankan: OPTIMEZ penuh (sampah, proses latar, animasi, pemindaian latar) dan semua izin lain diberikan otomatis lewat Debug Nirkabel",ok:()=>shzS()===2,ask:()=>askShz()},
  {n:"Akses Jangan Ganggu",d:"Blokir notifikasi otomatis selama bermain",ok:()=>N.hasDnd(),ask:()=>N.askDnd()},
  {n:"Ubah Setelan Sistem",d:"Refresh rate maksimal per game",ok:()=>N.canWrite(),ask:()=>N.askWrite()},
  {n:"Akses Penggunaan",d:"Deteksi game di depan layar dengan ringan, tanpa membebani ADB",ok:()=>{try{return N.usageCan()}catch(e){return true}},ask:()=>N.usageAsk()},
  {n:"Bebas Hemat Baterai",d:"Cegah sistem mematikan Game Space dan overlay saat bermain",ok:()=>{try{return N.hasBatt()}catch(e){return true}},ask:()=>N.askBatt()},
- {n:"Izin Sistem (otomatis)",d:"Untuk animasi, log, dan ganti Private DNS. Diberikan otomatis lewat ADB nirkabel",ok:()=>N.hasSecure(),ask:null}];
+ {n:"Izin Sistem (otomatis)",d:"Untuk animasi dan ganti Private DNS. Diberikan otomatis lewat ADB nirkabel",ok:()=>N.hasSecure(),ask:null}];
 const ASKED=new Set();
 function renderPerm(){const box=$("perms");box.innerHTML="";
  PERMS.forEach(p=>{const ok=p.ok(),r=document.createElement("div");r.className="row";r.innerHTML='<div class="t"><b></b><small></small></div>';
@@ -766,16 +758,8 @@ window.onPingTest=o=>{$("nett").disabled=false;$("nett").textContent="Ulangi Tes
  const g=o.avg<30&&o.jit<8&&o.loss===0?["Sangat baik","Stabil untuk game kompetitif."]:o.avg<60&&o.jit<20&&o.loss<10?["Baik","Cukup lancar untuk kebanyakan game."]:o.avg<100&&o.loss<20?["Cukup","Bisa terasa lag. Dekati router atau coba DNS lain."]:["Buruk","Jaringan tidak stabil. Ganti jaringan atau matikan unduhan di latar."];
  k.hidden=false;k.innerHTML=[["Rata-rata",o.avg+"<small> ms</small>"],["Min / Maks",o.min+" / "+o.max],["Jitter",o.jit+"<small> ms</small>"],["Loss",o.loss+"<small>%</small>"],["Balasan",o.ok+"/"+o.n],["Nilai",g[0]]].map(x=>`<div><span class="lbl">${x[0]}</span><b>${x[1]}</b></div>`).join("");
  $("netg").textContent=g[1]+(o.loss>0?" Packet loss "+o.loss+"%.":"");};
-// baterai & suhu
-const THN=["Normal","Ringan","Sedang","Berat","Kritis","Darurat","Mati"],HLN={2:"Baik",3:"Terlalu panas",4:"Rusak",5:"Tegangan lebih",7:"Dingin"};
-function renderPower(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
- const it=[["Baterai",(b.pct??"–")+"<small>%</small>"],["Suhu",b.temp>0?b.temp.toFixed(1)+"<small> °C</small>":"–"],["Arus",b.ma>0?(b.chg?"+":"−")+b.ma+"<small> mA</small>":"–"],["Tegangan",b.v>0?(b.v/1000).toFixed(2)+"<small> V</small>":"–"],["Kesehatan",HLN[b.hl]||"–"],["Termal",b.th>=0?(THN[b.th]||"–"):"–"]];
- $("pwk").innerHTML=it.map(x=>`<div><span class="lbl">${x[0]}</span><b>${x[1]}</b></div>`).join("")}
-$("pwr").onclick=()=>{renderPower();tick()};
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.t==="lab")renderPower()}));
 $("gq").oninput=renderList;$("sortB").onclick=()=>{S.set.sort=((S.set.sort||0)+1)%3;sv();renderList()};
 Object.assign(MK4={netInfo:()=>'{"t":"wifi","rssi":-54,"link":433}',pingTest:()=>setTimeout(()=>onPingTest({avg:28,min:19,max:51,jit:6,loss:8,ok:11,n:12}),1500),copy:t=>{try{navigator.clipboard.writeText(t)}catch(e){}},paste:()=>""},{});for(const k in MK4)if(!N[k])N[k]=MK4[k];
-renderPower();
 
 // ================= ROG DEEP =================
 // --- Aura ---
@@ -828,16 +812,16 @@ function xToggle(){
   try{N.awake(true)}catch(e){}
   sv();xUI();rogNotify(miss.length?"warn":"x","MODE X AKTIF",miss.length?"Izin belum ada: "+miss.join(", "):"Performa penuh · semua pengaturan menyala",miss.length?4200:2800,false);XOPZ=1;runOpz(true)}
  else{S.x=false;XOPZ=0;const xe=S.xe||{};S.xe=null;window._xoff=true;
-  try{N.normal(JSON.stringify({opAnim:1,opLog:1,opScan:1}))}catch(e){}
+  try{N.normal(JSON.stringify({opAnim:1,opScan:1}))}catch(e){}
   if(xe.dnd)try{N.dnd(false)}catch(e){}
   if(xe.gm)xe.gm.forEach(p=>{const g=S.games.find(x=>x.p===p);if(!(g&&g.pf&&g.pf.gm))try{N.gameMode(p,false)}catch(e){}});
   if(xe.hz)try{if(S.lab.hz){const m=N.maxHz();N.setHz(m,m)}else N.setHz(0,N.maxHz())}catch(e){}
-  try{N.awake(!!S.lab.awake)}catch(e){}
+  try{N.awake(false)}catch(e){}
   sv();xUI();rogNotify("ok","MODE X NONAKTIF","Kembali ke performa normal",2800,false)}
  tick()}
 // ================= v2.11 ARMOURY =================
 // --- validasi setelan (juga dipakai setelah Pulihkan) ---
-function fixSet(){const s=S.set,n=(k,a,b,d)=>{s[k]=Number.isInteger(s[k])&&s[k]>=a&&s[k]<=b?s[k]:d};
+function fixSet(){for(const k of["lat","mon","awake","hap"])delete S.lab[k];const s=S.set,n=(k,a,b,d)=>{s[k]=Number.isInteger(s[k])&&s[k]>=a&&s[k]<=b?s[k]:d};
  n("au",0,6,0);n("aup",0,2,1);n("view",0,1,0);n("host",0,3,0);n("sort",0,2,0);
  for(const k of["skin","xh","xhc","xhs"])delete s[k];
  for(const g of S.games)delete g.ov;
