@@ -728,17 +728,23 @@ public class MainActivity extends Activity {
 
         JSONObject junk(boolean fast) throws Exception {
             long before = freeBytes();
-            wipe(getCacheDir());
-            wipe(getExternalCacheDir());
-            boolean sys;
-            if (shzState() == 2 && fast) {
-                // mode cepat: trim cache sistem berjalan di latar, tidak ditunggu
-                new Thread(() -> Shell.runT("pm trim-caches 999G", 8000)).start();
-                sys = true;
-            } else sys = shzState() == 2 ? Shell.runT("pm trim-caches 999G", 6000).rc == 0 : trimSystemCache();
-            if (!fast) { try { Thread.sleep(400); } catch (InterruptedException e) { } }
-            long freed = Math.max(0, freeBytes() - before);
-            String d = freed > 1048576 ? (freed / 1048576) + " MB sampah dibersihkan" : "Sudah bersih";
+            long freed = wipe(getCacheDir()) + wipe(getExternalCacheDir());
+            boolean sys = true;
+            if (shzState() == 2) {
+                // satu perintah cepat: ukur lalu hapus cache eksternal SEMUA aplikasi (angka nyata, tidak bergantung trim sistem)
+                Shell.R r = Shell.runT("du -sck /sdcard/Android/data/*/cache /sdcard/Android/media/*/cache 2>/dev/null | tail -n 1; rm -rf /sdcard/Android/data/*/cache/* /sdcard/Android/media/*/cache/* 2>/dev/null", 5000);
+                try {
+                    String t = r.out == null ? "" : r.out.trim();
+                    int e = 0;
+                    while (e < t.length() && Character.isDigit(t.charAt(e))) e++;
+                    if (e > 0) freed += Long.parseLong(t.substring(0, e)) * 1024L;
+                } catch (Throwable x) { }
+            } else {
+                sys = trimSystemCache();
+                try { Thread.sleep(400); } catch (InterruptedException e) { }
+                freed = Math.max(freed, freeBytes() - before);
+            }
+            String d = freed > 1048576 ? (freed / 1048576) + " MB sampah dibersihkan" : (freed > 1024 ? (freed / 1024) + " KB sampah dibersihkan" : "Sudah bersih");
             if (!sys) d += " (cache aplikasi lain tidak terjangkau)";
             JSONObject o = st("opJunk", true, d);
             o.put("freed", freed);
@@ -747,10 +753,7 @@ public class MainActivity extends Activity {
 
         JSONObject bg(boolean fast) throws Exception {
             int n = killBg();
-            if (shzState() == 2) {
-                if (fast) new Thread(() -> Shell.runT("am kill-all", 4000)).start();
-                else Shell.runT("am kill-all", 4000);
-            }
+            if (shzState() == 2) Shell.runT("am kill-all", 3000);
             JSONObject o = st("opBg", true, n + " aplikasi latar ditutup");
             o.put("n", n);
             return o;
@@ -793,8 +796,8 @@ public class MainActivity extends Activity {
         }
 
         JSONObject logBuf() throws Exception {
-            boolean ok = logIs("64");
-            if (!ok) { run("logcat -G 64K"); ok = logIs("64"); }
+            String lo = run("logcat -G 64K; logcat -g").out.toLowerCase(Locale.US);
+            boolean ok = lo.contains("ring buffer is 64 kib") || lo.contains("ring buffer is 64kb");
             return st("opLog", ok, ok ? "Buffer log = 64K" : "Butuh ADB nirkabel agar buffer log bisa diubah");
         }
 
@@ -819,6 +822,8 @@ public class MainActivity extends Activity {
                     JSONObject o = new JSONObject();
                     o.put("r", r); o.put("ramB", ramB); o.put("ramA", mi.availMem);
                     js("onOptimez(" + o + ")");
+                    // pembersihan cache sistem penuh itu lambat: dikerjakan sesudah hasil tampil (hanya OPTIMEZ manual)
+                    if (!fast && on(c, "opJunk") && shzState() == 2) Shell.runT("pm trim-caches 999G", 6000);
                 } catch (Exception e) { js("onOptimez({\"r\":[],\"err\":1})"); }
             }).start();
         }
