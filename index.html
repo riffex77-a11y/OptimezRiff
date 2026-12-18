@@ -309,7 +309,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
 #intro{position:fixed;inset:0;z-index:120;background:#000;display:none;opacity:1;transition:opacity .5s}
 #intro.on{display:block}#intro.out{opacity:0;pointer-events:none}
 #hub.rot,#intro.rot{inset:auto;top:0;left:0;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
-#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
+#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;background:#000}
 #intro video{opacity:0;transition:opacity .25s;pointer-events:none}#intro video.pl{opacity:1}
 #intro video::-webkit-media-controls,#intro video::-webkit-media-controls-start-playback-button,#intro video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
 #hub{position:fixed;inset:0;z-index:119;display:none;overflow:hidden;background:#040406;--px:0;--py:0;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -625,7 +625,7 @@ function doLaunch(g,skip){
  if(S.gs!==false){try{if(N.gsCan())N.gsStart(g.p,accHex());else toast("Overlay belum aktif: buka Game-Labs › Game Space")}catch(e){}}
  if(!N.launch(g.p)){try{N.gsStop()}catch(e){}ap.sn=0;try{N.gsSnapClear()}catch(e){}toast("Tidak bisa membuka "+g.n);undo(ap);if(IG)closeHub();return}
  g.lt=Date.now();S.lastG=g.p;S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv();
- if(IG)setTimeout(()=>{if(IG&&S.play)closeHub()},2500)} // cadangan; normalnya hub ditutup lewat leaveHub saat app ke belakang
+ if(IG)setTimeout(()=>{if(IG&&S.play)closeHub()},15000)} // cadangan; hub ditutup native saat app benar-benar tak terlihat (onStop)
 
 // ===== TOMBOL MAIN: intro landscape (tak bisa dilewati) -> halaman miring -> game =====
 let IG=null,IGstage=0,IGt=0,IGerr=0,HRAF=0,HTM=[];

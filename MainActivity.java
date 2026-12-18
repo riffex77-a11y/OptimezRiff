@@ -183,16 +183,23 @@ public class MainActivity extends Activity {
         super.onPause();
         stopBoot();
         netWatch(false);
-        try { web.evaluateJavascript("if(window.svFlush)svFlush();if(window.leaveHub)leaveHub()", null); } catch (Throwable t) { }
+        try { web.evaluateJavascript("if(window.svFlush)svFlush()", null); } catch (Throwable t) { }
         web.onPause();
         web.pauseTimers();
+    }
+
+    // Tutup halaman Main/landscape hanya setelah app benar-benar tak terlihat (game sudah tampil),
+    // bukan di onPause: di onPause transisi masih berjalan dan layar APK terlihat berputar ke portrait
+    @Override protected void onStop() {
+        super.onStop();
+        try { web.evaluateJavascript("if(window.leaveHub)leaveHub()", null); } catch (Throwable t) { }
     }
 
     @Override protected void onResume() {
         super.onResume();
         web.resumeTimers();
         web.onResume();
-        web.evaluateJavascript("if(window.back)back()", null);
+        web.evaluateJavascript("if(window.leaveHub)leaveHub();if(window.back)back()", null);
         adbAuto();
         netWatch(true);
     }
