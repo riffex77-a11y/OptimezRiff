@@ -604,9 +604,8 @@ function finishOpz(o){const ob=$("orb");ob.classList.remove("run");$("opz").disa
  S.opt=S.opt||{ap:{}};o.r.forEach(x=>{if(x.ok&&(x.k==="opAnim"||x.k==="opLog"))S.opt.ap[x.k]=true});S.opt.t=Date.now();S.opN=(S.opN||0)+1;S.opLog=(S.opLog||[]).concat({t:Date.now(),mb:Math.round(((o.ramA||0)-(o.ramB||0))/1048576)}).slice(-20);sv();
  const mb=Math.max(0,Math.round(((o.ramA||0)-(o.ramB||0))/1048576)),bad=o.r.filter(x=>!x.ok).map(x=>OPL[x.k]||x.k);
  opInfo();readStats();
- const jk=o.r.find(x=>x.k==="opJunk"),jm=jk&&jk.freed?jk.freed/1048576:0,js2=jm?" · sampah "+(jm<10?jm.toFixed(1):Math.round(jm))+" MB":"",tm=o.ms?" · "+(o.ms/1000).toFixed(1)+" dtk":"";
  if(o.det)try{console.log("OPTIMEZ "+o.det)}catch(e){}
- toast("Selesai · RAM bebas +"+mb+" MB"+js2+tm+(o.det?" ("+o.det+")":"")+(o.busy?" · ADB sibuk, hasil sampah/latar belum akurat, coba lagi":"")+(bad.length?" · belum berhasil: "+bad.join(", ")+" (butuh ADB nirkabel)":""),(bad.length||o.busy)?5000:4200);
+ toast("OPTIMEZ berhasil",2400);
  if(g)setTimeout(()=>launch(g,true),500)}
 $("opn").onclick=()=>{tick();if(S.x){xToggle();return}
  $("opn").disabled=true;try{N.normal(JSON.stringify({opAnim:1,opLog:1}))}catch(e){window.onNormal({r:[]})}};
@@ -930,7 +929,7 @@ let heatT=0;
 function heatCheck(){if(S.lab.heat===false)return;const tp=window.TEMP||0;
  if(tp>=44&&Date.now()-heatT>120000){heatT=Date.now();rogNotify("warn","SUHU TINGGI",Math.round(tp)+"°C · istirahatkan HP sebentar",4000)}}
 // --- Boot ---
-{const bt=$("boot");snd("bootSound");const done=()=>{try{N.bootStop()}catch(e){}bt.classList.add("out");setTimeout(()=>bt.remove(),500)};let _bd=0;const fin=sk=>{if(_bd)return;_bd=1;if(sk)done();else{bt.classList.add("out");setTimeout(()=>bt.remove(),500)}};bt.onclick=()=>fin(1);const bn=S.bootN||0;S.bootN=bn+1;try{sv()}catch(e){}if(bn>=1)setTimeout(()=>fin(1),1200);else setTimeout(()=>fin(0),2700)}
+{const bt=$("boot");snd("bootSound");const done=()=>{try{N.bootStop()}catch(e){}bt.classList.add("out");setTimeout(()=>bt.remove(),500)};let _bd=0;const fin=sk=>{if(_bd)return;_bd=1;if(sk)done();else{bt.classList.add("out");setTimeout(()=>bt.remove(),500)}};bt.onclick=()=>fin(1);setTimeout(()=>fin(0),2700)}
 $("uid").textContent=S.id;$("uid2").textContent=S.id;fixSet();sv();apply();renderFeat();renderList();readStats();applyAcc();opInfo();renderShz();xUI();renderAura();renderHosts();renderBench();renderRank();renderGs();if(!S.onb){if(permsOk()){S.onb=true;sv()}else showOnb(true)}
 N.apps();N.ping();N.cpu();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{const t=document.body.dataset.t;if(document.hidden||(t!=="me"&&t!=="lobi"))return;readStats();heatCheck();if(S.lab.live!==false||t==="me"){N.ping();N.cpu()}},2000);
 </script></body></html>
