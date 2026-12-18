@@ -94,6 +94,7 @@ public class MainActivity extends Activity {
     static final java.util.regex.Pattern PKG_OK = java.util.regex.Pattern.compile("[A-Za-z0-9_.]{1,255}");
     static final java.util.regex.Pattern HOST_OK = java.util.regex.Pattern.compile("[A-Za-z0-9.\\-]{1,253}");
     WebView web;
+    volatile boolean fullScreen;
     String pending;
     final java.util.concurrent.ExecutorService stateEx = java.util.concurrent.Executors.newSingleThreadExecutor();
 
@@ -118,6 +119,7 @@ public class MainActivity extends Activity {
                 l = ins.getSystemWindowInsetLeft(); t = ins.getSystemWindowInsetTop();
                 r = ins.getSystemWindowInsetRight(); bt = ins.getSystemWindowInsetBottom();
             }
+            if (fullScreen) { v.setPadding(0, 0, 0, 0); return ins; } // intro/halaman Main: layar penuh
             v.setPadding(l, t, r, bt);
             return ins;
         });
@@ -664,6 +666,36 @@ public class MainActivity extends Activity {
             bm.compress(Build.VERSION.SDK_INT >= 30 ? Bitmap.CompressFormat.WEBP_LOSSY : Bitmap.CompressFormat.WEBP, 85, bo);
             bm.recycle();
             return "data:image/webp;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
+        }
+
+        // Layar penuh sungguhan (tanpa bilah sistem & poni) untuk intro dan halaman Main
+        @JavascriptInterface public void immersive(boolean on) {
+            runOnUiThread(() -> {
+                fullScreen = on;
+                android.view.Window w = getWindow();
+                if (Build.VERSION.SDK_INT >= 28) {
+                    WindowManager.LayoutParams lp = w.getAttributes();
+                    lp.layoutInDisplayCutoutMode = on
+                        ? (Build.VERSION.SDK_INT >= 30 ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES)
+                        : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+                    w.setAttributes(lp);
+                }
+                if (Build.VERSION.SDK_INT >= 30) {
+                    android.view.WindowInsetsController c = w.getInsetsController();
+                    if (c != null) {
+                        if (on) {
+                            c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                            c.hide(android.view.WindowInsets.Type.systemBars());
+                        } else c.show(android.view.WindowInsets.Type.systemBars());
+                    }
+                } else {
+                    w.getDecorView().setSystemUiVisibility(on
+                        ? (View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+                        : View.SYSTEM_UI_FLAG_VISIBLE);
+                }
+                web.requestApplyInsets();
+            });
         }
 
         // Intro tombol Main: paksa landscape saat video, kembali bebas setelahnya
