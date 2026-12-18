@@ -125,6 +125,7 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false); // video intro tombol Main
         // Kunci WebView: hanya konten lokal aplikasi, tidak boleh membuka halaman luar yang bisa memakai jembatan Native
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
