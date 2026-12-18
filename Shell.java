@@ -45,6 +45,13 @@ final class Shell {
         return run(line, ms, 0);
     }
 
+    /** Pembacaan berkala yang penting (FPS): boleh menunggu giliran sebentar, tidak langsung dilewati saat jalur ADB dipakai pembaca lain. */
+    static R runW(String line, long killMs, long waitMs) {
+        R r = new R();
+        if (HOLD.get() > 0) { r.out = "ADB sibuk"; return r; }
+        return run(line, killMs, waitMs);
+    }
+
     private static R run(String line, long killMs, long lockMs) {
         R r = new R();
         if (AdbShell.connected()) return adb(line, killMs, lockMs);

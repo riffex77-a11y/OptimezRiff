@@ -1,5 +1,10 @@
 # DragonRiff (perubahan terbaru)
 
+## 2.20.5
+- **FPS**: pembacaan FPS tidak lagi dilewati saat jalur ADB dipakai pembaca lain (CPU, aplikasi depan); kini menunggu giliran sampai 4 detik. Cadangan TimeStats dihapus karena angkanya ~4x lipat di perangkat uji.
+- **Debugging nirkabel mati sendiri**: aplikasi memantau setelan `adb_wifi_enabled` dan menyambung ulang otomatis begitu Anda menyalakannya lagi. Notifikasi "masukkan kode" yang tertinggal dihapus tiap kali sambungan berhasil.
+- versionName 2.20.5, versionCode 65 (sebelumnya tetap 2.20.2 di build perbaikan, sehingga diagnosa menampilkan versi lama).
+
 ## Perbaikan setelah 2.20.2
 - **FPS tidak terbaca di Android 16 (diperbaiki)**: nama layer game salah dipotong (awalan hash seperti `47fd847` adalah bagian dari nama layer), sehingga `dumpsys SurfaceFlinger --latency` selalu kosong. Nama kini dipakai persis seperti di SurfaceFlinger.
 - **Notifikasi "ADB nirkabel tersambung" dihapus**. Banner "Proses debug nirkabel" di atas layar berasal dari sistem Android, bukan aplikasi.

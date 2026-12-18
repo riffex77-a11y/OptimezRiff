@@ -65,8 +65,17 @@ public class AdbPairReceiver extends BroadcastReceiver {
                     .addRemoteInput(ri).build();
                 b.addAction(a).setOngoing(true);
             }
+            if (withInput) guideT = System.currentTimeMillis();
             nm.notify(NID, b.build());
         } catch (Throwable t) { }
+    }
+
+    static volatile long guideT = 0;
+
+    /** Hapus notifikasi kode pairing yang tertinggal, kecuali pairing baru dimulai beberapa menit terakhir. */
+    static void clearStale(Context c) {
+        if (guideT != 0 && System.currentTimeMillis() - guideT < 600000L) return;
+        clear(c);
     }
 
     static void clear(Context c) {

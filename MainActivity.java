@@ -139,6 +139,7 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "Native");
         web.loadUrl("file:///android_asset/index.html");
+        adbWatch(true);
     }
 
     @Override protected void onNewIntent(Intent i) {
@@ -188,6 +189,39 @@ public class MainActivity extends Activity {
         netWatch(true);
     }
 
+    // Debugging nirkabel dinyalakan lagi (sering mati sendiri saat WiFi berganti/layar lama mati): sambung ulang otomatis
+    private android.database.ContentObserver adbObs;
+
+    void adbWatch(boolean on) {
+        try {
+            if (on && adbObs == null && AdbShell.supported()) {
+                adbObs = new android.database.ContentObserver(new Handler(Looper.getMainLooper())) {
+                    @Override public void onChange(boolean self) {
+                        int en = 0;
+                        try { en = Settings.Global.getInt(getContentResolver(), "adb_wifi_enabled", 0); } catch (Throwable t) { }
+                        if (en != 1 || !AdbShell.paired(MainActivity.this) || AdbShell.connected()) return;
+                        final Context app = getApplicationContext();
+                        new Thread(() -> {
+                            try { Thread.sleep(1500); } catch (InterruptedException e) { }   // beri waktu mDNS mengumumkan layanan
+                            for (int i = 0; i < 6 && !AdbShell.connected(); i++) {
+                                if (AdbShell.AUTO_BUSY.compareAndSet(false, true)) {
+                                    try {
+                                        if (AdbShell.connect(app, 3000)) { js("if(window.onAdb)onAdb(\"ok\",2)"); return; }
+                                    } finally { AdbShell.AUTO_BUSY.set(false); }
+                                }
+                                try { Thread.sleep(2500); } catch (InterruptedException e) { }
+                            }
+                        }).start();
+                    }
+                };
+                getContentResolver().registerContentObserver(Settings.Global.getUriFor("adb_wifi_enabled"), false, adbObs);
+            } else if (!on && adbObs != null) {
+                getContentResolver().unregisterContentObserver(adbObs);
+                adbObs = null;
+            }
+        } catch (Throwable t) { adbObs = null; }
+    }
+
     // Jaringan berganti (WiFi pindah): periksa sambungan ADB, bila putus coba sambung ulang beberapa kali
     private ConnectivityManager.NetworkCallback netCb;
 
@@ -224,6 +258,8 @@ public class MainActivity extends Activity {
 
     // Sambung ulang otomatis ke ADB nirkabel (bila sudah pernah pairing) tanpa mengganggu tampilan
     void adbAuto() {
+        // sudah pernah pairing: notifikasi "masukkan kode" tidak diperlukan lagi
+        if (AdbShell.supported() && AdbShell.paired(this)) AdbPairReceiver.clearStale(this);
         if (!AdbShell.supported() || AdbShell.connected() || !AdbShell.paired(this)) return;
         if (!AdbShell.AUTO_BUSY.compareAndSet(false, true)) return;
         final Context app = getApplicationContext();
@@ -281,6 +317,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        adbWatch(false);
         stopBoot();
         try { web.removeJavascriptInterface("Native"); web.destroy(); } catch (Throwable e) { }
         super.onDestroy();
@@ -3609,7 +3646,7 @@ public class MainActivity extends Activity {
         // daftar layer milik game, urut dari yang paling mungkin: SurfaceView BLAST, SurfaceView, lainnya
         java.util.List<String> fpsCands() {
             java.util.List<String> l1 = new java.util.ArrayList<>(), l2 = new java.util.ArrayList<>(), l3 = new java.util.ArrayList<>();
-            String out = Shell.runQ("dumpsys SurfaceFlinger --list", 5000).out;
+            String out = Shell.runW("dumpsys SurfaceFlinger --list", 6000, 4000).out;
             for (String ln : out.split("\n")) {
                 ln = ln.trim();
                 if (ln.isEmpty() || !ln.contains(pkg)) continue;
@@ -3625,7 +3662,7 @@ public class MainActivity extends Activity {
 
         // FPS satu layer dari riwayat waktu tampil (tidak bergantung pada jam perangkat)
         int fpsOf(String layer) {
-            String out = Shell.runQ("dumpsys SurfaceFlinger --latency '" + layer.replace("'", "") + "'", 5000).out;
+            String out = Shell.runW("dumpsys SurfaceFlinger --latency '" + layer.replace("'", "") + "'", 6000, 4000).out;
             String[] ls = out.split("\n");
             if (ls.length < 4) return -1;
             long[] ts = new long[ls.length];
@@ -3701,14 +3738,9 @@ public class MainActivity extends Activity {
         }
 
         int readFps() {
-            if (fpsMode != 2) {
-                int v = readFpsLatency();
-                if (v > 0) { fpsMode = 1; return v; }
-            }
-            if (fpsMode != 1) {
-                int v = readFpsTimeStats();
-                if (v > 0) { fpsMode = 2; return v; }
-            }
+            // TimeStats tidak dipakai lagi: totalFrames-nya menghitung ~4x lipat frame sebenarnya di perangkat uji (angka salah)
+            int v = readFpsLatency();
+            if (v > 0) { fpsMode = 1; return v; }
             return -1;
         }
 

@@ -228,9 +228,9 @@ final class AdbShell {
         if (!supported()) { lastError = "Butuh Android 11 atau lebih baru"; return false; }
         try {
             Mgr m = mgr(c);
-            if (m.isConnected()) { up = true; return true; }
+            if (m.isConnected()) { up = true; AdbPairReceiver.clearStale(c); return true; }
             boolean ok = m.autoConnect(c.getApplicationContext(), timeoutMs);
-            if (ok || m.isConnected()) { up = true; lastError = ""; return true; }
+            if (ok || m.isConnected()) { up = true; lastError = ""; AdbPairReceiver.clearStale(c); return true; }
             up = false;
             lastError = "Tidak bisa tersambung";
             return false;
