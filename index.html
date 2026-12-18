@@ -423,7 +423,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
  <div class="card" id="perms" style="padding:4px 18px"></div>
  <div class="card" id="shzSum" hidden style="margin-top:12px;padding:14px 18px"></div>
  <div class="sub" id="skipNote" hidden style="margin:12px 2px;line-height:1.5;color:#ffb02e">Tanpa ADB nirkabel: sampah dan proses latar tidak terukur, animasi dan buffer log tidak bisa diubah, CPU tidak terbaca, dan ganti Private DNS tidak tersedia.</div>
- <div class="sub" style="margin:12px 2px;line-height:1.5">Cara termudah: izinkan <b>Notifikasi</b>, sambungkan <b>Debug Nirkabel</b> bawaan (Android 11+), lalu tekan <b>Izinkan Semua</b>, semua izin diberikan otomatis. Tanpa ADB nirkabel, beri izin satu per satu. Kalau ditolak sistem (Android 13+), buka Info Aplikasi, titik tiga kanan atas, pilih <b>Izinkan setelan terbatas</b>.</div>
+ <div class="sub" style="margin:12px 2px;line-height:1.5">Cara termudah: sambungkan <b>Debug Nirkabel</b> bawaan (Android 11+; izin notifikasi diminta saat pairing), lalu tekan <b>Izinkan Semua</b>, semua izin diberikan otomatis. Tanpa ADB nirkabel, beri izin satu per satu. Kalau ditolak sistem (Android 13+), buka Info Aplikasi, titik tiga kanan atas, pilih <b>Izinkan setelan terbatas</b>.</div>
  <button class="btn" id="permAll" style="width:100%;margin-top:14px">Izinkan Semua</button>
  <button class="btn s" id="permGo" style="width:100%;margin-top:10px">Masuk ke Aplikasi</button></div></div>
 <div id="adbBn" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:98px;width:min(92vw,420px);z-index:45;align-items:center;gap:10px;padding:11px 14px;background:#0b0b10;border:1px solid var(--a);box-shadow:0 12px 30px rgba(0,0,0,.5)"><span id="adbBt" style="flex:1;font-size:13.5px;font-weight:600"></span><button class="btn s" id="adbBb" style="padding:7px 12px">Sambung</button></div>
@@ -436,9 +436,20 @@ const N=window.Native||{ // pratinjau di browser
  launch:()=>true,gsCan:()=>true,gsOn:()=>false,usageCan:()=>true,usageAsk:()=>{},gsStart:()=>true,gsStop:()=>{},gsSnap:()=>{},gsSnapClear:()=>{},gsAsk:()=>{},clean:()=>12,ping:()=>setTimeout(()=>onPing(15+Math.floor(Math.random()*30)),200),awake:()=>{}};
 let S={id:Math.random().toString(16).slice(2,10),games:[],lab:{lat:false,mon:true,clean:true,awake:false,live:true,hap:true},last:null,play:null};
 const safeAssign=(t,s)=>{for(const k of Object.keys(s))if(k!=="__proto__"&&k!=="constructor"&&k!=="prototype")t[k]=s[k];return t};
-try{const r=localStorage.getItem("optimezriff2");if(r)S=safeAssign(S,JSON.parse(r))}catch(e){}
+// Data dibaca dari localStorage DAN penyimpanan native (SharedPreferences); yang lebih baru dipakai.
+// localStorage WebView bisa gagal tertulis bila aplikasi dimatikan sebentar setelah menambah game.
+{let a=null,b=null;
+ try{const r=localStorage.getItem("optimezriff2");if(r)a=JSON.parse(r)}catch(e){}
+ try{const r=window.Native&&Native.loadState&&Native.loadState();if(r)b=JSON.parse(r)}catch(e){}
+ const p=a&&b?((b._ts||0)>(a._ts||0)?b:a):(a||b);
+ if(p&&typeof p==="object")S=safeAssign(S,p)}
 if(S.lab.live===undefined)S.lab.live=true;if(S.lab.hap===undefined)S.lab.hap=true;for(const k of["heat"])if(S.lab[k]===undefined)S.lab[k]=true;delete S.lab.oled;delete S.lab.tele;delete S.lab.aura;delete S.lab.snd;delete S.lab.crt;delete S.lab.fps;delete S.grp;S.set=Object.assign({host:0,sort:0},S.set||{});delete S.set.osz;delete S.set.oal;if(S.accV!==2){S.acc=0;S.accV=2}
-const sv=()=>{try{localStorage.setItem("optimezriff2",JSON.stringify(S))}catch(e){}};
+let _svT=0,_svJ="";
+function svFlush(){clearTimeout(_svT);_svT=0;if(!_svJ)return;const j=_svJ;_svJ="";try{N.saveState&&N.saveState(j)}catch(e){}}
+const sv=()=>{S._ts=Date.now();let j;try{j=JSON.stringify(S)}catch(e){return}
+ try{localStorage.setItem("optimezriff2",j)}catch(e){}
+ _svJ=j;if(!_svT)_svT=setTimeout(svFlush,200)};
+addEventListener("pagehide",svFlush);document.addEventListener("visibilitychange",()=>{if(document.hidden)svFlush()});
 const snd=(f,...a)=>{try{N[f](...a)}catch(e){}};
 let ST={},hist=[],ping=-1,APPS=[],filt="all";
 const toast=(t,ms)=>{const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",ms||2400)};
@@ -626,7 +637,9 @@ function renderAdb(msg){const a=adbS(),paired=(()=>{try{return N.adbPaired()}cat
  $("adbSt").textContent=msg?(msg==="ok"?"Tersambung. Izin khusus aktif.":msg):a===0?"Perangkat ini Android 10 ke bawah, Debug Nirkabel tidak tersedia.":a===2?"Tersambung. Izin khusus aktif.":""}
 function askShz(){renderAdb();$("adbm").classList.add("on")}
 $("adbx").onclick=()=>{window._adbClosed=true;$("adbm").classList.remove("on");renderPerm()};
-$("adbGo").onclick=()=>{try{N.adbGuide()}catch(e){}$("adbSt").textContent="Menunggu pairing… balas notifikasi DragonRiff dengan kode 6 angka."};
+$("adbGo").onclick=()=>{let n=true;try{n=N.hasNotif()}catch(e){}
+ if(n){startPair();return}
+ window._pairWait=true;$("adbSt").textContent="Izinkan notifikasi dulu, supaya kode pairing bisa diketik di notifikasi.";try{N.askNotif()}catch(e){window._pairWait=false}};
 $("adbCon").onclick=()=>{$("adbSt").textContent="Menyambungkan…";try{N.adbConnect()}catch(e){}};
 $("adbOff").onclick=()=>{adbWas=false;adbBn("");try{N.adbOff()}catch(e){}};
 window.onAdb=(msg,st)=>{renderAdb(msg);renderShz();renderPerm();
@@ -712,7 +725,6 @@ const _re=renderExtra;renderExtra=function(){_re();const ss=S.sessions||[],tm=ss
  ss.forEach(e=>by[e.n]=(by[e.n]||0)+e.m);const top=Object.keys(by).sort((a,b)=>by[b]-by[a])[0];
  $("s1").textContent=ss.length;$("s2").textContent=ss.length?fmt(Math.round(tm/ss.length)):"–";$("s3").textContent=top?top+" · "+fmt(by[top]):"Belum ada sesi"};
 const PERMS=[
- {n:"Notifikasi",d:"Dibutuhkan untuk kode pairing dan pemberitahuan DragonRiff",ok:()=>{try{return N.hasNotif()}catch(e){return true}},ask:()=>N.askNotif()},
  {n:"ADB Nirkabel",d:"Disarankan: OPTIMEZ penuh (sampah, proses latar, animasi, log) dan semua izin lain diberikan otomatis lewat Debug Nirkabel",ok:()=>shzS()===2,ask:()=>askShz()},
  {n:"Akses Jangan Ganggu",d:"Blokir notifikasi otomatis selama bermain",ok:()=>N.hasDnd(),ask:()=>N.askDnd()},
  {n:"Ubah Setelan Sistem",d:"Refresh rate maksimal per game",ok:()=>N.canWrite(),ask:()=>N.askWrite()},
@@ -729,18 +741,18 @@ function renderPerm(){const box=$("perms");box.innerHTML="";
  {const st=PERMS.filter(p=>p.ask&&(p.n!=="ADB Nirkabel"||shzS()>0)),dn=st.filter(p=>{try{return p.ok()}catch(e){return true}}).length,nx=st.find(p=>{try{return !p.ok()}catch(e){return false}});
   $("obStep").textContent=nx?"Langkah "+(dn+1)+" dari "+st.length+": "+nx.n:"Semua izin siap";$("obCnt").textContent=dn+"/"+st.length;$("obBar").style.width=Math.round(dn/Math.max(1,st.length)*100)+"%";
   if(nx)[...box.children].forEach(r=>{if(r.querySelector("b").textContent===nx.n){r.style.borderLeft="3px solid var(--a)";r.style.paddingLeft="10px"}});
-  const nt=(()=>{try{return N.hasNotif()}catch(e){return true}})();
-  $("permAll").textContent=shzS()===2?"Izinkan Semua":!nt?"Lanjut: Izinkan Notifikasi":(shzS()===1&&!window._adbClosed)?"Lanjut: Sambungkan ADB Nirkabel":"Izinkan Semua";
+  $("permAll").textContent=shzS()===2?"Izinkan Semua":(shzS()===1&&!window._adbClosed)?"Lanjut: Sambungkan ADB Nirkabel":"Izinkan Semua";
   $("skipNote").hidden=shzS()!==1}
  $("permAll").hidden=!PERMS.some(p=>!p.ok());
  if(window._autoOnb&&!$("onb").hidden&&permsOk()){window._autoOnb=false;S.onb=true;S.chain=false;sv();$("onb").hidden=true;renderDns()}}
-function nextPerm(){const p=PERMS.filter((x,i)=>i!==1&&x.ask).find(x=>!x.ok()&&!ASKED.has(x.n));if(p){ASKED.add(p.n);p.ask()}else{S.chain=false;sv();renderPerm()}}
-const permsOk=()=>PERMS.filter((x,i)=>i!==1).every(p=>{try{return p.ok()}catch(e){return false}});
-function showOnb(auto){ASKED.clear();window._autoOnb=auto===true;renderPerm();$("onb").hidden=false;
- // Aktivasi pertama: langsung minta izin notifikasi (dibutuhkan untuk kode pairing ADB nirkabel)
- if(auto===true){let n=true;try{n=N.hasNotif()}catch(e){}if(!n){ASKED.add("Notifikasi");try{N.askNotif()}catch(e){}}}}
-window.onNotif=ok=>{renderPerm();if(ok){toast("Notifikasi diizinkan");if(!$("onb").hidden&&shzS()<2&&adbS()>0)askShz()}else toast("Notifikasi dibutuhkan untuk kode pairing")};
-$("permAll").onclick=()=>{if(!PERMS[0].ok()){ASKED.add(PERMS[0].n);try{N.askNotif()}catch(e){}return}if(shzS()===2){$("permAll").disabled=true;window._shzToast=true;try{N.shzGrant()}catch(e){$("permAll").disabled=false}return}if(shzS()===1&&!window._adbClosed){askShz();return}S.chain=true;ASKED.clear();nextPerm()};
+function nextPerm(){const p=PERMS.filter((x,i)=>i!==0&&x.ask).find(x=>!x.ok()&&!ASKED.has(x.n));if(p){ASKED.add(p.n);p.ask()}else{S.chain=false;sv();renderPerm()}}
+const permsOk=()=>PERMS.filter((x,i)=>i!==0).every(p=>{try{return p.ok()}catch(e){return false}});
+function showOnb(auto){ASKED.clear();window._autoOnb=auto===true;renderPerm();$("onb").hidden=false}
+// Izin notifikasi hanya diminta saat pairing (kode pairing diketik lewat notifikasi)
+function startPair(){window._pairWait=false;try{N.adbGuide()}catch(e){}$("adbSt").textContent="Menunggu pairing… balas notifikasi DragonRiff dengan kode 6 angka."}
+window.onNotif=ok=>{if(!window._pairWait)return;if(ok)startPair();else{window._pairWait=false;$("adbSt").textContent="Pairing butuh izin notifikasi untuk memasukkan kode. Ketuk Mulai Pairing lagi dan izinkan.";toast("Notifikasi dibutuhkan untuk kode pairing")}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&window._pairWait){let n=false;try{n=N.hasNotif()}catch(e){n=true}if(n)startPair()}});
+$("permAll").onclick=()=>{if(shzS()===2){$("permAll").disabled=true;window._shzToast=true;try{N.shzGrant()}catch(e){$("permAll").disabled=false}return}if(shzS()===1&&!window._adbClosed){askShz();return}S.chain=true;ASKED.clear();nextPerm()};
 let skipT=0;
 $("permGo").onclick=()=>{
  if(shzS()===1&&!skipT){skipT=setTimeout(()=>{skipT=0;$("permGo").textContent="Masuk ke Aplikasi"},4000);$("permGo").textContent="Lewati ADB? Ketuk lagi untuk masuk";return}
@@ -853,7 +865,7 @@ function armSet(i){tick();
  S.prof=i;sv();renderArm();
  const k=["man","silent","perf"][i],sub=["Pengaturan per game","Refresh 60 Hz \u00B7 DND","OPTIMEZ \u00B7 Mode Game \u00B7 Refresh maks"][i];
  rogNotify(k,"PROFIL "+ARM[i][0].toUpperCase(),sub,2400)}
-function rogNotify(kind,title,sub,ms,snd){const e=$("rn"),c=(RNC[kind]||RNC.ok).slice();if(kind==="x")c[0]=PAL[S.acc??0][1];ms=ms||2800;clearTimeout(rogNotify.t);
+function rogNotify(kind,title,sub,ms,snd){if(kind!=="warn")return;const e=$("rn"),c=(RNC[kind]||RNC.ok).slice();if(kind==="x")c[0]=PAL[S.acc??0][1];ms=ms||2800;clearTimeout(rogNotify.t);
  e.className="rn";const l=e.querySelector(".rnl");l.style.animation="none";void e.offsetWidth;l.style.animation="";
  e.style.setProperty("--rc",c[0]);e.style.setProperty("--rd",ms+"ms");$("rng").textContent=c[1];
  $("rnT").textContent=title;$("rnT").dataset.t=title;$("rnS").textContent=sub||"";
@@ -866,7 +878,7 @@ function xToggle(){
   if(N.hasDnd()){try{N.dnd(true);S.xe.dnd=1}catch(e){}}else miss.push("Jangan Ganggu");
   if(shzS()===2){S.xe.gm=S.games.map(g=>g.p);S.xe.gm.forEach(p=>{try{N.gameMode(p,true)}catch(e){}})}else miss.push("ADB nirkabel (Mode Game)");
   try{N.awake(true)}catch(e){}
-  sv();xUI();rogNotify("x","MODE X AKTIF",miss.length?"Izin belum ada: "+miss.join(", "):"Performa penuh · semua pengaturan menyala",miss.length?4200:2800,false);runOpz(true)}
+  sv();xUI();rogNotify(miss.length?"warn":"x","MODE X AKTIF",miss.length?"Izin belum ada: "+miss.join(", "):"Performa penuh · semua pengaturan menyala",miss.length?4200:2800,false);runOpz(true)}
  else{S.x=false;const xe=S.xe||{};S.xe=null;window._xoff=true;
   try{N.normal(JSON.stringify({opAnim:1,opLog:1}))}catch(e){}
   if(xe.dnd)try{N.dnd(false)}catch(e){}

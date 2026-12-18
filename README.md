@@ -1,3 +1,10 @@
+# DragonRiff (perubahan terbaru)
+
+## Perbaikan setelah 2.20.2
+- **Izin notifikasi tidak lagi diminta saat pertama dibuka**: aplikasi langsung tampil setelah loading. Izin baru diminta saat menekan **Mulai Pairing**; setelah diizinkan, pairing langsung berjalan. Game Space juga tidak lagi meminta izin ini.
+- **Game yang sudah ditambahkan tidak hilang lagi**: data disimpan di localStorage WebView dan juga disalin ke penyimpanan native (SharedPreferences). Saat aplikasi dibuka, data yang lebih baru dari keduanya dipakai.
+- **Notifikasi tak berguna dihapus**: banner ROG yang hanya membenarkan aksi (mode hapus, dipulihkan, ganti profil, Mode X, bench selesai, naik pangkat) tidak tampil lagi; peringatan (suhu tinggi, belum terpulihkan, izin Mode X kurang) tetap ada. Notifikasi layanan Game Space dibuat berprioritas minimum.
+
 # DragonRiff v2.18.2
 
 ## Baru di 2.18.2 (tanpa Shizuku, izin notifikasi saat aktivasi)

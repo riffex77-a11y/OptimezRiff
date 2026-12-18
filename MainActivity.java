@@ -97,6 +97,7 @@ public class MainActivity extends Activity {
     static final java.util.regex.Pattern HOST_OK = java.util.regex.Pattern.compile("[A-Za-z0-9.\\-]{1,253}");
     WebView web;
     String pending;
+    final java.util.concurrent.ExecutorService stateEx = java.util.concurrent.Executors.newSingleThreadExecutor();
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -173,6 +174,7 @@ public class MainActivity extends Activity {
         super.onPause();
         stopBoot();
         netWatch(false);
+        try { web.evaluateJavascript("if(window.svFlush)svFlush()", null); } catch (Throwable t) { }
         web.onPause();
         web.pauseTimers();
     }
@@ -631,6 +633,20 @@ public class MainActivity extends Activity {
                         openNotifSettings();
                     }
                 } catch (Throwable t) { }
+            });
+        }
+
+        // ===== Penyimpanan data aplikasi (cadangan native untuk localStorage WebView) =====
+        @JavascriptInterface public String loadState() {
+            try { return getSharedPreferences("dr_state", MODE_PRIVATE).getString("s", ""); }
+            catch (Throwable t) { return ""; }
+        }
+
+        @JavascriptInterface public void saveState(final String json) {
+            if (json == null || json.length() > 3000000) return;
+            stateEx.execute(() -> {
+                try { getSharedPreferences("dr_state", MODE_PRIVATE).edit().putString("s", json).commit(); }
+                catch (Throwable t) { }
             });
         }
 
@@ -1408,10 +1424,6 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public boolean gsStart(String pkg, String accent) {
             if (!Settings.canDrawOverlays(MainActivity.this)) return false;
-            // Android 13+: tanpa izin notifikasi, notifikasi layanan (tombol Tutup) tidak tampil
-            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                runOnUiThread(() -> { try { requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 77); } catch (Throwable t) { } });
-            }
             try {
                 Intent i = new Intent(MainActivity.this, GameSpaceService.class)
                     .putExtra("pkg", pkg != null && PKG_OK.matcher(pkg).matches() ? pkg : "")
@@ -1440,7 +1452,7 @@ public class MainActivity extends Activity {
      */
     public static class GameSpaceService extends Service {
         static final String ACT_STOP = "com.optimezriff.app.GS_STOP";
-        static final String CH = "gamespace";
+        static final String CH = "gamespace_min";
         static volatile boolean running = false;
 
         // id tile
@@ -1631,7 +1643,8 @@ public class MainActivity extends Activity {
         void goForeground() {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null) {
-                NotificationChannel c = new NotificationChannel(CH, "Game Space", NotificationManager.IMPORTANCE_LOW);
+                try { nm.deleteNotificationChannel("gamespace"); } catch (Throwable e) { }
+                NotificationChannel c = new NotificationChannel(CH, "Game Space", NotificationManager.IMPORTANCE_MIN);
                 c.setShowBadge(false);
                 nm.createNotificationChannel(c);
             }
