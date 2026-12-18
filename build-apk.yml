@@ -26,9 +26,6 @@ jobs:
             [ -f "app/src/main/java/com/optimezriff/app/$f" ] || { echo "::error::$f tidak ada di repo. Unggah semua berkas .java ke folder paling atas (sejajar index.html)."; exit 1; }
           done
           mv_if index.html app/src/main/assets/index.html
-          mv_if intro.mp4 app/src/main/assets/intro.mp4
-          mv_if DragonRiff_Intro.mp4 app/src/main/assets/intro.mp4
-          [ -f app/src/main/assets/intro.mp4 ] || { echo "::error::Video intro belum diunggah ke repo. Taruh intro.mp4 di folder paling atas (sejajar index.html)."; exit 1; }
           mv_if AndroidManifest.xml app/src/main/AndroidManifest.xml
           # ikon/logo lama dibuang supaya tidak bentrok atau tertimpa
           rm -f app/src/main/res/drawable/ic_launcher.xml app/src/main/res/drawable/ic_launcher.png
