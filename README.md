@@ -1,6 +1,9 @@
 # DragonRiff (perubahan terbaru)
 
 ## Perbaikan setelah 2.20.2
+- **FPS tidak terbaca di Android 16 (diperbaiki)**: nama layer game salah dipotong (awalan hash seperti `47fd847` adalah bagian dari nama layer), sehingga `dumpsys SurfaceFlinger --latency` selalu kosong. Nama kini dipakai persis seperti di SurfaceFlinger.
+- **Notifikasi "ADB nirkabel tersambung" dihapus**. Banner "Proses debug nirkabel" di atas layar berasal dari sistem Android, bukan aplikasi.
+- **Beban GPU**: pada MediaTek mt6878 (Infinix X6857, Android 16) semua jalur GPU ditolak SELinux untuk ADB shell, jadi tampil N/A.
 - **Izin notifikasi tidak lagi diminta saat pertama dibuka**: aplikasi langsung tampil setelah loading. Izin baru diminta saat menekan **Mulai Pairing**; setelah diizinkan, pairing langsung berjalan. Game Space juga tidak lagi meminta izin ini.
 - **Game yang sudah ditambahkan tidak hilang lagi**: data disimpan di localStorage WebView dan juga disalin ke penyimpanan native (SharedPreferences). Saat aplikasi dibuka, data yang lebih baru dari keduanya dipakai.
 - **Notifikasi tak berguna dihapus**: banner ROG yang hanya membenarkan aksi (mode hapus, dipulihkan, ganti profil, Mode X, bench selesai, naik pangkat) tidak tampil lagi; peringatan (suhu tinggi, belum terpulihkan, izin Mode X kurang) tetap ada. Notifikasi layanan Game Space dibuat berprioritas minimum.

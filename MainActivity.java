@@ -3601,8 +3601,7 @@ public class MainActivity extends Activity {
                 if (ln.endsWith("}")) ln = ln.substring(0, ln.length() - 1);
                 int cut = ln.indexOf(" parentId=");
                 if (cut > 0) ln = ln.substring(0, cut);
-                int sp = ln.indexOf(' ');
-                if (sp > 0) ln = ln.substring(sp + 1);
+                // Awalan hash ("47fd847 SurfaceView[...]") adalah BAGIAN dari nama layer; --latency butuh nama persis
             }
             return ln.trim();
         }
@@ -3616,8 +3615,8 @@ public class MainActivity extends Activity {
                 if (ln.isEmpty() || !ln.contains(pkg)) continue;
                 String nm = layerName(ln);
                 if (nm.isEmpty() || nm.startsWith("Background for") || nm.startsWith("Bounds for") || nm.startsWith("ActivityRecord")) continue;
-                if (nm.startsWith("SurfaceView") && nm.contains("BLAST")) l1.add(nm);
-                else if (nm.startsWith("SurfaceView")) l2.add(nm);
+                if (nm.contains("SurfaceView[") && nm.contains("(BLAST)")) l1.add(nm);
+                else if (nm.contains("SurfaceView[")) l2.add(nm);
                 else l3.add(nm);
             }
             l1.addAll(l2); l1.addAll(l3);
@@ -3721,7 +3720,7 @@ public class MainActivity extends Activity {
             }
             int tried = 0;
             for (String l : fpsCands()) {
-                if (tried++ >= 5) break;
+                if (tried++ >= 3) break;
                 // nama dicoba apa adanya, lalu tanpa akhiran "#id" (format nama berbeda antar versi Android)
                 String bare = l.replaceAll("#\\d+$", "");
                 int v = fpsOf(l);

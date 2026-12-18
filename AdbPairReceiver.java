@@ -33,7 +33,7 @@ public class AdbPairReceiver extends BroadcastReceiver {
         new Thread(() -> {
             try {
                 String res = AdbShell.pairAndConnect(app, code, 0, 6000);
-                if ("ok".equals(res)) post(app, "ADB nirkabel tersambung. Fitur izin khusus siap dipakai", false);
+                if ("ok".equals(res)) clear(app); // tanpa notifikasi "tersambung": cukup hapus notifikasi pairing
                 else post(app, res + ". Ketuk untuk coba lagi", true);
             } catch (Throwable t) {
                 post(app, "Pairing gagal", true);
