@@ -840,6 +840,12 @@ public class MainActivity extends Activity {
 
         boolean on(JSONObject c, String k) { return c.optBoolean(k, false) || c.optInt(k, 0) != 0; }
 
+        boolean batchFailed(String s, boolean needOut) {
+            if (s == null) return true;
+            if (s.contains("ADB sibuk") || s.contains("ADB belum tersambung")) return true;
+            return needOut && s.trim().isEmpty();
+        }
+
         String sec(long ms) { return String.format(Locale.US, "%.1f", ms / 1000.0); }
 
         @JavascriptInterface public void optimez(String cfg) {
@@ -855,6 +861,7 @@ public class MainActivity extends Activity {
                     final boolean fast = on(c, "fast");
                     boolean doJ = on(c, "opJunk"), doB = on(c, "opBg"), doA = on(c, "opAnim"), doL = on(c, "opLog");
                     String batch = null;
+                    boolean busy = false;
                     long adbMs = 0;
                     Thread kt = null;
                     if (shzState() == 2) {
@@ -872,8 +879,15 @@ public class MainActivity extends Activity {
                             });
                             kt.start();
                         }
+                        final String script = sb.toString();
                         long ta = t0();
-                        batch = Shell.runT(sb.toString(), 8000).out;
+                        batch = Shell.runT(script, 8000).out;
+                        if (batchFailed(batch, doJ || doB || doL)) {
+                            // jalur ADB sibuk atau keluaran kosong: coba sekali lagi sebelum menyerah
+                            try { Thread.sleep(600); } catch (InterruptedException e) { }
+                            batch = Shell.runT(script, 8000).out;
+                        }
+                        busy = batchFailed(batch, doJ || doB || doL);
                         adbMs = t0() - ta;
                         if (kt != null) kt.join(3000);
                     }
@@ -897,7 +911,7 @@ public class MainActivity extends Activity {
                     android.util.Log.i("OPTIMEZ", "total " + sec(total) + "s · " + det);
                     JSONObject o = new JSONObject();
                     o.put("r", r); o.put("ramB", ramB); o.put("ramA", mi.availMem);
-                    o.put("ms", total); o.put("det", det.toString());
+                    o.put("ms", total); o.put("det", det.toString()); o.put("busy", busy);
                     js("onOptimez(" + o + ")");
                 } catch (Exception e) { js("onOptimez({\"r\":[],\"err\":1})"); }
                 finally { Shell.HOLD.decrementAndGet(); }

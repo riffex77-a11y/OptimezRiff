@@ -602,7 +602,7 @@ function finishOpz(o){const ob=$("orb");ob.classList.remove("run");$("opz").disa
  opInfo();readStats();
  const jk=o.r.find(x=>x.k==="opJunk"),jm=jk&&jk.freed?jk.freed/1048576:0,js2=jm?" · sampah "+(jm<10?jm.toFixed(1):Math.round(jm))+" MB":"",tm=o.ms?" · "+(o.ms/1000).toFixed(1)+" dtk":"";
  if(o.det)try{console.log("OPTIMEZ "+o.det)}catch(e){}
- toast("Selesai · RAM bebas +"+mb+" MB"+js2+tm+(o.det?" ("+o.det+")":"")+(bad.length?" · belum berhasil: "+bad.join(", ")+" (butuh ADB nirkabel)":""),bad.length?5000:4200);
+ toast("Selesai · RAM bebas +"+mb+" MB"+js2+tm+(o.det?" ("+o.det+")":"")+(o.busy?" · ADB sibuk, hasil sampah/latar belum akurat, coba lagi":"")+(bad.length?" · belum berhasil: "+bad.join(", ")+" (butuh ADB nirkabel)":""),(bad.length||o.busy)?5000:4200);
  if(g)setTimeout(()=>launch(g,true),500)}
 $("opn").onclick=()=>{tick();if(S.x){xToggle();return}
  $("opn").disabled=true;try{N.normal(JSON.stringify({opAnim:1,opLog:1}))}catch(e){window.onNormal({r:[]})}};
