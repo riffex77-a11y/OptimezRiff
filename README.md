@@ -1,8 +1,10 @@
 # DragonRiff (perubahan terbaru)
 
-## 2.20.9
-- **Sesi ADB Singkat** (Game-Labs, opsional): Debugging nirkabel dinyalakan lewat `WRITE_SECURE_SETTINGS` hanya saat OPTIMEZ, Bersih Mendalam, pemulihan Normal, atau Game Space bekerja, lalu dimatikan lagi. Banner sistem tidak lagi terus tampil. Bila Anda sendiri sedang menyalakan Debugging nirkabel, aplikasi tidak mematikannya. Syarat: sudah pairing dan izin otomatis dari ADB sudah diberikan sekali. Android bisa meminta persetujuan jaringan WiFi baru saat debugging dinyalakan pertama kali di jaringan itu.
-- **Buffer log jadi opsional** ("Perkecil Buffer Log" di Game-Labs, mati secara bawaan) karena mempersulit pelacakan crash.
+## 2.20.10
+- **Dihapus**: Skor Perangkat, Statistik Bermain (jam main 7 hari, total sesi, rata-rata, game favorit), kartu Sesi Terakhir, Riwayat Sesi, Riwayat OPTIMEZ, Peringatan Suhu (di aplikasi dan di Game Space), "Perkecil Buffer Log" (OPTIMEZ tidak lagi mengubah buffer log), dan Sesi ADB Singkat.
+- **Boost Cepat di Game Space** tidak lagi menampilkan hasil boost terakhir di bawah tile.
+- Pencapaian dan Pangkat Gamer tetap berjalan; jumlah sesi dan OPTIMEZ masih dicatat di latar untuk keperluan itu.
+
 - **Pembersihan cache sistem lebih aman**: sisa ruang kosong sementara dinaikkan dari 8 MB ke 64 MB agar aplikasi lain tidak gagal menulis saat pembersihan.
 - **Daftar aplikasi lebih ringan**: ikon dikirim sebagai WebP (jauh lebih kecil dari PNG) dan di-cache per paket.
 

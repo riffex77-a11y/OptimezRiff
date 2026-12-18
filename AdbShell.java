@@ -246,69 +246,6 @@ final class AdbShell {
         }
     }
 
-    // ---------- sesi singkat ----------
-    // Debugging nirkabel dinyalakan hanya selama dibutuhkan lalu dimatikan lagi, jadi banner sistem "Proses debug
-    // nirkabel terhubung" tidak tampil terus. Butuh pairing sebelumnya dan izin WRITE_SECURE_SETTINGS (diberikan sekali lewat ADB).
-    static volatile boolean SESSION = false;
-    private static final Object SLOCK = new Object();
-    private static int sUsers = 0;
-    private static boolean sOwned = false;
-
-    /** true = sesi dibuka/dipakai bersama oleh pemanggil, yang WAJIB memanggil closeSession() setelah selesai.
-     *  false = tidak ada yang perlu ditutup (sudah tersambung oleh pengguna, tidak diizinkan, atau gagal). Panggil dari thread latar. */
-    static boolean openSession(Context c) {
-        if (!supported() || !paired(c)) return false;
-        Context app = c.getApplicationContext();
-        synchronized (SLOCK) {
-            if (sOwned) { sUsers++; return true; }
-            if (connected()) return false;
-            android.content.ContentResolver cr = app.getContentResolver();
-            boolean wasOn = false;
-            try { wasOn = android.provider.Settings.Global.getInt(cr, "adb_wifi_enabled", 0) == 1; } catch (Throwable t) { }
-            if (wasOn) {   // dinyalakan sendiri oleh pengguna: sambung saja dan jangan dimatikan
-                for (int i = 0; i < 3 && !connected(); i++) {
-                    if (connect(app, 3000)) break;
-                    try { Thread.sleep(1000); } catch (InterruptedException e) { }
-                }
-                return false;
-            }
-            if (app.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") != android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
-            SESSION = true;
-            try {
-                android.provider.Settings.Global.putInt(cr, "adb_wifi_enabled", 1);
-                try { Thread.sleep(1500); } catch (InterruptedException e) { }   // beri waktu mDNS mengumumkan layanan
-                for (int i = 0; i < 6; i++) {
-                    if (connect(app, 3000)) { sOwned = true; sUsers = 1; return true; }
-                    try { Thread.sleep(1200); } catch (InterruptedException e) { }
-                }
-            } catch (Throwable t) { lastError = String.valueOf(t.getMessage()); }
-            try { android.provider.Settings.Global.putInt(cr, "adb_wifi_enabled", 0); } catch (Throwable t) { }
-            SESSION = false;
-            return false;
-        }
-    }
-
-    /** Pasangan openSession(): sesi baru benar-benar ditutup bila pemakai terakhir selesai. */
-    static void closeSession(Context c) {
-        synchronized (SLOCK) {
-            if (!sOwned) return;
-            if (--sUsers > 0) return;
-            sOwned = false;
-            try { disconnect(); } catch (Throwable t) { }
-            try { android.provider.Settings.Global.putInt(c.getApplicationContext().getContentResolver(), "adb_wifi_enabled", 0); } catch (Throwable t) { }
-            SESSION = false;
-        }
-    }
-
-    /** Dipakai saat mode sesi singkat dinyalakan: matikan debugging nirkabel yang tadinya menyala terus. */
-    static void releaseIdle(Context c) {
-        synchronized (SLOCK) {
-            if (sOwned) return;
-            try { disconnect(); } catch (Throwable t) { }
-            try { android.provider.Settings.Global.putInt(c.getApplicationContext().getContentResolver(), "adb_wifi_enabled", 0); } catch (Throwable t) { }
-        }
-    }
-
     static void disconnect() {
         up = false;
         Mgr m = mgr;

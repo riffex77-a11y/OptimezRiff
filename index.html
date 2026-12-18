@@ -332,22 +332,12 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><div class="big grad" id="uid"></div><button class="btn s" id="copy">Salin</button></div>
   <div class="sub" id="spec" style="margin-top:6px"></div>
   <div class="sub" style="margin-top:8px">Lisensi: Seumur hidup · Total main <b id="tot"></b></div></div>
- <div class="card" style="display:flex;align-items:center;gap:18px">
-  <div class="ring" style="margin:0;flex:none;width:96px;height:96px"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle id="scr" cx="48" cy="48" r="40" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/></svg><div style="font-size:26px" id="sc">–</div></div>
-  <div><div class="lbl">Skor Perangkat</div><div style="font-size:22px;font-weight:700;margin-top:2px" id="scl">Mengukur…</div><div class="sub">Dihitung dari RAM, penyimpanan, dan ping saat ini</div></div></div>
  <div class="card" id="rankc"><div class="rank"><div class="rkh"><span id="rkn">1</span></div><div class="rkt"><div class="lbl">Pangkat Gamer</div><b id="rkT"></b><div class="bar"><i id="rkb" style="width:0"></i></div><div class="sub" id="rks" style="margin-top:6px"></div></div></div></div>
  <div class="card"><div class="lbl">Tema Aksen</div><div id="pal" style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap"></div></div>
  <button class="btn s" id="permBtn" style="width:100%;margin-bottom:4px">Periksa Izin Aplikasi</button>
- <div class="sec">Statistik Bermain</div>
- <div class="card"><div class="lbl">Jam Main 7 Hari</div><div class="wk" id="wk"></div></div>
- <div class="grid" style="margin-top:12px"><div class="card"><div class="lbl">Total Sesi</div><div class="big grad" id="s1">0</div></div><div class="card"><div class="lbl">Rata-rata</div><div class="big grad" id="s2">–</div></div></div>
- <div class="card" style="margin-top:12px"><div class="lbl">Game Favorit</div><div style="font-size:20px;font-weight:800;margin-top:6px;" id="s3">–</div></div>
- <div class="card" id="lastc" hidden><div class="lbl">Sesi Terakhir</div><div style="font-size:18px;font-weight:700;margin:4px 0" id="lastt"></div><div class="sub" id="lastd"></div></div>
  <div class="sec">Pencapaian <span class="sub" id="bdc"></span></div><div class="card"><div class="bdg" id="bdg"></div></div>
- <div class="sec">Riwayat</div>
+ <div class="sec">Perawatan</div>
  <div class="card"><div class="lbl">Pembersihan</div><div class="sub" style="margin-top:6px">Hapus cache sistem semua aplikasi. Lebih lama (10–20 dtk), terpisah dari OPTIMEZ dan Mode X.</div><button class="btn s" id="deep" style="margin-top:10px;padding:9px 14px">Bersih Mendalam</button></div>
- <div class="card"><div class="lbl">Sesi Terakhir</div><div id="hs"></div><button class="btn s" id="hsc" style="margin-top:10px;padding:9px 14px">Hapus Riwayat Sesi</button></div>
- <div class="card"><div class="lbl">Riwayat OPTIMEZ</div><div id="ho"></div></div>
  <div class="sec">Cadangan Data</div>
  <div class="card"><div class="sub">Salin semua data (game, setelan, riwayat) ke clipboard, simpan di catatan, lalu pulihkan setelah instal ulang atau di HP lain.</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="bk">Salin Cadangan</button><button class="btn s" id="rs">Pulihkan</button></div></div>
 </section>
@@ -443,7 +433,7 @@ const safeAssign=(t,s)=>{for(const k of Object.keys(s))if(k!=="__proto__"&&k!=="
  try{const r=window.Native&&Native.loadState&&Native.loadState();if(r)b=JSON.parse(r)}catch(e){}
  const p=a&&b?((b._ts||0)>(a._ts||0)?b:a):(a||b);
  if(p&&typeof p==="object")S=safeAssign(S,p)}
-if(S.lab.live===undefined)S.lab.live=true;if(S.lab.hap===undefined)S.lab.hap=true;for(const k of["heat"])if(S.lab[k]===undefined)S.lab[k]=true;delete S.lab.oled;delete S.lab.tele;delete S.lab.aura;delete S.lab.snd;delete S.lab.crt;delete S.lab.fps;delete S.grp;S.set=Object.assign({host:0,sort:0},S.set||{});delete S.set.osz;delete S.set.oal;if(S.accV!==2){S.acc=0;S.accV=2}
+if(S.lab.live===undefined)S.lab.live=true;if(S.lab.hap===undefined)S.lab.hap=true;delete S.lab.oled;delete S.lab.tele;delete S.lab.aura;delete S.lab.snd;delete S.lab.crt;delete S.lab.fps;delete S.grp;S.set=Object.assign({host:0,sort:0},S.set||{});delete S.set.osz;delete S.set.oal;if(S.accV!==2){S.acc=0;S.accV=2}
 let _svT=0,_svJ="";
 function svFlush(){clearTimeout(_svT);_svT=0;if(!_svJ)return;const j=_svJ;_svJ="";try{N.saveState&&N.saveState(j)}catch(e){}}
 const sv=()=>{S._ts=Date.now();let j;try{j=JSON.stringify(S)}catch(e){return}
@@ -459,7 +449,6 @@ const FEATS=[
  {k:"lat",c:"cfg",n:"Pemantau Latensi",d:"Tampilkan grafik ping dan jitter di panel Real-time Lobi"},
  {k:"mon",c:"cfg",n:"Monitor Sesi",d:"Catat durasi, RAM, dan ping setiap kali selesai bermain"},
  {k:"clean",c:"cfg",n:"Pembersih RAM Otomatis",d:"Tutup aplikasi latar belakang sebelum game dibuka"},
- {k:"heat",c:"cfg",n:"Peringatan Suhu",d:"Notifikasi ROG saat suhu baterai 44°C ke atas (selama DragonRiff terbuka)"},
  {k:"rm",c:"vis",n:"Kurangi Animasi",d:"Matikan animasi dekoratif untuk hemat baterai dan suhu"},
  {k:"live",c:"vis",n:"Panel Real-time",d:"Tampilkan CPU, RAM, ping, baterai, dan suhu di Lobi"},
  {k:"hap",c:"vis",n:"Getaran Halus",d:"Getar singkat saat OPTIMEZ ditekan dan selesai"},
@@ -480,8 +469,6 @@ function readStats(){try{ST=JSON.parse(N.stats())}catch(e){ST={}}
  h.className="hint"+(tp>=42||rp>=80?" d":rp>=60?" w":"");
  h.innerHTML=tp>=42?"HP panas ("+Math.round(tp)+"°C) · <b>istirahatkan sebentar</b>":rp>=80?"RAM hampir penuh · <b>disarankan jalankan OPTIMEZ</b>":rt+" · "+(rp>=60?"OPTIMEZ bisa membantu":ag>=0?"dioptimalkan "+(ag<1?"baru saja":ag<60?ag+" mnt lalu":Math.floor(ag/60)+" jam lalu"):"kondisi baik");
  const sp2=$("spec");if(sp2)sp2.textContent=(ST.ramT?"RAM "+gb(ST.ramT)+" GB":"")+(ST.stT?" · Penyimpanan "+gb(ST.stT)+" GB (terpakai "+sp+"%)":"")+(ST.cpuMax>0?" · CPU maks "+(ST.cpuMax/1e6).toFixed(2)+" GHz":"");
- const sc=Math.round(clamp(100-rp*.5-sp*.2-(ping>0?Math.min(ping,100)*.2:10),0,100));
- $("sc").textContent=sc;$("scr").style.strokeDashoffset=251*(1-sc/100);$("scl").textContent=sc>=75?"Optimal":sc>=50?"Baik":"Berat";
  $("tot").textContent=fmt(S.games.reduce((a,g)=>a+(g.m||0),0));renderExtra();
 }
 window.onPing=ms=>{ping=ms;if(ms>0){hist.push(ms);if(hist.length>24)hist.shift()}
@@ -568,11 +555,8 @@ function back(){if(!S.play)return;const p=S.play;S.play=null;try{N.gsStop()}catc
  if(S.x){try{xToggle()}catch(e){}} // keluar game: Mode X Lobi ikut dimatikan
  const min=Math.max(0,Math.round((Date.now()-p.t)/60000));const g=S.games.find(x=>x.p===p.p);if(g)g.m=(g.m||0)+min;
  S.sessions=(S.sessions||[]).concat({t:Date.now(),m:min,n:p.n}).slice(-300);
- readStats();if(S.lab.mon){S.last={n:p.n,min,b:p.ram,a:ST.ramA||0,ping};toast("Sesi "+p.n+": "+fmt(min))}
- sv();renderList();renderLast()}
-function renderLast(){const l=S.last,c=$("lastc");c.hidden=!(S.lab.mon&&l);if(c.hidden)return;
- $("lastt").textContent=l.n+" · "+fmt(l.min);$("lastd").textContent="RAM kosong "+gb(l.b)+" → "+gb(l.a)+" GB · ping "+(l.ping>0?l.ping+" ms":"–");
-}
+ readStats();if(S.lab.mon){toast("Sesi "+p.n+": "+fmt(min))}
+ sv();renderList()}
 const accHex=()=>getComputedStyle(document.documentElement).getPropertyValue("--a").trim();
 function renderGs(){let can=false,on=false;try{can=N.gsCan();on=N.gsOn()}catch(e){}
  $("gsw").classList.toggle("on",S.gs!==false);
@@ -587,7 +571,7 @@ function renderFeat(){$("feat").innerHTML="";let on=0;
   const r=document.createElement("div");r.className="row";r.innerHTML=`<div class="t"><b>${f.n}</b><small>${f.d}</small></div><button class="sw ${S.lab[f.k]?"on":""}" aria-label="${f.n}"></button>`;
   r.querySelector(".sw").onclick=()=>{S.lab[f.k]=!S.lab[f.k];sv();apply();renderFeat();onPing(ping)};$("feat").appendChild(r)});
  $("labst").textContent=on+" aktif";document.querySelectorAll(".cfgc").forEach(e=>e.hidden=filt==="vis");document.querySelectorAll(".visc").forEach(e=>e.hidden=filt==="cfg")}
-function apply(){$("live").hidden=S.lab.live===false;$("top").classList.toggle("solo",S.lab.live===false);try{N.awake(!!S.lab.awake)}catch(e){}renderLast();
+function apply(){$("live").hidden=S.lab.live===false;$("top").classList.toggle("solo",S.lab.live===false);try{N.awake(!!S.lab.awake)}catch(e){}
  document.body.classList.toggle("rm",!!S.lab.rm);}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
  document.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t));document.body.dataset.t=b.dataset.t;if(b.dataset.t==="me"||b.dataset.t==="lobi"){readStats();N.ping();N.cpu()}if(b.dataset.t==="lab")renderGs();scrollTo(0,0)});
@@ -602,7 +586,7 @@ let T0=0;
 let FASTOPZ=false;
 function runOpz(fast){if($("opz").disabled)return;FASTOPZ=fast===true;T0=Date.now();tick();
  const o=$("orb");$("opz").disabled=true;$("opt").textContent="MEMPROSES";o.classList.remove("done");o.classList.add("run");
- try{N.optimez(JSON.stringify({opJunk:true,opBg:true,opAnim:true,opLog:!!S.lab.logbuf,opScan:true,fast:FASTOPZ}))}catch(e){window.onOptimez({r:[],err:1})}}
+ try{N.optimez(JSON.stringify({opJunk:true,opBg:true,opAnim:true,opScan:true,fast:FASTOPZ}))}catch(e){window.onOptimez({r:[],err:1})}}
 $("opz").onclick=()=>runOpz();
 $("deep").onclick=()=>{if($("deep").disabled)return;$("deep").disabled=true;$("deep").textContent="Membersihkan…";toast("Bersih mendalam berjalan, bisa 10–20 detik",3000);try{N.deepClean()}catch(e){window.onDeep({err:1})}};
 window.onDeep=o=>{$("deep").disabled=false;$("deep").textContent="Bersih Mendalam";toast(o.err?"Bersih mendalam gagal":"Bersih mendalam selesai · "+(o.mb||0)+" MB dibersihkan",3200)};
@@ -612,7 +596,7 @@ function finishOpz(o){const ob=$("orb");ob.classList.remove("run");$("opz").disa
  if(o.err||!o.r.length){$("opt").textContent="OPTIMEZ";toast("Optimasi gagal dijalankan");if(g)launch(g,true);return}
  ob.classList.add("done");$("opt").textContent="SELESAI";tick();
  setTimeout(()=>{ob.classList.remove("done");if(!$("opz").disabled&&!ob.classList.contains("run"))$("opt").textContent="OPTIMEZ"},2200);
- S.opt=S.opt||{ap:{}};o.r.forEach(x=>{if(x.ok&&(x.k==="opAnim"||x.k==="opLog"||x.k==="opScan"))S.opt.ap[x.k]=true});S.opt.t=Date.now();S.opN=(S.opN||0)+1;S.opLog=(S.opLog||[]).concat({t:Date.now(),mb:Math.round(((o.ramA||0)-(o.ramB||0))/1048576)}).slice(-20);sv();
+ S.opt=S.opt||{ap:{}};o.r.forEach(x=>{if(x.ok&&(x.k==="opAnim"||x.k==="opLog"||x.k==="opScan"))S.opt.ap[x.k]=true});S.opt.t=Date.now();S.opN=(S.opN||0)+1;sv();
  const mb=Math.max(0,Math.round(((o.ramA||0)-(o.ramB||0))/1048576)),bad=o.r.filter(x=>!x.ok).map(x=>OPL[x.k]||x.k);
  opInfo();readStats();
  if(o.det)try{console.log("OPTIMEZ "+o.det)}catch(e){}
@@ -671,10 +655,7 @@ function renderExtra(){let b={};try{b=JSON.parse(N.battery())}catch(e){}
  $("bp").innerHTML=(b.chg?"⚡":"")+(b.pct??"–")+"<small>%</small>";$("bbar").style.width=(b.pct||0)+"%";
  window.TEMP=b.temp||0;$("bt").innerHTML=b.temp>0?Math.round(b.temp)+"<small>°C</small>":"–";$("tbar").style.width=(b.temp>0?clamp((b.temp-20)/30*100,0,100):0)+"%";
  $("bt").classList.toggle("bad",b.temp>=42);$("bt").classList.toggle("warn",b.temp>=38&&b.temp<42);$("bp").classList.toggle("bad",!b.chg&&b.pct>0&&b.pct<=15);
- if(document.body.dataset.t!=="me")return;
- const d=[],L=["M","S","S","R","K","J","S"];for(let i=6;i>=0;i--){const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-i);d.push({s:+x,l:L[x.getDay()],m:0})}
- (S.sessions||[]).forEach(e=>{const k=d.find(x=>e.t>=x.s&&e.t<x.s+864e5);if(k)k.m+=e.m});
- const mx=Math.max(30,...d.map(x=>x.m));$("wk").innerHTML=d.map(x=>`<div><i style="height:${x.m/mx*70}px"></i>${x.l}</div>`).join("")}
+}
 function openPf(g,i){const p=g.pf=Object.assign({clean:false,opz:false,gm:false,dnd:false,hz:false},g.pf||{});$("pft").textContent=g.n;const F=forceOf();$("pfs").textContent=S.x?"MODE X aktif: semua opsi di bawah menyala otomatis":F?"Profil "+ARM[S.prof][0]+" aktif: opsi yang dikunci mengikuti profil":"Profil ini otomatis aktif saat tombol › ditekan";
  pfStats(g);
  const R=[["opz","OPTIMEZ Otomatis","Jalankan OPTIMEZ penuh sebelum game dibuka"],["gm","Mode Game Performa","Minta Android memakai Game Mode performa (Android 12+, butuh ADB nirkabel)"],["dnd","Jangan Ganggu","Blokir notifikasi selama bermain (butuh izin)"],["hz","Refresh Rate Maksimal","Kunci layar ke refresh rate tertinggi selama bermain"]];
@@ -719,14 +700,8 @@ function hzApply(){
   const m=N.maxHz();N.setHz(m,m);S.hzSet=true;sv()}
  else if(S.hzSet&&!S.x&&N.canWrite()){N.setHz(0,N.maxHz());S.hzSet=false;sv()}}
 const _ap=apply;apply=function(){_ap();hzApply()};
-FEATS.push({k:"adbShort",c:"cfg",n:"Sesi ADB Singkat",d:"Debugging nirkabel menyala hanya saat OPTIMEZ dan Game Space bekerja, lalu mati lagi sehingga banner sistem tidak terus tampil. Butuh pairing dan izin otomatis dari ADB satu kali"},
- {k:"logbuf",c:"cfg",n:"Perkecil Buffer Log",d:"OPTIMEZ juga mengecilkan buffer log ke 64K (sedikit hemat RAM). Matikan bila Anda perlu melacak crash"});
-const _ap3=apply;apply=function(){_ap3();try{N.setAdbShort(!!S.lab.adbShort)}catch(e){}};
 const rg=(x,a)=>{const n=parseInt(x.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 Object.assign(MK3={getBright:()=>'{"v":128,"m":1}',setBright:()=>{}},{});for(const k in MK3)if(!N[k])N[k]=MK3[k];
-const _re=renderExtra;renderExtra=function(){_re();const ss=S.sessions||[],tm=ss.reduce((a,e)=>a+e.m,0),by={};
- ss.forEach(e=>by[e.n]=(by[e.n]||0)+e.m);const top=Object.keys(by).sort((a,b)=>by[b]-by[a])[0];
- $("s1").textContent=ss.length;$("s2").textContent=ss.length?fmt(Math.round(tm/ss.length)):"–";$("s3").textContent=top?top+" · "+fmt(by[top]):"Belum ada sesi"};
 const PERMS=[
  {n:"ADB Nirkabel",d:"Disarankan: OPTIMEZ penuh (sampah, proses latar, animasi, log) dan semua izin lain diberikan otomatis lewat Debug Nirkabel",ok:()=>shzS()===2,ask:()=>askShz()},
  {n:"Akses Jangan Ganggu",d:"Blokir notifikasi otomatis selama bermain",ok:()=>N.hasDnd(),ask:()=>N.askDnd()},
@@ -779,14 +754,10 @@ function renderMore(){if(document.body.dataset.t!=="me")return;
  const ss=S.sessions||[],st=bstat();
  let got=0;$("bdg").innerHTML="";
  BADGES.forEach(([n,d,f])=>{const ok=f(st);if(ok)got++;const e=document.createElement("div");e.className="bd"+(ok?" on":"");e.innerHTML="<b></b><small></small>";e.firstChild.textContent=(ok?"★ ":"")+n;e.lastChild.textContent=d;$("bdg").appendChild(e)});
- $("bdc").textContent="· "+got+"/"+BADGES.length;
- const hs=$("hs");hs.innerHTML="";ss.slice(-12).reverse().forEach(e=>hs.appendChild(hrow(e.n,fmt(e.m)+" · "+dt(e.t))));
- if(!ss.length)hs.innerHTML='<div class="sub" style="padding:10px 0">Belum ada sesi.</div>';$("hsc").hidden=!ss.length;
- const ho=$("ho");ho.innerHTML="";(S.opLog||[]).slice(-8).reverse().forEach(e=>ho.appendChild(hrow(dt(e.t),"RAM "+(e.mb>=0?"+":"")+e.mb+" MB")));
- if(!(S.opLog||[]).length)ho.innerHTML='<div class="sub" style="padding:10px 0">Belum pernah menjalankan OPTIMEZ.</div>'}
-$("hsc").onclick=()=>{S.sessions=[];sv();renderMore();toast("Riwayat sesi dihapus")};
+ $("bdc").textContent="· "+got+"/"+BADGES.length;}
+ 
 // cadangan
-$("bk").onclick=()=>{const o={v:2,id:S.id,games:S.games,lab:S.lab,set:S.set,sessions:S.sessions||[],acc:S.acc,opLog:S.opLog||[],opN:S.opN||0,gold:!!S.gold,prof:S.prof||0,xn:S.xn||0,bn:S.bn||0,bench:S.bench||0,benchH:S.benchH||[]};try{N.copy(JSON.stringify(o));toast("Cadangan disalin ke clipboard")}catch(e){toast("Gagal menyalin")}};
+$("bk").onclick=()=>{const o={v:2,id:S.id,games:S.games,lab:S.lab,set:S.set,sessions:S.sessions||[],acc:S.acc,opN:S.opN||0,gold:!!S.gold,prof:S.prof||0,xn:S.xn||0,bn:S.bn||0,bench:S.bench||0,benchH:S.benchH||[]};try{N.copy(JSON.stringify(o));toast("Cadangan disalin ke clipboard")}catch(e){toast("Gagal menyalin")}};
 let rsT=0;
 $("rs").onclick=()=>{
  if(!rsT){rsT=setTimeout(()=>{rsT=0;$("rs").textContent="Pulihkan"},4000);$("rs").textContent="Tekan lagi";toast("Salin teks cadangan dulu, lalu tekan Pulihkan lagi dalam 4 detik",3500);return}
@@ -795,7 +766,7 @@ $("rs").onclick=()=>{
   S.games=o.games.filter(g=>g&&typeof g.p==="string"&&typeof g.n==="string"&&/^[A-Za-z0-9_.]+$/.test(g.p));
   if(o.lab&&typeof o.lab==="object")safeAssign(S.lab,o.lab);if(o.set&&typeof o.set==="object")safeAssign(S.set,o.set);
   S.sessions=Array.isArray(o.sessions)?o.sessions.filter(e=>e&&+e.t>0&&+e.m>=0&&typeof e.n==="string").slice(-300):[];
-  S.opLog=Array.isArray(o.opLog)?o.opLog.filter(e=>e&&+e.t>0).slice(-20):[];S.opN=+o.opN||0;S.gold=!!o.gold;if(Number.isInteger(o.acc)&&o.acc>=0&&o.acc<PAL.length)S.acc=o.acc;
+  S.opN=+o.opN||0;S.gold=!!o.gold;if(Number.isInteger(o.acc)&&o.acc>=0&&o.acc<PAL.length)S.acc=o.acc;
   S.prof=[0,1,2].includes(o.prof)?o.prof:0;S.xn=Math.max(0,+o.xn||0);S.bn=Math.max(0,+o.bn||0);S.bench=Math.max(0,+o.bench||0);
   S.benchH=Array.isArray(o.benchH)?o.benchH.filter(e=>e&&+e.t>0&&+e.s>=0).map(e=>({t:+e.t,s:+e.s})).slice(-5):[];
   fixSet();sv();apply();renderFeat();renderList();applyAcc();readStats();renderArm();renderAura();renderHosts();renderBench();renderRank();toast("Data dipulihkan: "+S.games.length+" game")}
@@ -939,12 +910,8 @@ function runBench(){if(BR)return;if(S.play){toast("Tunggu sesi game selesai");re
   slice()};
  setTimeout(next,100)}
 $("bnb").onclick=runBench;
-// --- Peringatan suhu ---
-let heatT=0;
-function heatCheck(){if(S.lab.heat===false)return;const tp=window.TEMP||0;
- if(tp>=44&&Date.now()-heatT>120000){heatT=Date.now();rogNotify("warn","SUHU TINGGI",Math.round(tp)+"°C · istirahatkan HP sebentar",4000)}}
 // --- Boot ---
 {const bt=$("boot");snd("bootSound");const done=()=>{try{N.bootStop()}catch(e){}bt.classList.add("out");setTimeout(()=>bt.remove(),500)};let _bd=0;const fin=sk=>{if(_bd)return;_bd=1;if(sk)done();else{bt.classList.add("out");setTimeout(()=>bt.remove(),500)}};bt.onclick=()=>fin(1);setTimeout(()=>fin(0),2700)}
 {let _v="";try{_v=N.ver()}catch(e){}$("ver").textContent=_v?"v"+_v:"";}$("uid").textContent=S.id;$("uid2").textContent=S.id;fixSet();sv();apply();renderFeat();renderList();readStats();applyAcc();opInfo();renderShz();xUI();renderAura();renderHosts();renderBench();renderRank();renderGs();if(!S.onb){if(permsOk()){S.onb=true;sv()}else showOnb(true)}
-N.apps();N.ping();N.cpu();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{const t=document.body.dataset.t;if(document.hidden||(t!=="me"&&t!=="lobi"))return;readStats();heatCheck();if(S.lab.live!==false||t==="me"){N.ping();N.cpu()}},2000);
+N.apps();N.ping();N.cpu();const pd=N.pending();if(pd)setTimeout(()=>openGame(pd),600);setInterval(()=>{const t=document.body.dataset.t;if(document.hidden||(t!=="me"&&t!=="lobi"))return;readStats();if(S.lab.live!==false||t==="me"){N.ping();N.cpu()}},2000);
 </script></body></html>

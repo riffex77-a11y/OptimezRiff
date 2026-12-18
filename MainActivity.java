@@ -199,7 +199,7 @@ public class MainActivity extends Activity {
                     @Override public void onChange(boolean self) {
                         int en = 0;
                         try { en = Settings.Global.getInt(getContentResolver(), "adb_wifi_enabled", 0); } catch (Throwable t) { }
-                        if (AdbShell.SESSION || en != 1 || !AdbShell.paired(MainActivity.this) || AdbShell.connected()) return;
+                        if (en != 1 || !AdbShell.paired(MainActivity.this) || AdbShell.connected()) return;
                         final Context app = getApplicationContext();
                         new Thread(() -> {
                             try { Thread.sleep(1500); } catch (InterruptedException e) { }   // beri waktu mDNS mengumumkan layanan
@@ -232,7 +232,7 @@ public class MainActivity extends Activity {
             if (on && netCb == null) {
                 netCb = new ConnectivityManager.NetworkCallback() {
                     @Override public void onAvailable(android.net.Network n) {
-                        if (AdbShell.SESSION || !AdbShell.supported() || !AdbShell.paired(MainActivity.this)) return;
+                        if (!AdbShell.supported() || !AdbShell.paired(MainActivity.this)) return;
                         final Context app = getApplicationContext();
                         new Thread(() -> {
                             try { Thread.sleep(2000); } catch (InterruptedException e) { }   // beri waktu mDNS di jaringan baru
@@ -260,7 +260,7 @@ public class MainActivity extends Activity {
     void adbAuto() {
         // sudah pernah pairing: notifikasi "masukkan kode" tidak diperlukan lagi
         if (AdbShell.supported() && AdbShell.paired(this)) AdbPairReceiver.clearStale(this);
-        if (AdbShell.SESSION || !AdbShell.supported() || AdbShell.connected() || !AdbShell.paired(this)) return;
+        if (!AdbShell.supported() || AdbShell.connected() || !AdbShell.paired(this)) return;
         if (!AdbShell.AUTO_BUSY.compareAndSet(false, true)) return;
         final Context app = getApplicationContext();
         new Thread(() -> {
@@ -817,23 +817,6 @@ public class MainActivity extends Activity {
 
         SharedPreferences pr() { return getSharedPreferences("opz", MODE_PRIVATE); }
 
-        // ===== Sesi ADB singkat: Debugging nirkabel menyala hanya selama OPTIMEZ/Bersih Mendalam/Normal bekerja =====
-        boolean adbShort() { return pr().getBoolean("adb_short", false); }
-
-        boolean sessOpen() { return adbShort() && AdbShell.openSession(getApplicationContext()); }
-
-        void sessClose(boolean s) { if (s) AdbShell.closeSession(getApplicationContext()); }
-
-        @JavascriptInterface public void setAdbShort(boolean on) {
-            if (pr().getBoolean("adb_short", false) == on) return;
-            pr().edit().putBoolean("adb_short", on).apply();
-            // dinyalakan: matikan debugging nirkabel yang tadinya menyala terus (hanya bila izin otomatisnya sudah ada)
-            if (on && hasSecure() && !GameSpaceService.running) {
-                final Context app = getApplicationContext();
-                new Thread(() -> AdbShell.releaseIdle(app)).start();
-            }
-        }
-
         void remember(String k, float cur) {
             if (!pr().contains(k)) pr().edit().putFloat(k, cur).apply();
         }
@@ -1050,9 +1033,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void optimez(String cfg) {
             new Thread(() -> {
                 Shell.HOLD.incrementAndGet();   // pembacaan CPU/FPS/foreground berhenti sebentar agar tidak antre di jalur ADB
-                boolean sess = false;
                 try {
-                    sess = sessOpen();
                     long tAll = t0();
                     JSONObject c = new JSONObject(cfg);
                     ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
@@ -1118,7 +1099,7 @@ public class MainActivity extends Activity {
                     o.put("ms", total); o.put("det", det.toString()); o.put("busy", busy);
                     js("onOptimez(" + o + ")");
                 } catch (Exception e) { js("onOptimez({\"r\":[],\"err\":1})"); }
-                finally { Shell.HOLD.decrementAndGet(); sessClose(sess); }
+                finally { Shell.HOLD.decrementAndGet(); }
             }).start();
         }
 
@@ -1126,27 +1107,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void deepClean() {
             new Thread(() -> {
                 JSONObject o = new JSONObject();
-                boolean sess = false;
                 try {
-                    sess = sessOpen();
                     long before = freeBytes();
                     if (shzState() == 2) Shell.runT("pm trim-caches 999G", 25000);
                     else trimSystemCache();
                     try { Thread.sleep(500); } catch (InterruptedException e) { }
                     o.put("mb", Math.max(0, freeBytes() - before) / 1048576);
                 } catch (Exception e) { try { o.put("err", 1); } catch (Exception x) { } }
-                finally { sessClose(sess); }
                 js("onDeep(" + o + ")");
             }).start();
         }
 
         @JavascriptInterface public void normal(String cfg) {
             new Thread(() -> {
-                boolean sess = false;
                 try {
                     JSONObject c = new JSONObject(cfg);
-                    // sesi hanya dibuka bila buffer log memang perlu dipulihkan lewat shell
-                    if (on(c, "opLog") && pr().contains("log_orig")) sess = sessOpen();
                     JSONArray r = new JSONArray();
                     if (on(c, "opAnim")) r.put(st("opAnim", restoreAnim(), "Skala animasi dikembalikan"));
                     if (on(c, "opScan")) r.put(st("opScan", restoreScan(), "Pemindaian latar dikembalikan"));
@@ -1161,7 +1136,6 @@ public class MainActivity extends Activity {
                     o.put("r", r);
                     js("onNormal(" + o + ")");
                 } catch (Exception e) { js("onNormal({\"r\":[]})"); }
-                finally { sessClose(sess); }
             }).start();
         }
 
@@ -1589,7 +1563,6 @@ public class MainActivity extends Activity {
         static final String ACT_STOP = "com.optimezriff.app.GS_STOP";
         static final String CH = "gamespace_min";
         static volatile boolean running = false;
-        private volatile boolean adbSessTried = false, adbSessOwned = false;
 
         // id tile
         static final int HZ = 0, MON = 1, DNS = 2, XH = 3, BOOST = 4, ROT = 5, DND = 6, BR = 7, TOUCH = 8, SHOT = 9, TAPS = 10, EXIT = 11, NT = 12;
@@ -1707,16 +1680,6 @@ public class MainActivity extends Activity {
                 else { trig.invalidate(); if (panelOn) { hidePanel(); showPanel(); } }
                 running = true;
                 startWatch();
-                // mode sesi singkat: ADB dibutuhkan selama bermain (FPS, boost), ditutup lagi saat Game Space berhenti
-                if (!adbSessTried && getSharedPreferences("opz", MODE_PRIVATE).getBoolean("adb_short", false)) {
-                    adbSessTried = true;
-                    final Context sapp = getApplicationContext();
-                    new Thread(() -> {
-                        boolean o = AdbShell.openSession(sapp);
-                        adbSessOwned = o;
-                        if (o && !running) { adbSessOwned = false; AdbShell.closeSession(sapp); }
-                    }).start();
-                }
             } catch (Throwable e) {
                 toast("Gagal menampilkan overlay");
                 stopSelf();
@@ -1738,11 +1701,6 @@ public class MainActivity extends Activity {
 
         @Override public void onDestroy() {
             running = false;
-            if (adbSessOwned) {
-                adbSessOwned = false;
-                final Context sapp = getApplicationContext();
-                new Thread(() -> AdbShell.closeSession(sapp)).start();
-            }
             h.removeCallbacksAndMessages(null);
             try { fgEx.shutdownNow(); fpsEx.shutdownNow(); } catch (Throwable e) { }
             hidePanel();
@@ -2169,25 +2127,10 @@ public class MainActivity extends Activity {
             h.postDelayed(watchR, 2500);
         }
 
-        long lastHot = 0;
-        void heatCheck() {
-            try {
-                Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-                if (b == null) return;
-                double t = b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0;
-                long now = System.currentTimeMillis();
-                if (t >= 45 && now - lastHot > 120000) {
-                    lastHot = now;
-                    toast(String.format(Locale.US, "HP panas %.1f°C, turunkan kecerahan atau istirahat sebentar", t));
-                }
-            } catch (Throwable e) { }
-        }
-
         final Runnable watchR = new Runnable() {
             @Override public void run() {
                 if (!watching || trig == null) return;
                 long now = System.currentTimeMillis();
-                if (now - lastHeatChk >= 5000) { lastHeatChk = now; heatCheck(); }
                 boolean on = true;
                 try { on = ((android.os.PowerManager) getSystemService(Context.POWER_SERVICE)).isInteractive(); } catch (Throwable e) { }
                 if (!on) { h.postDelayed(this, 3000); return; } // layar mati: tidak perlu memeriksa
@@ -3519,8 +3462,6 @@ public class MainActivity extends Activity {
 
         // Boost Cepat (pembersihan mendalam). Game yang sedang dimainkan dikecualikan dari penghapusan cache eksternalnya
         // supaya aset/shader-nya tidak diunduh ulang.
-        String lastBoost = "";   // hasil Boost Cepat terakhir, tampil di bawah tile
-
         long freeNow() {
             try { return new StatFs(Environment.getDataDirectory().getPath()).getAvailableBytes(); } catch (Throwable e) { return 0; }
         }
@@ -3586,7 +3527,6 @@ public class MainActivity extends Activity {
         try { Thread.sleep(700); } catch (InterruptedException e) { }
         am.getMemoryInfo(mi);
         long ram = Math.max(0, (mi.availMem - before) >> 20), st = Math.max(0, (freeNow() - stBefore) >> 20);
-        lastBoost = "+" + ram + " MB";
         StringBuilder sb = new StringBuilder("RAM +").append(ram).append(" MB");
         if (st > 0) sb.append(" \u00B7 ").append(st).append(" MB sampah");
         if (procGone > 0) sb.append(" \u00B7 ").append(procGone).append(" proses");
@@ -4886,7 +4826,7 @@ public class MainActivity extends Activity {
                 if (sec) T[DNS].set(di >= 0, di >= 0 ? DNS_N[di] : "Otomatis");
                 else T[DNS].set(false, "Butuh ADB", true);
                 T[XH].set(crossStyle > 0, XH_N[crossStyle]);
-                T[BOOST].set(false, lastBoost);
+                T[BOOST].set(false, "");
                 if (wr) T[ROT].set(rotLocked(), rotLocked() ? "Terkunci" : "Otomatis");
                 else T[ROT].set(false, "Izinkan", true);
                 NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
