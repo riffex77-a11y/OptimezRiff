@@ -199,7 +199,7 @@ public class MainActivity extends Activity {
                     @Override public void onChange(boolean self) {
                         int en = 0;
                         try { en = Settings.Global.getInt(getContentResolver(), "adb_wifi_enabled", 0); } catch (Throwable t) { }
-                        if (en != 1 || !AdbShell.paired(MainActivity.this) || AdbShell.connected()) return;
+                        if (AdbShell.SESSION || en != 1 || !AdbShell.paired(MainActivity.this) || AdbShell.connected()) return;
                         final Context app = getApplicationContext();
                         new Thread(() -> {
                             try { Thread.sleep(1500); } catch (InterruptedException e) { }   // beri waktu mDNS mengumumkan layanan
@@ -232,7 +232,7 @@ public class MainActivity extends Activity {
             if (on && netCb == null) {
                 netCb = new ConnectivityManager.NetworkCallback() {
                     @Override public void onAvailable(android.net.Network n) {
-                        if (!AdbShell.supported() || !AdbShell.paired(MainActivity.this)) return;
+                        if (AdbShell.SESSION || !AdbShell.supported() || !AdbShell.paired(MainActivity.this)) return;
                         final Context app = getApplicationContext();
                         new Thread(() -> {
                             try { Thread.sleep(2000); } catch (InterruptedException e) { }   // beri waktu mDNS di jaringan baru
@@ -260,7 +260,7 @@ public class MainActivity extends Activity {
     void adbAuto() {
         // sudah pernah pairing: notifikasi "masukkan kode" tidak diperlukan lagi
         if (AdbShell.supported() && AdbShell.paired(this)) AdbPairReceiver.clearStale(this);
-        if (!AdbShell.supported() || AdbShell.connected() || !AdbShell.paired(this)) return;
+        if (AdbShell.SESSION || !AdbShell.supported() || AdbShell.connected() || !AdbShell.paired(this)) return;
         if (!AdbShell.AUTO_BUSY.compareAndSet(false, true)) return;
         final Context app = getApplicationContext();
         new Thread(() -> {
@@ -606,7 +606,10 @@ public class MainActivity extends Activity {
                         JSONObject o = new JSONObject();
                         o.put("p", pkg);
                         o.put("n", r.loadLabel(pm).toString());
-                        o.put("i", icon(r.loadIcon(pm)));
+                        String ck = pkg + "|" + new File(r.activityInfo.applicationInfo.sourceDir).lastModified();
+                        String ic = iconCache.get(ck);
+                        if (ic == null) { ic = icon(r.loadIcon(pm)); iconCache.put(ck, ic); }
+                        o.put("i", ic);
                         arr.put(o);
                     }
                     js("onApps(" + arr + ")");
@@ -614,15 +617,18 @@ public class MainActivity extends Activity {
             }).start();
         }
 
+        // WebP kecil (jauh lebih ringan dari PNG) dan di-cache per paket, jadi membuka daftar aplikasi berikutnya cepat
+        final java.util.concurrent.ConcurrentHashMap<String, String> iconCache = new java.util.concurrent.ConcurrentHashMap<>();
+
         String icon(Drawable d) {
             int sz = 72;
             Bitmap bm = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888);
             d.setBounds(0, 0, sz, sz);
             d.draw(new Canvas(bm));
-            ByteArrayOutputStream bo = new ByteArrayOutputStream();
-            bm.compress(Bitmap.CompressFormat.PNG, 100, bo);
+            ByteArrayOutputStream bo = new ByteArrayOutputStream(4096);
+            bm.compress(Build.VERSION.SDK_INT >= 30 ? Bitmap.CompressFormat.WEBP_LOSSY : Bitmap.CompressFormat.WEBP, 85, bo);
             bm.recycle();
-            return "data:image/png;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
+            return "data:image/webp;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
         }
 
         @JavascriptInterface public boolean launch(String pkg) {
@@ -811,6 +817,23 @@ public class MainActivity extends Activity {
 
         SharedPreferences pr() { return getSharedPreferences("opz", MODE_PRIVATE); }
 
+        // ===== Sesi ADB singkat: Debugging nirkabel menyala hanya selama OPTIMEZ/Bersih Mendalam/Normal bekerja =====
+        boolean adbShort() { return pr().getBoolean("adb_short", false); }
+
+        boolean sessOpen() { return adbShort() && AdbShell.openSession(getApplicationContext()); }
+
+        void sessClose(boolean s) { if (s) AdbShell.closeSession(getApplicationContext()); }
+
+        @JavascriptInterface public void setAdbShort(boolean on) {
+            if (pr().getBoolean("adb_short", false) == on) return;
+            pr().edit().putBoolean("adb_short", on).apply();
+            // dinyalakan: matikan debugging nirkabel yang tadinya menyala terus (hanya bila izin otomatisnya sudah ada)
+            if (on && hasSecure() && !GameSpaceService.running) {
+                final Context app = getApplicationContext();
+                new Thread(() -> AdbShell.releaseIdle(app)).start();
+            }
+        }
+
         void remember(String k, float cur) {
             if (!pr().contains(k)) pr().edit().putFloat(k, cur).apply();
         }
@@ -838,7 +861,7 @@ public class MainActivity extends Activity {
                 long free = freeBytes();
                 if (can - free < (16L << 20)) return true;
                 try (FileOutputStream o = new FileOutputStream(f)) {
-                    sm.allocateBytes(o.getFD(), can - (8L << 20));
+                    sm.allocateBytes(o.getFD(), can - (64L << 20));
                 }
                 return true;
             } catch (Exception e) { return false; }
@@ -849,7 +872,7 @@ public class MainActivity extends Activity {
         final String JUNK_CMD = "echo \"__J:$(du -sck /sdcard/Android/data/*/cache /sdcard/Android/media/*/cache 2>/dev/null | tail -n 1)\"; rm -rf /sdcard/Android/data/*/cache/* /sdcard/Android/media/*/cache/* 2>/dev/null";
         final String PS_CNT = "ps -A -o NAME 2>/dev/null | grep -c '\\.'";
         final String BG_CMD = "echo \"__P0:$(" + PS_CNT + ")\"; am kill-all; echo \"__P1:$(" + PS_CNT + ")\"";
-        final String LOG_CMD = "echo __L; logcat -G 64K; logcat -g";
+        final String LOG_CMD = "echo __ORIG; logcat -g; echo __L; logcat -G 64K; logcat -g";
 
         long t0() { return android.os.SystemClock.elapsedRealtime(); }
 
@@ -950,11 +973,68 @@ public class MainActivity extends Activity {
             long ts = t0();
             String raw = batch != null ? batch : run(LOG_CMD).out;
             int li = raw.indexOf("__L");
+            int oi = raw.indexOf("__ORIG");
+            // catat ukuran buffer asli (hanya sekali) supaya "Normal" mengembalikan nilai sebenarnya, bukan angka tetap 256K
+            if (oi >= 0 && li > oi && !pr().contains("log_orig")) {
+                java.util.regex.Matcher mm = java.util.regex.Pattern.compile("ring buffer is (\\d+)\\s*([km])i?b").matcher(raw.substring(oi, li).toLowerCase(Locale.US));
+                if (mm.find()) {
+                    long kb = Long.parseLong(mm.group(1)) * (mm.group(2).equals("m") ? 1024L : 1L);
+                    if (kb != 64 && kb > 0) pr().edit().putLong("log_orig", kb).apply();
+                }
+            }
             String lo = (li >= 0 ? raw.substring(li) : raw).toLowerCase(Locale.US);
             boolean ok = lo.contains("ring buffer is 64 kib") || lo.contains("ring buffer is 64kb");
             JSONObject o = st("opLog", ok, ok ? "Buffer log = 64K" : "Butuh ADB nirkabel agar buffer log bisa diubah");
             o.put("ms", t0() - ts);
             return o;
+        }
+
+        // ===== Pemindaian WiFi/Bluetooth di latar: dimatikan saat OPTIMEZ, dikembalikan ke nilai asli saat Normal =====
+        final String[] SCAN = {"wifi_scan_always_enabled", "ble_scan_always_enabled"};
+
+        int gInt(String k) { return Settings.Global.getInt(getContentResolver(), k, -1); }
+
+        void rememberScan() {
+            for (String k : SCAN) if (!pr().contains("s_" + k)) pr().edit().putInt("s_" + k, gInt(k)).apply();
+        }
+
+        String scanCmd() { return "settings put global " + SCAN[0] + " 0; settings put global " + SCAN[1] + " 0"; }
+
+        boolean putGInt(String k, int v) {
+            if (gInt(k) == v) return true;
+            if (shzState() == 2) run("settings put global " + k + " " + v);
+            else {
+                try { Settings.Global.putInt(getContentResolver(), k, v); } catch (SecurityException e) { return false; }
+            }
+            return gInt(k) == v;
+        }
+
+        JSONObject scan(boolean batched) throws Exception {
+            long ts = t0();
+            rememberScan();
+            if (!batched && shzState() == 2) run(scanCmd());
+            boolean ok = true;
+            for (String k : SCAN) ok &= putGInt(k, 0);
+            JSONObject o = st("opScan", ok, ok ? "Pemindaian WiFi/Bluetooth latar dimatikan" : "Butuh ADB nirkabel agar pemindaian latar bisa dimatikan");
+            o.put("ms", t0() - ts);
+            return o;
+        }
+
+        boolean restoreScan() {
+            boolean ok = true;
+            for (String k : SCAN) {
+                String pk = "s_" + k;
+                if (!pr().contains(pk)) continue;
+                int v = pr().getInt(pk, -1);
+                boolean done;
+                if (v < 0) {   // sebelumnya belum pernah diatur: hapus nilainya
+                    if (shzState() == 2) { run("settings delete global " + k); done = gInt(k) == -1; }
+                    else done = false;
+                } else done = putGInt(k, v);
+                if (done) pr().edit().remove(pk).apply();
+                ok &= done;
+            }
+            return ok;
         }
 
         boolean on(JSONObject c, String k) { return c.optBoolean(k, false) || c.optInt(k, 0) != 0; }
@@ -970,7 +1050,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void optimez(String cfg) {
             new Thread(() -> {
                 Shell.HOLD.incrementAndGet();   // pembacaan CPU/FPS/foreground berhenti sebentar agar tidak antre di jalur ADB
+                boolean sess = false;
                 try {
+                    sess = sessOpen();
                     long tAll = t0();
                     JSONObject c = new JSONObject(cfg);
                     ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
@@ -978,17 +1060,19 @@ public class MainActivity extends Activity {
                     am.getMemoryInfo(mi);
                     long ramB = mi.availMem;
                     final boolean fast = on(c, "fast");
-                    boolean doJ = on(c, "opJunk"), doB = on(c, "opBg"), doA = on(c, "opAnim"), doL = on(c, "opLog");
+                    boolean doJ = on(c, "opJunk"), doB = on(c, "opBg"), doA = on(c, "opAnim"), doL = on(c, "opLog"), doS = on(c, "opScan");
                     String batch = null;
                     boolean busy = false;
                     long adbMs = 0;
                     Thread kt = null;
                     if (shzState() == 2) {
                         if (doA) for (String k : ANIM) remember("a_" + k, Settings.Global.getFloat(getContentResolver(), k, 1f));
+                        if (doS) rememberScan();
                         StringBuilder sb = new StringBuilder();
                         if (doJ) sb.append(JUNK_CMD).append("; ");
                         if (doB) sb.append(BG_CMD).append("; ");
                         if (doA) sb.append(animCmd()).append("; ");
+                        if (doS) sb.append(scanCmd()).append("; ");
                         if (doL) sb.append(LOG_CMD);
                         // penutupan lewat API berjalan paralel dengan skrip ADB (ditunda sebentar supaya hitungan 'sebelum' tidak terpengaruh)
                         if (doB) {
@@ -1014,6 +1098,7 @@ public class MainActivity extends Activity {
                     if (doJ) r.put(junk(fast, batch));
                     if (doB) r.put(bg(batch));
                     if (doA) r.put(anim(batch != null));
+                    if (doS) r.put(scan(batch != null));
                     if (doL) r.put(logBuf(batch));
                     try { Thread.sleep(fast ? 100 : 400); } catch (InterruptedException e) { }
                     am.getMemoryInfo(mi);
@@ -1022,7 +1107,7 @@ public class MainActivity extends Activity {
                     for (int i = 0; i < r.length(); i++) {
                         JSONObject x = r.getJSONObject(i);
                         String k = x.optString("k");
-                        String nm = k.equals("opJunk") ? "sampah" : k.equals("opBg") ? "latar" : k.equals("opAnim") ? "animasi" : "log";
+                        String nm = k.equals("opJunk") ? "sampah" : k.equals("opBg") ? "latar" : k.equals("opAnim") ? "animasi" : k.equals("opScan") ? "scan" : "log";
                         if (det.length() > 0) det.append(" · ");
                         det.append(nm).append(' ').append(sec(x.optLong("ms")));
                     }
@@ -1033,7 +1118,7 @@ public class MainActivity extends Activity {
                     o.put("ms", total); o.put("det", det.toString()); o.put("busy", busy);
                     js("onOptimez(" + o + ")");
                 } catch (Exception e) { js("onOptimez({\"r\":[],\"err\":1})"); }
-                finally { Shell.HOLD.decrementAndGet(); }
+                finally { Shell.HOLD.decrementAndGet(); sessClose(sess); }
             }).start();
         }
 
@@ -1041,31 +1126,42 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void deepClean() {
             new Thread(() -> {
                 JSONObject o = new JSONObject();
+                boolean sess = false;
                 try {
+                    sess = sessOpen();
                     long before = freeBytes();
                     if (shzState() == 2) Shell.runT("pm trim-caches 999G", 25000);
                     else trimSystemCache();
                     try { Thread.sleep(500); } catch (InterruptedException e) { }
                     o.put("mb", Math.max(0, freeBytes() - before) / 1048576);
                 } catch (Exception e) { try { o.put("err", 1); } catch (Exception x) { } }
+                finally { sessClose(sess); }
                 js("onDeep(" + o + ")");
             }).start();
         }
 
         @JavascriptInterface public void normal(String cfg) {
             new Thread(() -> {
+                boolean sess = false;
                 try {
                     JSONObject c = new JSONObject(cfg);
+                    // sesi hanya dibuka bila buffer log memang perlu dipulihkan lewat shell
+                    if (on(c, "opLog") && pr().contains("log_orig")) sess = sessOpen();
                     JSONArray r = new JSONArray();
                     if (on(c, "opAnim")) r.put(st("opAnim", restoreAnim(), "Skala animasi dikembalikan"));
+                    if (on(c, "opScan")) r.put(st("opScan", restoreScan(), "Pemindaian latar dikembalikan"));
                     if (on(c, "opLog")) {
-                        if (logIs("64")) run("logcat -G 256K");
-                        r.put(st("opLog", !logIs("64"), "Buffer log kembali 256K"));
+                        long kbOrig = pr().getLong("log_orig", 256);
+                        if (logIs("64")) run("logcat -G " + kbOrig + "K");
+                        boolean logOk = !logIs("64");
+                        if (logOk) pr().edit().remove("log_orig").apply();
+                        r.put(st("opLog", logOk, "Buffer log kembali " + kbOrig + "K"));
                     }
                     JSONObject o = new JSONObject();
                     o.put("r", r);
                     js("onNormal(" + o + ")");
                 } catch (Exception e) { js("onNormal({\"r\":[]})"); }
+                finally { sessClose(sess); }
             }).start();
         }
 
@@ -1405,16 +1501,18 @@ public class MainActivity extends Activity {
                 PackageManager pm = getPackageManager();
                 List<ShortcutInfo> l = new ArrayList<>();
                 for (int i = 0; i < a.length() && i < 4; i++) {
-                    JSONObject o = a.getJSONObject(i);
-                    String p = o.getString("p");
-                    if (!PKG_OK.matcher(p).matches()) continue;
-                    Intent in = new Intent(MainActivity.this, MainActivity.class).setAction(Intent.ACTION_VIEW).putExtra("pkg", p);
-                    Drawable d = pm.getApplicationIcon(p);
-                    Bitmap bm = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
-                    d.setBounds(0, 0, 96, 96);
-                    d.draw(new Canvas(bm));
-                    l.add(new ShortcutInfo.Builder(MainActivity.this, p).setShortLabel(o.getString("n"))
-                        .setIcon(Icon.createWithBitmap(bm)).setIntent(in).build());
+                    try {
+                        JSONObject o = a.getJSONObject(i);
+                        String p = o.getString("p");
+                        if (!PKG_OK.matcher(p).matches()) continue;
+                        Intent in = new Intent(MainActivity.this, MainActivity.class).setAction(Intent.ACTION_VIEW).putExtra("pkg", p);
+                        Drawable d = pm.getApplicationIcon(p);
+                        Bitmap bm = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+                        d.setBounds(0, 0, 96, 96);
+                        d.draw(new Canvas(bm));
+                        l.add(new ShortcutInfo.Builder(MainActivity.this, p).setShortLabel(o.getString("n"))
+                            .setIcon(Icon.createWithBitmap(bm)).setIntent(in).build());
+                    } catch (Throwable e) { }   // game dihapus/rusak: lewati, shortcut lain tetap dibuat
                 }
                 sm.setDynamicShortcuts(l);
             } catch (Exception e) { }
@@ -1491,6 +1589,7 @@ public class MainActivity extends Activity {
         static final String ACT_STOP = "com.optimezriff.app.GS_STOP";
         static final String CH = "gamespace_min";
         static volatile boolean running = false;
+        private volatile boolean adbSessTried = false, adbSessOwned = false;
 
         // id tile
         static final int HZ = 0, MON = 1, DNS = 2, XH = 3, BOOST = 4, ROT = 5, DND = 6, BR = 7, TOUCH = 8, SHOT = 9, TAPS = 10, EXIT = 11, NT = 12;
@@ -1608,6 +1707,16 @@ public class MainActivity extends Activity {
                 else { trig.invalidate(); if (panelOn) { hidePanel(); showPanel(); } }
                 running = true;
                 startWatch();
+                // mode sesi singkat: ADB dibutuhkan selama bermain (FPS, boost), ditutup lagi saat Game Space berhenti
+                if (!adbSessTried && getSharedPreferences("opz", MODE_PRIVATE).getBoolean("adb_short", false)) {
+                    adbSessTried = true;
+                    final Context sapp = getApplicationContext();
+                    new Thread(() -> {
+                        boolean o = AdbShell.openSession(sapp);
+                        adbSessOwned = o;
+                        if (o && !running) { adbSessOwned = false; AdbShell.closeSession(sapp); }
+                    }).start();
+                }
             } catch (Throwable e) {
                 toast("Gagal menampilkan overlay");
                 stopSelf();
@@ -1629,6 +1738,11 @@ public class MainActivity extends Activity {
 
         @Override public void onDestroy() {
             running = false;
+            if (adbSessOwned) {
+                adbSessOwned = false;
+                final Context sapp = getApplicationContext();
+                new Thread(() -> AdbShell.closeSession(sapp)).start();
+            }
             h.removeCallbacksAndMessages(null);
             try { fgEx.shutdownNow(); fpsEx.shutdownNow(); } catch (Throwable e) { }
             hidePanel();
@@ -3428,7 +3542,7 @@ public class MainActivity extends Activity {
                 StorageManager sm = (StorageManager) getSystemService(Context.STORAGE_SERVICE);
                 long can = sm.getAllocatableBytes(StorageManager.UUID_DEFAULT);
                 if (can - freeNow() < (16L << 20)) return;
-                try (FileOutputStream o = new FileOutputStream(f)) { sm.allocateBytes(o.getFD(), can - (8L << 20)); }
+                try (FileOutputStream o = new FileOutputStream(f)) { sm.allocateBytes(o.getFD(), can - (64L << 20)); }
             } catch (Throwable e) { }
             finally { f.delete(); }
         }

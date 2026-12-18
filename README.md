@@ -1,5 +1,18 @@
 # DragonRiff (perubahan terbaru)
 
+## 2.20.9
+- **Sesi ADB Singkat** (Game-Labs, opsional): Debugging nirkabel dinyalakan lewat `WRITE_SECURE_SETTINGS` hanya saat OPTIMEZ, Bersih Mendalam, pemulihan Normal, atau Game Space bekerja, lalu dimatikan lagi. Banner sistem tidak lagi terus tampil. Bila Anda sendiri sedang menyalakan Debugging nirkabel, aplikasi tidak mematikannya. Syarat: sudah pairing dan izin otomatis dari ADB sudah diberikan sekali. Android bisa meminta persetujuan jaringan WiFi baru saat debugging dinyalakan pertama kali di jaringan itu.
+- **Buffer log jadi opsional** ("Perkecil Buffer Log" di Game-Labs, mati secara bawaan) karena mempersulit pelacakan crash.
+- **Pembersihan cache sistem lebih aman**: sisa ruang kosong sementara dinaikkan dari 8 MB ke 64 MB agar aplikasi lain tidak gagal menulis saat pembersihan.
+- **Daftar aplikasi lebih ringan**: ikon dikirim sebagai WebP (jauh lebih kecil dari PNG) dan di-cache per paket.
+
+## 2.20.8
+- **OPTIMEZ baru: Pemindaian latar** mematikan pemindaian WiFi dan Bluetooth yang berjalan terus di latar (`wifi_scan_always_enabled`, `ble_scan_always_enabled`). Nilai asli dicatat dan dikembalikan oleh tombol Normal.
+- **Perbaikan buffer log**: ukuran asli dicatat sebelum diubah ke 64K dan dikembalikan persis (sebelumnya selalu 256K walau aslinya berbeda).
+- **Perbaikan shortcut**: satu game yang sudah dihapus tidak lagi membatalkan pembuatan shortcut game lain.
+- **Perbaikan layar**: mode gelap, perubahan kepadatan/ukuran layar, dan lipat/buka tidak lagi memuat ulang aplikasi.
+- **Ubin OPTIMEZ** ikut menutup proses latar lewat ADB nirkabel bila tersambung.
+
 ## 2.20.7
 - **Panel Game Space (gaya ROG tetap)**: teks tile sedikit lebih besar dan terbaca (judul 11 dp, keterangan 10 dp, otomatis mengecil bila kepanjangan). Tile yang butuh izin atau ADB kini menampilkan keterangan kuning ("Izinkan" / "Butuh ADB") alih-alih tampil seolah aktif. Tile Boost menampilkan RAM yang dibebaskan pada boost terakhir. Gradien tile dipakai ulang agar tidak membuat objek baru tiap digambar.
 

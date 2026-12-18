@@ -72,6 +72,8 @@ public class OptimezTile extends TileService {
             if ((a.flags & ApplicationInfo.FLAG_SYSTEM) != 0 || a.packageName.equals(c.getPackageName())) continue;
             am.killBackgroundProcesses(a.packageName);
         }
+        // Bila ADB nirkabel tersambung, tutup juga proses latar yang tidak terjangkau API biasa
+        if (Shell.ready()) Shell.runT("am kill-all", 5000);
         wipe(c.getCacheDir());
         wipe(c.getExternalCacheDir());
         trim(c);
@@ -99,7 +101,7 @@ public class OptimezTile extends TileService {
             long free = new StatFs(Environment.getDataDirectory().getPath()).getAvailableBytes();
             if (can - free < (16L << 20)) return;
             try (FileOutputStream o = new FileOutputStream(f)) {
-                sm.allocateBytes(o.getFD(), can - (8L << 20));
+                sm.allocateBytes(o.getFD(), can - (64L << 20));
             }
         } catch (Exception e) {
         } finally { f.delete(); }

@@ -595,14 +595,14 @@ document.querySelectorAll(".fc").forEach(b=>b.onclick=()=>{filt=b.dataset.f;docu
 $("addBtn").onclick=()=>{$("q").value="";$("modal").classList.add("on");renderApps()};
 $("close").onclick=()=>$("modal").classList.remove("on");$("q").oninput=renderApps;
 const tick=()=>{if(S.lab.hap!==false)try{N.tick()}catch(e){}};
-const OPL={opJunk:"Sampah & cache",opBg:"Aplikasi latar",opAnim:"Skala animasi",opLog:"Buffer log"};
+const OPL={opJunk:"Sampah & cache",opBg:"Aplikasi latar",opAnim:"Skala animasi",opLog:"Buffer log",opScan:"Pemindaian latar"};
 let PL=null;
 function opInfo(){}
 let T0=0;
 let FASTOPZ=false;
 function runOpz(fast){if($("opz").disabled)return;FASTOPZ=fast===true;T0=Date.now();tick();
  const o=$("orb");$("opz").disabled=true;$("opt").textContent="MEMPROSES";o.classList.remove("done");o.classList.add("run");
- try{N.optimez(JSON.stringify({opJunk:true,opBg:true,opAnim:true,opLog:true,fast:FASTOPZ}))}catch(e){window.onOptimez({r:[],err:1})}}
+ try{N.optimez(JSON.stringify({opJunk:true,opBg:true,opAnim:true,opLog:!!S.lab.logbuf,opScan:true,fast:FASTOPZ}))}catch(e){window.onOptimez({r:[],err:1})}}
 $("opz").onclick=()=>runOpz();
 $("deep").onclick=()=>{if($("deep").disabled)return;$("deep").disabled=true;$("deep").textContent="Membersihkan…";toast("Bersih mendalam berjalan, bisa 10–20 detik",3000);try{N.deepClean()}catch(e){window.onDeep({err:1})}};
 window.onDeep=o=>{$("deep").disabled=false;$("deep").textContent="Bersih Mendalam";toast(o.err?"Bersih mendalam gagal":"Bersih mendalam selesai · "+(o.mb||0)+" MB dibersihkan",3200)};
@@ -612,14 +612,14 @@ function finishOpz(o){const ob=$("orb");ob.classList.remove("run");$("opz").disa
  if(o.err||!o.r.length){$("opt").textContent="OPTIMEZ";toast("Optimasi gagal dijalankan");if(g)launch(g,true);return}
  ob.classList.add("done");$("opt").textContent="SELESAI";tick();
  setTimeout(()=>{ob.classList.remove("done");if(!$("opz").disabled&&!ob.classList.contains("run"))$("opt").textContent="OPTIMEZ"},2200);
- S.opt=S.opt||{ap:{}};o.r.forEach(x=>{if(x.ok&&(x.k==="opAnim"||x.k==="opLog"))S.opt.ap[x.k]=true});S.opt.t=Date.now();S.opN=(S.opN||0)+1;S.opLog=(S.opLog||[]).concat({t:Date.now(),mb:Math.round(((o.ramA||0)-(o.ramB||0))/1048576)}).slice(-20);sv();
+ S.opt=S.opt||{ap:{}};o.r.forEach(x=>{if(x.ok&&(x.k==="opAnim"||x.k==="opLog"||x.k==="opScan"))S.opt.ap[x.k]=true});S.opt.t=Date.now();S.opN=(S.opN||0)+1;S.opLog=(S.opLog||[]).concat({t:Date.now(),mb:Math.round(((o.ramA||0)-(o.ramB||0))/1048576)}).slice(-20);sv();
  const mb=Math.max(0,Math.round(((o.ramA||0)-(o.ramB||0))/1048576)),bad=o.r.filter(x=>!x.ok).map(x=>OPL[x.k]||x.k);
  opInfo();readStats();
  if(o.det)try{console.log("OPTIMEZ "+o.det)}catch(e){}
  toast("OPTIMEZ berhasil",2400);
  if(g)setTimeout(()=>launch(g,true),500)}
 $("opn").onclick=()=>{tick();if(S.x){xToggle();return}
- $("opn").disabled=true;try{N.normal(JSON.stringify({opAnim:1,opLog:1}))}catch(e){window.onNormal({r:[]})}};
+ $("opn").disabled=true;try{N.normal(JSON.stringify({opAnim:1,opLog:1,opScan:1}))}catch(e){window.onNormal({r:[]})}};
 window.onNormal=o=>{$("opn").disabled=false;if(S.opt)S.opt.ap={};sv();opInfo();
  const q=window._xoff;window._xoff=false;
  if(o.r.some(x=>!x.ok))rogNotify("warn","BELUM TERPULIHKAN","Sambungkan ADB nirkabel lalu coba lagi",3600);
@@ -719,6 +719,9 @@ function hzApply(){
   const m=N.maxHz();N.setHz(m,m);S.hzSet=true;sv()}
  else if(S.hzSet&&!S.x&&N.canWrite()){N.setHz(0,N.maxHz());S.hzSet=false;sv()}}
 const _ap=apply;apply=function(){_ap();hzApply()};
+FEATS.push({k:"adbShort",c:"cfg",n:"Sesi ADB Singkat",d:"Debugging nirkabel menyala hanya saat OPTIMEZ dan Game Space bekerja, lalu mati lagi sehingga banner sistem tidak terus tampil. Butuh pairing dan izin otomatis dari ADB satu kali"},
+ {k:"logbuf",c:"cfg",n:"Perkecil Buffer Log",d:"OPTIMEZ juga mengecilkan buffer log ke 64K (sedikit hemat RAM). Matikan bila Anda perlu melacak crash"});
+const _ap3=apply;apply=function(){_ap3();try{N.setAdbShort(!!S.lab.adbShort)}catch(e){}};
 const rg=(x,a)=>{const n=parseInt(x.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 Object.assign(MK3={getBright:()=>'{"v":128,"m":1}',setBright:()=>{}},{});for(const k in MK3)if(!N[k])N[k]=MK3[k];
 const _re=renderExtra;renderExtra=function(){_re();const ss=S.sessions||[],tm=ss.reduce((a,e)=>a+e.m,0),by={};
@@ -880,7 +883,7 @@ function xToggle(){
   try{N.awake(true)}catch(e){}
   sv();xUI();rogNotify(miss.length?"warn":"x","MODE X AKTIF",miss.length?"Izin belum ada: "+miss.join(", "):"Performa penuh · semua pengaturan menyala",miss.length?4200:2800,false);runOpz(true)}
  else{S.x=false;const xe=S.xe||{};S.xe=null;window._xoff=true;
-  try{N.normal(JSON.stringify({opAnim:1,opLog:1}))}catch(e){}
+  try{N.normal(JSON.stringify({opAnim:1,opLog:1,opScan:1}))}catch(e){}
   if(xe.dnd)try{N.dnd(false)}catch(e){}
   if(xe.gm)xe.gm.forEach(p=>{const g=S.games.find(x=>x.p===p);if(!(g&&g.pf&&g.pf.gm))try{N.gameMode(p,false)}catch(e){}});
   if(xe.hz)try{if(S.lab.hz){const m=N.maxHz();N.setHz(m,m)}else N.setHz(0,N.maxHz())}catch(e){}
