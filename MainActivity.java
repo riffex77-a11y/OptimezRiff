@@ -191,7 +191,7 @@ public class MainActivity extends Activity {
 
     // Halaman Main (landscape) TIDAK disentuh saat pindah ke game: mengubah DOM/orientasi di tengah animasi
     // pindah-app membuat lobi APK sempat terlihat. Reset hanya dilakukan native, setelah jeda, saat app sudah di belakang.
-    volatile boolean hubHold;
+    volatile boolean hubHold, hubStopped;
     long hubTs; final StringBuilder lc = new StringBuilder();
     void lcAdd(String e) { if (hubHold) lc.append(e).append('+').append(android.os.SystemClock.elapsedRealtime() - hubTs).append(' '); }
     private final Runnable hubReset = () -> {
@@ -202,6 +202,7 @@ public class MainActivity extends Activity {
     @Override protected void onStop() {
         super.onStop();
         lcAdd("S");
+        if (hubHold) hubStopped = true;
         if (hubHold) { web.onPause(); web.pauseTimers(); }
         if (hubHold) web.postDelayed(hubReset, 2500);
     }
@@ -212,7 +213,7 @@ public class MainActivity extends Activity {
         web.onResume();
         web.removeCallbacks(hubReset);
         lcAdd("R");
-        if (hubHold && android.os.SystemClock.elapsedRealtime() - hubTs < 2500) {
+        if (hubHold && (!hubStopped || android.os.SystemClock.elapsedRealtime() - hubTs < 2500)) {
             // resume palsu tepat setelah game dibuka: biarkan halaman miring tetap tampil
             lcAdd("skip");
         } else if (hubHold) {
@@ -638,7 +639,7 @@ public class MainActivity extends Activity {
 
     Bridge bridge;
     class Bridge {
-        @JavascriptInterface public void hubHold(boolean on) { hubHold = on; if (on) { hubTs = android.os.SystemClock.elapsedRealtime(); lc.setLength(0); } }
+        @JavascriptInterface public void hubHold(boolean on) { hubHold = on; if (on) { hubTs = android.os.SystemClock.elapsedRealtime(); hubStopped = false; lc.setLength(0); } }
         @JavascriptInterface public String stats() {
             try {
                 ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
@@ -1260,16 +1261,29 @@ public class MainActivity extends Activity {
             if (!got.equals(feat)) run("setprop debug.angle.feature_overrides_enabled " + want);
         }
 
+        // perintah shell dengan batas waktu: ADB yang menggantung tidak boleh menahan game terlalu lama
+        private Sh runBound(String line, long deadline) {
+            long left = deadline - System.currentTimeMillis();
+            if (left < 800) return null;
+            Shell.R x = Shell.runT(line, Math.min(4000L, left));
+            Sh r = new Sh();
+            r.rc = x.rc; r.out = x.out;
+            return r;
+        }
+
         /** Dipanggil dari thread latar. Daftar ANGLE milik pengguna dipertahankan; hanya paket game ini yang diubah.
-         *  Dibuat ringkas (sekitar 3 panggilan shell, bukan 8) supaya game tidak menunggu lama sebelum dibuka. */
+         *  Total waktu dibatasi sekitar 8 detik; bila ADB tidak menjawab, game dibuka tanpa Grafik MC kali ini. */
         private void mcApply(String pkg, int lvl, boolean sharp) {
             synchronized (mcLock) {
+                final long deadline = System.currentTimeMillis() + 8000;
                 String feat = mcFeat(lvl, sharp);
-                Sh r = run("settings get global angle_gl_driver_selection_pkgs; echo @@; settings get global angle_gl_driver_selection_values; echo @@; getprop debug.angle.feature_overrides_enabled");
-                String[] part = (r.out == null ? "" : r.out).split("@@", -1);
-                java.util.List<String> p = mcSplit(part.length > 0 ? part[0] : "");
-                java.util.List<String> v = mcSplit(part.length > 1 ? part[1] : "");
-                String curProp = part.length > 2 ? part[2].trim() : "";
+                Sh r = runBound("settings get global angle_gl_driver_selection_pkgs; echo @@; settings get global angle_gl_driver_selection_values; echo @@; getprop debug.angle.feature_overrides_enabled", deadline);
+                if (r == null || r.out == null) return;
+                String[] part = r.out.split("@@", -1);
+                if (part.length < 3) return;   // tidak terbaca utuh: jangan menimpa daftar milik pengguna
+                java.util.List<String> p = mcSplit(part[0]);
+                java.util.List<String> v = mcSplit(part[1]);
+                String curProp = part[2].trim();
                 while (v.size() < p.size()) v.add("default");
                 int i = p.indexOf(pkg);
                 boolean listCh = false;
@@ -1278,15 +1292,17 @@ public class MainActivity extends Activity {
                     else if (!"angle".equals(v.get(i))) { v.set(i, "angle"); listCh = true; }
                 } else if (i >= 0) { p.remove(i); v.remove(i); listCh = true; }
                 String newProp = !feat.isEmpty() ? feat : (p.isEmpty() ? "" : null);
+                boolean propCh = newProp != null && !newProp.equals(curProp);
+                String setP = propCh ? "setprop debug.angle.feature_overrides_enabled " + (newProp.isEmpty() ? "''" : newProp) : "";
                 StringBuilder sb = new StringBuilder();
-                if (listCh) sb.append(mcWriteCmd(p, v)).append("; ");
-                if (newProp != null && !newProp.equals(curProp))
-                    sb.append("setprop debug.angle.feature_overrides_enabled ").append(newProp.isEmpty() ? "''" : newProp).append("; ");
-                if (sb.length() > 0) {
-                    run(sb.toString());
-                    if (newProp != null && !newProp.equals(curProp)) mcSetProp(newProp);   // pastikan nilai benar-benar terpasang
+                if (listCh) sb.append(mcWriteCmd(p, v));
+                if (propCh) { if (sb.length() > 0) sb.append("; "); sb.append(setP); }
+                if (sb.length() > 0) runBound(sb.toString(), deadline);
+                if (propCh) {   // pastikan nilai benar-benar terpasang
+                    Sh g = runBound("getprop debug.angle.feature_overrides_enabled", deadline);
+                    if (g != null && g.out != null && !g.out.trim().equals(newProp)) runBound(setP, deadline);
                 }
-                run("am force-stop " + pkg); // ANGLE baru terbaca saat proses game dimulai
+                runBound("am force-stop " + pkg, deadline); // ANGLE baru terbaca saat proses game dimulai
             }
         }
 

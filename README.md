@@ -1,5 +1,11 @@
 # DragonRiff (perubahan terbaru)
 
+## 2.20.27
+- **Macet lalu balik ke Lobi diperbaiki**: timer cadangan yang menutup Lobi 15 detik setelah MAIN dinaikkan menjadi 45 detik dan kini memberi tahu "Game belum terbuka" (sebelumnya Lobi tertutup diam-diam sementara game masih disiapkan, lalu game muncul belakangan).
+- **ADB yang menggantung tidak lagi menahan game**: pemasangan Grafik MC dibatasi sekitar 8 detik total (tiap perintah maksimal 4 detik); bila ADB tidak menjawab, game dibuka tanpa Grafik MC kali ini dan daftar ANGLE milikmu tidak ditimpa. OPTIMEZ sebelum membuka game juga dibatasi 20 detik; lewat itu game dibuka tanpa menunggunya.
+- **Resume palsu tidak menutup Lobi**: native hanya menganggap "kembali dari game" bila aplikasi memang sempat berhenti (`onStop`), tidak hanya berdasar jeda 2,5 detik.
+- versionName 2.20.27, versionCode 87.
+
 ## 2.20.26
 - **Heksagon merah dan layar hitam saat MAIN diperbaiki (penyebab sebenarnya)**: panel Lobi diberi class `go` saat MAIN ditekan, dan class itu bentrok dengan gaya tombol heksagon `.go` di daftar game, sehingga seluruh panel menciut jadi heksagon merah 46 px di pojok kiri atas dan sisanya hitam. Class Lobi diganti `hgo`. Kilatan merah (`#hFlash`) dan pemudaran panel dihapus; panel tetap tampil dengan tulisan "Memuat game" sampai game benar-benar terbuka.
 - **Loading game tidak lagi terasa membeku**: pemasangan Grafik MC berjalan di latar dan memakai sekitar 3 panggilan ADB (sebelumnya sekitar 8, dijalankan sambil menahan halaman). Bersih RAM juga berjalan di latar dan tidak menutup proses game yang akan dibuka, supaya game yang masih ada di memori langsung dilanjutkan.

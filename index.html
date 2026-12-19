@@ -647,10 +647,12 @@ const XALL={clean:true,opz:true,gm:true,dnd:true,hz:true};
 const FORCE=[null,{clean:false,opz:false,gm:false,dnd:true,hz:false},{clean:true,opz:true,gm:true,dnd:true,hz:true}];
 const forceOf=()=>S.x?XALL:FORCE[S.prof||0]||null;
 function effPf(g){return Object.assign({clean:false,opz:false,gm:false,dnd:false,hz:false},g.pf||{},forceOf()||{},!S.x&&S.prof===1?{cap:true}:{})}
+// OPTIMEZ yang menggantung (ADB macet) tidak boleh menahan game: lewat 20 detik, game dibuka tanpa menunggu
+function opzGuard(g){setTimeout(()=>{if(PL!==g)return;PL=null;const ob=$("orb");ob.classList.remove("run");$("opz").disabled=false;$("opt").textContent="OPTIMEZ";if(XOPZ===1)XOPZ=0;toast("OPTIMEZ terlalu lama, game dibuka tanpanya",2600);doLaunch(g,true)},20000)}
 function doLaunch(g,skip){
  if(effPf(g).opz&&!skip){
-  if(S.x&&XOPZ===1){PL=g;if(IG)$("hSt").textContent="Mengoptimalkan";else toast("Menunggu OPTIMEZ Mode X selesai…");return} // game dibuka otomatis begitu selesai
-  else if(!opzFresh()){PL=g;if(IG)$("hSt").textContent="Mengoptimalkan";else toast("OPTIMEZ berjalan…");runOpz(true);return}} // bila sudah segar (Mode X atau <5 mnt lalu): langsung buka game
+  if(S.x&&XOPZ===1){PL=g;opzGuard(g);if(IG)$("hSt").textContent="Mengoptimalkan";else toast("Menunggu OPTIMEZ Mode X selesai…");return} // game dibuka otomatis begitu selesai
+  else if(!opzFresh()){PL=g;opzGuard(g);if(IG)$("hSt").textContent="Mengoptimalkan";else toast("OPTIMEZ berjalan…");runOpz(true);return}} // bila sudah segar (Mode X atau <5 mnt lalu): langsung buka game
  readStats();const before=ST.ramA||0,p=effPf(g),ap={};
  if(S.gs!==false){try{if(N.gsCan()){N.gsSnap(!!S.x);ap.sn=1}}catch(e){}} // native memulihkan DND/refresh rate saat keluar game
  if((S.lab.clean||p.clean)&&!opzFresh()){try{N.cleanKeep(g.p)}catch(e){try{N.clean()}catch(x){}}} // tutup proses latar sudah dilakukan OPTIMEZ yang masih segar
@@ -663,7 +665,7 @@ function doLaunch(g,skip){
  if(!((mcAct(g)&&mcOk())?N.launchMc(g.p,mcLv(g),g.mcp===true):N.launch(g.p))){try{N.gsStop()}catch(e){}ap.sn=0;try{N.gsSnapClear()}catch(e){}toast("Tidak bisa membuka "+g.n);undo(ap);if(IG)closeHub("fail");return}
  g.lt=Date.now();S.lastG=g.p;S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv();
  if(IG){try{N.hubHold(true)}catch(e){}}
- if(IG)setTimeout(()=>{if(IG&&S.play)closeHub("t15")},15000)} // cadangan; hub ditutup native saat app benar-benar tak terlihat (onStop)
+ if(IG)setTimeout(()=>{if(IG&&S.play){toast("Game belum terbuka, kembali ke Lobi",3000);closeHub("t45")}},45000)} // cadangan; hub ditutup native saat app benar-benar tak terlihat (onStop)
 
 // ===== TOMBOL MAIN: intro landscape (tak bisa dilewati) -> halaman miring -> game =====
 let IG=null,IGstage=0,IGt=0,IGerr=0,HRAF=0,HTM=[];
