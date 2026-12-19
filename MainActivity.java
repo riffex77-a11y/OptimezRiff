@@ -1200,6 +1200,78 @@ public class MainActivity extends Activity {
             }).start();
         }
 
+        // ===== Grafik MC (ANGLE per game, tanpa menyentuh data game) =====
+        // Level 0 = Normal; 1..5 = forceTextureLodOffset 0..4 (makin tinggi makin kotak-kotak)
+        private static final String MC_FEAT = "forceNearestFiltering:disableAnisotropicFiltering:forceTextureLodOffset";
+
+        @JavascriptInterface public boolean mcReady() { return shzState() == 2; }
+
+        private java.util.List<String> mcList(String key) {
+            Sh r = run("settings get global " + key);
+            String s = r.out == null ? "" : r.out.trim();
+            java.util.List<String> l = new java.util.ArrayList<>();
+            if (s.isEmpty() || s.equals("null")) return l;
+            for (String x : s.split(",")) if (!x.trim().isEmpty()) l.add(x.trim());
+            return l;
+        }
+
+        private void mcWrite(java.util.List<String> p, java.util.List<String> v) {
+            if (p.isEmpty()) {
+                run("settings delete global angle_gl_driver_selection_pkgs");
+                run("settings delete global angle_gl_driver_selection_values");
+            } else {
+                run("settings put global angle_gl_driver_selection_pkgs " + android.text.TextUtils.join(",", p));
+                run("settings put global angle_gl_driver_selection_values " + android.text.TextUtils.join(",", v));
+            }
+        }
+
+        /** Dipanggil dari thread bridge (bukan UI). Menyimpan daftar ANGLE milik pengguna, hanya menambah/menghapus paket game ini. */
+        private void mcApply(String pkg, int lvl) {
+            java.util.List<String> p = mcList("angle_gl_driver_selection_pkgs");
+            java.util.List<String> v = mcList("angle_gl_driver_selection_values");
+            while (v.size() < p.size()) v.add("default");
+            int i = p.indexOf(pkg);
+            if (lvl > 0) {
+                if (i < 0) { p.add(pkg); v.add("angle"); } else v.set(i, "angle");
+                mcWrite(p, v);
+                run("setprop debug.angle.feature_overrides_enabled " + MC_FEAT + (lvl - 1));
+            } else {
+                if (i >= 0) { p.remove(i); v.remove(i); mcWrite(p, v); }
+                if (p.isEmpty()) run("setprop debug.angle.feature_overrides_enabled ''");
+            }
+            run("am force-stop " + pkg); // ANGLE baru terbaca saat proses game dimulai
+        }
+
+        /** Pasang grafik MC lalu buka game (blok singkat; dipanggil sebelum game dibuka). */
+        @JavascriptInterface public boolean launchMc(String pkg, int lvl) {
+            if (pkg == null || !PKG_OK.matcher(pkg).matches()) return false;
+            if (lvl > 0 && lvl <= 5 && shzState() == 2) { try { mcApply(pkg, lvl); } catch (Throwable t) { } }
+            return launch(pkg);
+        }
+
+        /** Kembalikan driver normal untuk daftar paket (dipisah koma). Dipanggil setelah keluar game / Kembalikan Normal. */
+        @JavascriptInterface public void mcReset(String pkgsCsv) {
+            if (pkgsCsv == null || pkgsCsv.isEmpty()) return;
+            final String csv = pkgsCsv;
+            new Thread(() -> {
+                if (shzState() != 2) return;
+                try {
+                    java.util.List<String> p = mcList("angle_gl_driver_selection_pkgs");
+                    java.util.List<String> v = mcList("angle_gl_driver_selection_values");
+                    while (v.size() < p.size()) v.add("default");
+                    boolean ch = false;
+                    for (String k : csv.split(",")) {
+                        k = k.trim();
+                        if (!PKG_OK.matcher(k).matches()) continue;
+                        int i = p.indexOf(k);
+                        if (i >= 0) { p.remove(i); v.remove(i); ch = true; }
+                    }
+                    if (ch) mcWrite(p, v);
+                    if (p.isEmpty()) run("setprop debug.angle.feature_overrides_enabled ''");
+                } catch (Throwable t) { }
+            }).start();
+        }
+
         // Game Mode (Android 12+), upaya terbaik lewat ADB nirkabel
         @JavascriptInterface public void gameMode(String pkg, boolean on) {
             if (shzState() != 2 || pkg == null || !PKG_OK.matcher(pkg).matches()) return;

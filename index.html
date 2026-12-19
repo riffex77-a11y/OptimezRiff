@@ -306,6 +306,19 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
 .hin{width:100%;margin-top:8px;background:#0b0b10;border:1px solid var(--ln);color:var(--tx);padding:11px 14px;font:500 14.5px var(--f);outline:0;transition:border-color .2s}.hin:focus{border-color:var(--a)}.hin[hidden]{display:none}
 
 /* ===== INTRO LANDSCAPE + HALAMAN MIRING (tombol Main) ===== */
+.hmc{display:flex;flex-direction:column;gap:6px}
+.hmcl{display:flex;justify-content:space-between;font:700 11px var(--f);letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.hmcl b{color:#ff4a62;letter-spacing:1px}
+.hmcr{display:flex;gap:12px;align-items:center}
+.hmcs{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hmcs small{font-size:11px;line-height:1.3;color:rgba(255,255,255,.5)}
+.hmct{display:flex;justify-content:space-between;padding:0 8px;margin-top:-4px;pointer-events:none}
+.hmct i{width:2px;height:6px;background:rgba(255,255,255,.3)}
+#hMcV{width:120px;height:68px;flex:none;border:1px solid rgba(255,10,60,.55);background:#000;image-rendering:pixelated;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+#hMcR{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;touch-action:none;margin:0;pointer-events:auto}
+#hMcR::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,#ff0a3c var(--p,0%),rgba(255,255,255,.2) var(--p,0%))}
+#hMcR::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7.5px;background:#ff0a3c;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:0 0 12px #ff0a3c}
+@media (max-height:420px){.hc2{gap:9px}#hMcV{width:104px;height:59px}}
 body.hubon>*:not(#hub):not(#intro){visibility:hidden!important}html.hubon,body.hubon{background:#000!important}
 #intro{position:fixed;inset:0;z-index:120;background:#000;display:none;opacity:1;transition:opacity .5s}
 #intro.on{display:block}#intro.out{opacity:0;pointer-events:none}
@@ -495,6 +508,7 @@ body.hubon>*:not(#hub):not(#intro){visibility:hidden!important}html.hubon,body.h
   </div><div class="hc2">
   <div class="hf" id="hFx"></div>
   <div class="hrd"><div class="hl"><span id="hSt">Memindai</span><b id="hPc">0%</b></div><div class="hb"><i id="hBr"></i></div></div>
+  <div class="hmc" id="hMc"><div class="hmcl"><span>Grafik MC</span><b id="hMcN">Normal</b></div><div class="hmcr"><div class="hmcs"><input id="hMcR" type="range" min="0" max="5" step="1" value="0" aria-label="Grafik MC"><div class="hmct"><i></i><i></i><i></i><i></i><i></i><i></i></div><small id="hMcD">Tajam bawaan game</small></div><canvas id="hMcV" width="240" height="136"></canvas></div></div>
   <div><button class="hplay" id="hPlay" type="button" style="width:100%"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>Main<span class="ch"><svg viewBox="0 0 16 22"><path d="M3 2l10 9-10 9"/></svg><svg viewBox="0 0 16 22"><path d="M3 2l10 9-10 9"/></svg><svg viewBox="0 0 16 22"><path d="M3 2l10 9-10 9"/></svg></span></button><button class="hback" id="hBack" type="button" style="width:100%;margin-top:8px">Kembali</button></div>
   </div>
  </div></div><div id="hFlash"></div></div>
@@ -624,7 +638,8 @@ function doLaunch(g,skip){
  if(p.hz&&N.canWrite()){const m=N.maxHz();N.setHz(m,m);ap.hz=true}
  else if(p.cap&&N.canWrite()){N.setHz(0,60);ap.cap=true}
  if(S.gs!==false){try{if(N.gsCan())N.gsStart(g.p,accHex());else toast("Overlay belum aktif: buka Game-Labs › Game Space")}catch(e){}}
- if(!N.launch(g.p)){try{N.gsStop()}catch(e){}ap.sn=0;try{N.gsSnapClear()}catch(e){}toast("Tidak bisa membuka "+g.n);undo(ap);if(IG)closeHub("fail");return}
+ if(g.mc>0&&!mcOk())toast("Grafik MC butuh ADB nirkabel, game dibuka normal");
+ if(!((g.mc>0&&mcOk())?N.launchMc(g.p,g.mc):N.launch(g.p))){try{N.gsStop()}catch(e){}ap.sn=0;try{N.gsSnapClear()}catch(e){}toast("Tidak bisa membuka "+g.n);undo(ap);if(IG)closeHub("fail");return}
  g.lt=Date.now();S.lastG=g.p;S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv();
  if(IG){try{N.hubHold(true)}catch(e){}}
  if(IG)setTimeout(()=>{if(IG&&S.play)closeHub("t15")},15000)} // cadangan; hub ditutup native saat app benar-benar tak terlihat (onStop)
@@ -664,7 +679,7 @@ function showHub(){
  const ap=APPS.find(a=>a.p===g.p);
  $("hIc").innerHTML=ap&&ap.i?'<img alt="">':"";if(ap&&ap.i)$("hIc").firstChild.src=ap.i;else $("hIc").textContent=g.n.slice(0,2).toUpperCase();
  $("hNm").innerHTML="<span></span><small>DragonRiff Lobi</small>";const ns=$("hNm").firstChild;ns.textContent=g.n;ns.dataset.t=g.n;
- $("hWm").textContent=g.n;
+ $("hWm").textContent=g.n;mcSync();
  $("hS1").textContent="0";hubCount($("hS1"),g.m||0,1200);$("hS2").textContent=ago(g.lt);
  const pn=S.x?"MODE X":["Manual","Silent","Performa"][S.prof||0];$("hS3").textContent=pn;$("hPf").textContent=pn;
  const p=effPf(g),fx=[["opz","OPTIMEZ"],["clean","Bersih RAM"],["gm","Game Mode"],["dnd","Jangan Ganggu"],["hz","Hz Maks"],["cap","Batas 60Hz"]];
@@ -680,6 +695,33 @@ function showHub(){
  $("intro").classList.add("out");setTimeout(()=>{if(IGstage===2){$("intro").classList.remove("on","rot")}},550)}
 function closeHub(r){window._hw=(typeof r==="string"?r:"btn")+"@"+(S.play?Date.now()-S.play.t:-1);try{N.hubHold(false)}catch(e){}IGstage=0;IG=null;PL=null;clearTimeout(IGt);HTM.forEach(clearTimeout);HTM=[];hubFx(false);orient(false);immersive(false);const v=$("introV");try{v.pause();v.classList.remove("pl")}catch(e){}document.documentElement.classList.remove("hubon");document.body.classList.remove("hubon");$("hub").classList.remove("on","rdy","go","rot");$("intro").classList.remove("on","out","rot")}
 $("hBack").onclick=closeHub;
+/* ===== Grafik MC: slider + pratinjau simulasi ===== */
+const MCN=["Normal","MC 1","MC 2","MC 3","MC 4","MC 5"],MCD=["Tajam bawaan game","Sedikit kotak-kotak","Kotak-kotak","Lebih kotak","Sangat kotak","Ekstrem kotak"],MCF=[1,2,3,4,6,9];
+const mcOk=()=>{try{return !!N.mcReady()}catch(e){return false}};
+function mcScene(x,w,h){
+ const sk=x.createLinearGradient(0,0,0,h);sk.addColorStop(0,"#1b2a5e");sk.addColorStop(.6,"#c2476a");sk.addColorStop(1,"#ff9a5a");x.fillStyle=sk;x.fillRect(0,0,w,h);
+ x.fillStyle="#ffd98a";x.beginPath();x.arc(w*.74,h*.32,h*.12,0,7);x.fill();
+ x.fillStyle="#2a1830";x.beginPath();x.moveTo(0,h*.78);x.lineTo(w*.24,h*.48);x.lineTo(w*.46,h*.74);x.lineTo(w*.7,h*.42);x.lineTo(w,h*.72);x.lineTo(w,h);x.lineTo(0,h);x.fill();
+ x.fillStyle="#12091a";x.fillRect(0,h*.82,w,h*.18);
+ x.strokeStyle="rgba(255,255,255,.25)";x.lineWidth=Math.max(.5,h*.012);
+ for(let i=1;i<6;i++){x.beginPath();x.moveTo(0,h*(.82+i*.03));x.lineTo(w,h*(.82+i*.03));x.stroke()}
+ for(let i=0;i<8;i++){x.beginPath();x.moveTo(w*i/8,h*.82);x.lineTo(w*(i/8-.04),h);x.stroke()}
+ x.fillStyle="#ff0a3c";x.fillRect(w*.3,h*.58,w*.09,h*.27);
+ x.fillStyle="#f2c9a0";x.fillRect(w*.315,h*.47,w*.06,h*.1);
+ x.fillStyle="#fff";x.fillRect(w*.06,h*.08,w*.3,Math.max(1,h*.035));x.fillRect(w*.06,h*.15,w*.2,Math.max(1,h*.03));
+ x.fillStyle="#12091a";for(let i=0;i<5;i++)x.fillRect(w*(.08+i*.075),h*.9,w*.05,h*.05);
+}
+function mcDraw(l){
+ const cv=$("hMcV");if(!cv)return;const x=cv.getContext("2d"),W=cv.width,H=cv.height,f=MCF[l];
+ const o=mcDraw.o||(mcDraw.o=document.createElement("canvas"));o.width=Math.max(10,Math.round(W/f));o.height=Math.max(6,Math.round(H/f));
+ mcScene(o.getContext("2d"),o.width,o.height);
+ x.clearRect(0,0,W,H);x.imageSmoothingEnabled=l===0;x.drawImage(o,0,0,W,H)}
+(function(){const r=$("hMcR");
+ const upd=()=>{const l=+r.value;r.style.setProperty("--p",(l/5*100)+"%");$("hMcN").textContent=MCN[l];$("hMcD").textContent=MCD[l]+(l>0&&!mcOk()?" · butuh ADB nirkabel":"");mcDraw(l)};
+ r.oninput=()=>{if(!IG||$("hub").classList.contains("go")){r.value=(IG&&IG.mc)||0;return}IG.mc=+r.value;upd()};
+ r.onchange=()=>{sv();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+ window.mcSync=()=>{r.value=(IG&&IG.mc)||0;upd()}})();
+
 $("hPlay").onclick=()=>{const g=IG;if(!g||$("hub").classList.contains("go"))return;$("hub").classList.add("go");$("hSt").textContent="Memuat game";try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
  HTM.push(setTimeout(()=>doLaunch(g),520))};
 (function(){const h=$("hub"),mv=e=>{const t=e.touches?e.touches[0]:e;h.style.setProperty("--px",((t.clientX/innerWidth)*2-1).toFixed(3));h.style.setProperty("--py",((t.clientY/innerHeight)*2-1).toFixed(3))};
@@ -688,7 +730,7 @@ function undo(ap){if(ap.gm&&!S.x)try{N.gameMode(ap.gm,false)}catch(e){}if(ap.dnd
  if((ap.hz||ap.cap)&&!ap.sn){if(S.lab.hz||S.x){const m=N.maxHz();N.setHz(m,m)}else N.setHz(0,N.maxHz())}}
 function back(){if(!S.play)return;if(IG&&Date.now()-S.play.t<2500)return;const p=S.play;S.play=null;try{N.gsStop()}catch(e){}setTimeout(renderGs,400);undo(p.ap||{});
  if(S.x){try{xToggle()}catch(e){}} // keluar game: Mode X Lobi ikut dimatikan
- const min=Math.max(0,Math.round((Date.now()-p.t)/60000));const g=S.games.find(x=>x.p===p.p);if(g)g.m=(g.m||0)+min;
+ const min=Math.max(0,Math.round((Date.now()-p.t)/60000));const g=S.games.find(x=>x.p===p.p);if(g)g.m=(g.m||0)+min;if(g&&g.mc>0){try{N.mcReset(g.p)}catch(e){}}
  S.sessions=(S.sessions||[]).concat({t:Date.now(),m:min,n:p.n}).slice(-300);
  readStats();
  sv();renderList()}
@@ -739,7 +781,7 @@ function finishOpz(o){const ob=$("orb");ob.classList.remove("run");$("opz").disa
  toast("OPTIMEZ berhasil",2400);
  if(g)setTimeout(()=>launch(g,true),500)}
 $("opn").onclick=()=>{tick();if(S.x){xToggle();return}
- $("opn").disabled=true;try{N.normal(JSON.stringify({opAnim:1,opScan:1}))}catch(e){window.onNormal({r:[]})}};
+ $("opn").disabled=true;try{N.mcReset(S.games.filter(x=>x.mc>0).map(x=>x.p).join(","))}catch(e){}try{N.normal(JSON.stringify({opAnim:1,opScan:1}))}catch(e){window.onNormal({r:[]})}};
 window.onNormal=o=>{$("opn").disabled=false;if(S.opt){S.opt.ap={};S.opt.t=0}sv();opInfo();
  const q=window._xoff;window._xoff=false;
  if(o.r.some(x=>!x.ok))rogNotify("warn","BELUM TERPULIHKAN","Sambungkan ADB nirkabel lalu coba lagi",3600);
@@ -967,7 +1009,7 @@ function xToggle(){
   try{N.awake(true)}catch(e){}
   sv();xUI();rogNotify(miss.length?"warn":"x","MODE X AKTIF",miss.length?"Izin belum ada: "+miss.join(", "):"Performa penuh · semua pengaturan menyala",miss.length?4200:2800,false);XOPZ=1;runOpz(true)}
  else{S.x=false;XOPZ=0;const xe=S.xe||{};S.xe=null;window._xoff=true;
-  try{N.normal(JSON.stringify({opAnim:1,opScan:1}))}catch(e){}
+  try{N.mcReset(S.games.filter(x=>x.mc>0).map(x=>x.p).join(","))}catch(e){}try{N.normal(JSON.stringify({opAnim:1,opScan:1}))}catch(e){}
   if(xe.dnd)try{N.dnd(false)}catch(e){}
   if(xe.gm)xe.gm.forEach(p=>{const g=S.games.find(x=>x.p===p);if(!(g&&g.pf&&g.pf.gm))try{N.gameMode(p,false)}catch(e){}});
   if(xe.hz)try{if(S.lab.hz){const m=N.maxHz();N.setHz(m,m)}else N.setHz(0,N.maxHz())}catch(e){}
