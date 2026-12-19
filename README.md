@@ -1,10 +1,10 @@
 # DragonRiff (perubahan terbaru)
 
-## 2.20.23
-- Fitur baru **Grafik MC** di halaman landscape (setelah intro): slider Normal, MC 1 sampai MC 5 dengan pratinjau simulasi di sebelahnya. Pilihan disimpan per game.
-- Saat MAIN: driver ANGLE dipasang untuk game itu (`angle_gl_driver_selection_*` + `debug.angle.feature_overrides_enabled`), game di-`force-stop`, lalu dibuka. Daftar ANGLE lama milik pengguna dipertahankan; hanya paket game ini yang ditambah/dihapus.
-- Dikembalikan normal saat keluar game dan saat tombol Kembalikan Normal ditekan. Butuh ADB nirkabel.
-- versionName 2.20.23, versionCode 83.
+## 2.20.24
+- **Grafik MC** didesain ulang: tombol ringkas di halaman landscape membuka panel dengan pratinjau dari ikon game itu sendiri, slider Texture Filtering (Normal + 4 set: Ringan, Lebih Ringan, Sangat Ringan, Super Ringan) dan toggle Piksel Tajam.
+- Set memakai `forceTextureLodOffset1..4` (nama fitur ANGLE yang valid); sebelumnya set pertama memakai offset 0 yang tidak ada sehingga hasilnya menyerupai set lain. `forceNearestFiltering` kini dipisah sebagai toggle Piksel Tajam.
+- Pemasangan ANGLE diserialkan (kunci) dan nilai `debug.angle.feature_overrides_enabled` diverifikasi ulang sebelum game dibuka.
+- versionName 2.20.24, versionCode 84.
 
 ## 2.20.20
 - Intro Main memenuhi layar landscape (video `cover`), video latar blur ("kaca") dihapus, ikon play bawaan WebView disembunyikan.

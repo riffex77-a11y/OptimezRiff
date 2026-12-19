@@ -1201,8 +1201,8 @@ public class MainActivity extends Activity {
         }
 
         // ===== Grafik MC (ANGLE per game, tanpa menyentuh data game) =====
-        // Level 0 = Normal; 1..5 = forceTextureLodOffset 0..4 (makin tinggi makin kotak-kotak)
-        private static final String MC_FEAT = "forceNearestFiltering:disableAnisotropicFiltering:forceTextureLodOffset";
+        // lvl 0..4 = forceTextureLodOffset1..4 (0 = tanpa offset); sharp = forceNearestFiltering (piksel tajam)
+        private final Object mcLock = new Object();
 
         @JavascriptInterface public boolean mcReady() { return shzState() == 2; }
 
@@ -1225,27 +1225,46 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** Dipanggil dari thread bridge (bukan UI). Menyimpan daftar ANGLE milik pengguna, hanya menambah/menghapus paket game ini. */
-        private void mcApply(String pkg, int lvl) {
-            java.util.List<String> p = mcList("angle_gl_driver_selection_pkgs");
-            java.util.List<String> v = mcList("angle_gl_driver_selection_values");
-            while (v.size() < p.size()) v.add("default");
-            int i = p.indexOf(pkg);
-            if (lvl > 0) {
-                if (i < 0) { p.add(pkg); v.add("angle"); } else v.set(i, "angle");
-                mcWrite(p, v);
-                run("setprop debug.angle.feature_overrides_enabled " + MC_FEAT + (lvl - 1));
-            } else {
-                if (i >= 0) { p.remove(i); v.remove(i); mcWrite(p, v); }
-                if (p.isEmpty()) run("setprop debug.angle.feature_overrides_enabled ''");
-            }
-            run("am force-stop " + pkg); // ANGLE baru terbaca saat proses game dimulai
+        private String mcFeat(int lvl, boolean sharp) {
+            StringBuilder f = new StringBuilder();
+            if (sharp) f.append("forceNearestFiltering:disableAnisotropicFiltering");
+            if (lvl >= 1 && lvl <= 4) { if (f.length() > 0) f.append(':'); f.append("forceTextureLodOffset").append(lvl); }
+            return f.toString();
         }
 
-        /** Pasang grafik MC lalu buka game (blok singkat; dipanggil sebelum game dibuka). */
-        @JavascriptInterface public boolean launchMc(String pkg, int lvl) {
+        private void mcSetProp(String feat) {
+            String want = feat.isEmpty() ? "''" : feat;
+            run("setprop debug.angle.feature_overrides_enabled " + want);
+            // pastikan benar-benar terpasang (jangan sampai tertinggal nilai set sebelumnya)
+            Sh g = run("getprop debug.angle.feature_overrides_enabled");
+            String got = g.out == null ? "" : g.out.trim();
+            if (!got.equals(feat)) run("setprop debug.angle.feature_overrides_enabled " + want);
+        }
+
+        /** Dipanggil dari thread bridge (bukan UI). Daftar ANGLE milik pengguna dipertahankan; hanya paket game ini yang diubah. */
+        private void mcApply(String pkg, int lvl, boolean sharp) {
+            synchronized (mcLock) {
+                String feat = mcFeat(lvl, sharp);
+                java.util.List<String> p = mcList("angle_gl_driver_selection_pkgs");
+                java.util.List<String> v = mcList("angle_gl_driver_selection_values");
+                while (v.size() < p.size()) v.add("default");
+                int i = p.indexOf(pkg);
+                if (!feat.isEmpty()) {
+                    if (i < 0) { p.add(pkg); v.add("angle"); } else v.set(i, "angle");
+                    mcWrite(p, v);
+                    mcSetProp(feat);
+                } else {
+                    if (i >= 0) { p.remove(i); v.remove(i); mcWrite(p, v); }
+                    if (p.isEmpty()) mcSetProp("");
+                }
+                run("am force-stop " + pkg); // ANGLE baru terbaca saat proses game dimulai
+            }
+        }
+
+        /** Pasang grafik MC lalu buka game (dipanggil sebelum game dibuka). */
+        @JavascriptInterface public boolean launchMc(String pkg, int lvl, boolean sharp) {
             if (pkg == null || !PKG_OK.matcher(pkg).matches()) return false;
-            if (lvl > 0 && lvl <= 5 && shzState() == 2) { try { mcApply(pkg, lvl); } catch (Throwable t) { } }
+            if (shzState() == 2) { try { mcApply(pkg, lvl, sharp); } catch (Throwable t) { } }
             return launch(pkg);
         }
 
@@ -1255,20 +1274,22 @@ public class MainActivity extends Activity {
             final String csv = pkgsCsv;
             new Thread(() -> {
                 if (shzState() != 2) return;
-                try {
-                    java.util.List<String> p = mcList("angle_gl_driver_selection_pkgs");
-                    java.util.List<String> v = mcList("angle_gl_driver_selection_values");
-                    while (v.size() < p.size()) v.add("default");
-                    boolean ch = false;
-                    for (String k : csv.split(",")) {
-                        k = k.trim();
-                        if (!PKG_OK.matcher(k).matches()) continue;
-                        int i = p.indexOf(k);
-                        if (i >= 0) { p.remove(i); v.remove(i); ch = true; }
-                    }
-                    if (ch) mcWrite(p, v);
-                    if (p.isEmpty()) run("setprop debug.angle.feature_overrides_enabled ''");
-                } catch (Throwable t) { }
+                synchronized (mcLock) {
+                    try {
+                        java.util.List<String> p = mcList("angle_gl_driver_selection_pkgs");
+                        java.util.List<String> v = mcList("angle_gl_driver_selection_values");
+                        while (v.size() < p.size()) v.add("default");
+                        boolean ch = false;
+                        for (String k : csv.split(",")) {
+                            k = k.trim();
+                            if (!PKG_OK.matcher(k).matches()) continue;
+                            int i = p.indexOf(k);
+                            if (i >= 0) { p.remove(i); v.remove(i); ch = true; }
+                        }
+                        if (ch) mcWrite(p, v);
+                        if (p.isEmpty()) mcSetProp("");
+                    } catch (Throwable t) { }
+                }
             }).start();
         }
 
