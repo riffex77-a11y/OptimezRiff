@@ -1213,6 +1213,7 @@ public class MainActivity extends Activity {
         // ===== Grafik MC (ANGLE per game, tanpa menyentuh data game) =====
         // lvl 0..4 = forceTextureLodOffset1..4 (0 = tanpa offset); sharp = forceNearestFiltering (piksel tajam)
         private final Object mcLock = new Object();
+        private final java.util.concurrent.atomic.AtomicInteger mcPending = new java.util.concurrent.atomic.AtomicInteger();
 
         @JavascriptInterface public boolean mcReady() { return shzState() == 2; }
 
@@ -1271,19 +1272,45 @@ public class MainActivity extends Activity {
             return r;
         }
 
+        // pembacaan lokal tanpa ADB: Settings.Global boleh dibaca aplikasi biasa, getprop berjalan di proses sendiri
+        private String localProp(String key) {
+            try {
+                Process pr = new ProcessBuilder("getprop", key).redirectErrorStream(true).start();
+                StringBuilder sb = new StringBuilder();
+                try (InputStream in = pr.getInputStream()) {
+                    byte[] bf = new byte[256]; int k;
+                    while ((k = in.read(bf)) > 0) sb.append(new String(bf, 0, k));
+                }
+                pr.destroy();
+                return sb.toString().trim();
+            } catch (Throwable t) { return null; }
+        }
+
+        private volatile String mcDbg = "";
+        @JavascriptInterface public String mcInfo() { return mcDbg; }
+
         /** Dipanggil dari thread latar. Daftar ANGLE milik pengguna dipertahankan; hanya paket game ini yang diubah.
-         *  Total waktu dibatasi sekitar 8 detik; bila ADB tidak menjawab, game dibuka tanpa Grafik MC kali ini. */
+         *  Jalur cepat: status dibaca lokal (tanpa ADB); bila sudah sama, tidak ada perintah ADB sama sekali.
+         *  Bila perlu diubah: SATU panggilan ADB (tulis, verifikasi, tutup game hanya bila sedang berjalan). */
         private void mcApply(String pkg, int lvl, boolean sharp) {
             synchronized (mcLock) {
-                final long deadline = System.currentTimeMillis() + 8000;
+                final long t0 = System.currentTimeMillis();
+                final long deadline = t0 + 6000;
                 String feat = mcFeat(lvl, sharp);
-                Sh r = runBound("settings get global angle_gl_driver_selection_pkgs; echo @@; settings get global angle_gl_driver_selection_values; echo @@; getprop debug.angle.feature_overrides_enabled", deadline);
-                if (r == null || r.out == null) return;
-                String[] part = r.out.split("@@", -1);
-                if (part.length < 3) return;   // tidak terbaca utuh: jangan menimpa daftar milik pengguna
-                java.util.List<String> p = mcSplit(part[0]);
-                java.util.List<String> v = mcSplit(part[1]);
-                String curProp = part[2].trim();
+                java.util.List<String> p, v;
+                try {
+                    android.content.ContentResolver cr = getContentResolver();
+                    p = mcSplit(Settings.Global.getString(cr, "angle_gl_driver_selection_pkgs"));
+                    v = mcSplit(Settings.Global.getString(cr, "angle_gl_driver_selection_values"));
+                } catch (Throwable e) {
+                    // tidak terbaca lokal: pakai ADB seperti sebelumnya
+                    Sh r = runBound("settings get global angle_gl_driver_selection_pkgs; echo @@; settings get global angle_gl_driver_selection_values", deadline);
+                    if (r == null || r.out == null) return;
+                    String[] part = r.out.split("@@", -1);
+                    if (part.length < 2) return;
+                    p = mcSplit(part[0]); v = mcSplit(part[1]);
+                }
+                String curProp = localProp("debug.angle.feature_overrides_enabled");
                 while (v.size() < p.size()) v.add("default");
                 int i = p.indexOf(pkg);
                 boolean listCh = false;
@@ -1292,21 +1319,24 @@ public class MainActivity extends Activity {
                     else if (!"angle".equals(v.get(i))) { v.set(i, "angle"); listCh = true; }
                 } else if (i >= 0) { p.remove(i); v.remove(i); listCh = true; }
                 String newProp = !feat.isEmpty() ? feat : (p.isEmpty() ? "" : null);
-                boolean propCh = newProp != null && !newProp.equals(curProp);
-                // Tidak ada yang berubah: jangan sentuh game (proses yang masih di memori langsung dilanjutkan, tanpa start dingin)
-                if (!listCh && !propCh) return;
+                boolean propCh = newProp != null && (curProp == null || !newProp.equals(curProp));
+                if (!listCh && !propCh) { mcDbg = "cepat (sudah terpasang) " + (System.currentTimeMillis() - t0) + " ms"; return; }
                 String setP = propCh ? "setprop debug.angle.feature_overrides_enabled " + (newProp.isEmpty() ? "''" : newProp) : "";
                 StringBuilder sb = new StringBuilder();
                 if (listCh) sb.append(mcWriteCmd(p, v));
                 if (propCh) { if (sb.length() > 0) sb.append("; "); sb.append(setP); }
-                // satu panggilan ADB: tulis, baca ulang nilai, lalu tutup game (ANGLE baru terbaca saat proses game dimulai)
-                sb.append("; echo @@; getprop debug.angle.feature_overrides_enabled; am force-stop ").append(pkg);
-                Sh w = runBound(sb.toString(), deadline);
-                if (propCh && w != null && w.out != null) {
+                // satu panggilan: tulis, baca ulang nilai, tutup game hanya bila prosesnya ada (ANGLE baru terbaca saat proses dimulai)
+                sb.append("; echo @@; getprop debug.angle.feature_overrides_enabled; if pidof ").append(pkg)
+                  .append(" >/dev/null 2>&1; then am force-stop ").append(pkg).append("; fi");
+                final String cmd = sb.toString();
+                Sh w = runBound(cmd, deadline);
+                if (w == null || w.out == null || !w.out.contains("@@")) w = runBound(cmd, deadline);   // jalur sibuk: coba sekali lagi
+                if (propCh && w != null && w.out != null && w.out.contains("@@")) {
                     String[] q = w.out.split("@@", -1);
                     String got = q.length > 1 ? q[1].trim() : newProp;
-                    if (!got.equals(newProp)) runBound(setP, deadline);   // nilai belum terpasang: ulangi sekali (game belum dibuka)
+                    if (!got.equals(newProp)) runBound(setP, deadline);   // belum terpasang: ulangi sekali (game belum dibuka)
                 }
+                mcDbg = "pasang " + (System.currentTimeMillis() - t0) + " ms" + (w == null || w.out == null || !w.out.contains("@@") ? " (ADB tidak menjawab)" : "");
             }
         }
 
@@ -1315,10 +1345,11 @@ public class MainActivity extends Activity {
             if (pkg == null || !PKG_OK.matcher(pkg).matches()) return false;
             if (getPackageManager().getLaunchIntentForPackage(pkg) == null) return false;
             if (shzState() != 2) return launch(pkg);
+            mcPending.incrementAndGet();      // dinaikkan di thread pemanggil: perintah ADB lain (Game Mode) menunggu giliran
+            Shell.HOLD.incrementAndGet();     // pembacaan CPU/FPS berhenti sebentar agar tidak antre di jalur ADB
             new Thread(() -> {
-                Shell.HOLD.incrementAndGet();   // pembacaan CPU/FPS berhenti sebentar agar tidak antre di jalur ADB
                 try { mcApply(pkg, lvl, sharp); } catch (Throwable t) { }
-                finally { Shell.HOLD.decrementAndGet(); }
+                finally { Shell.HOLD.decrementAndGet(); mcPending.decrementAndGet(); }
                 launch(pkg);
             }).start();
             return true;
@@ -1353,6 +1384,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void gameMode(String pkg, boolean on) {
             if (shzState() != 2 || pkg == null || !PKG_OK.matcher(pkg).matches()) return;
             new Thread(() -> {
+                for (int w = 0; w < 100 && mcPending.get() > 0; w++) { try { Thread.sleep(100); } catch (InterruptedException e) { } }   // Grafik MC lebih dulu
                 if (on) {
                     Sh r = run("cmd game set --mode performance " + pkg);
                     if (r.rc != 0 || r.out.toLowerCase(Locale.US).contains("unknown")) run("cmd game mode performance " + pkg);

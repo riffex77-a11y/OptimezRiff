@@ -1,5 +1,12 @@
 # DragonRiff (perubahan terbaru)
 
+## 2.20.29
+- **Loading Grafik MC dipercepat (penyebab sebenarnya)**: setiap keluar game, daftar ANGLE dihapus, jadi setiap MAIN harus memasang ulang lewat ADB. Pemasangan itu sebelumnya membaca status lewat ADB dan antre di belakang pembacaan FPS/CPU dan perintah Game Mode, sehingga bisa memakan sampai 8 detik. Kini status dibaca lokal (tanpa ADB); bila sudah terpasang tidak ada perintah ADB sama sekali.
+- Bila perlu dipasang: satu panggilan ADB saja (tulis, verifikasi, dan tutup game hanya bila prosesnya memang berjalan, lewat `pidof`). Batas total 6 detik, dengan satu kali coba ulang bila jalur sibuk.
+- Game Mode dijalankan setelah game diluncurkan dan menunggu Grafik MC selesai, supaya tidak berebut jalur ADB.
+- `mcInfo()` menyimpan waktu pemasangan terakhir untuk diagnosis.
+- versionName 2.20.29, versionCode 89.
+
 ## 2.20.28
 - **Loading Grafik MC tidak lagi lama**: sebelumnya setiap tekan MAIN dengan Grafik MC aktif selalu menutup paksa game (`am force-stop`) walau pengaturan ANGLE sudah sama, sehingga game yang masih ada di memori harus start dingin. Kini game hanya ditutup bila daftar ANGLE atau nilai fitur benar-benar berubah; bila sama, game langsung dibuka/dilanjutkan.
 - Pemasangan Grafik MC digabung jadi satu panggilan ADB (tulis, verifikasi, tutup game), sebelumnya 3 sampai 4 panggilan berurutan.

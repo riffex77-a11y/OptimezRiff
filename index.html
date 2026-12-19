@@ -656,13 +656,13 @@ function doLaunch(g,skip){
  readStats();const before=ST.ramA||0,p=effPf(g),ap={};
  if(S.gs!==false){try{if(N.gsCan()){N.gsSnap(!!S.x);ap.sn=1}}catch(e){}} // native memulihkan DND/refresh rate saat keluar game
  if((S.lab.clean||p.clean)&&!opzFresh()){try{N.cleanKeep(g.p)}catch(e){try{N.clean()}catch(x){}}} // tutup proses latar sudah dilakukan OPTIMEZ yang masih segar
- if(p.gm&&shzS()===2){N.gameMode(g.p,true);ap.gm=g.p}
  if(p.dnd&&N.hasDnd()){N.dnd(true);ap.dnd=true}
  if(p.hz&&N.canWrite()){const m=N.maxHz();N.setHz(m,m);ap.hz=true}
  else if(p.cap&&N.canWrite()){N.setHz(0,60);ap.cap=true}
  if(S.gs!==false){try{if(N.gsCan())N.gsStart(g.p,accHex());else toast("Overlay belum aktif: buka Game-Labs › Game Space")}catch(e){}}
  if(mcAct(g)&&!mcOk())toast("Grafik MC butuh ADB nirkabel, game dibuka normal");else if(mcAct(g))toast("Grafik MC aktif · loading bisa lebih lama");
  if(!((mcAct(g)&&mcOk())?N.launchMc(g.p,mcLv(g),g.mcp===true):N.launch(g.p))){try{N.gsStop()}catch(e){}ap.sn=0;try{N.gsSnapClear()}catch(e){}toast("Tidak bisa membuka "+g.n);undo(ap);if(IG)closeHub("fail");return}
+ if(p.gm&&shzS()===2){N.gameMode(g.p,true);ap.gm=g.p} // setelah game diluncurkan supaya tidak berebut jalur ADB dengan Grafik MC
  g.lt=Date.now();S.lastG=g.p;S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv();
  if(IG){try{N.hubHold(true)}catch(e){}}
  if(IG)setTimeout(()=>{if(IG&&S.play){toast("Game belum terbuka, kembali ke Lobi",3000);closeHub("t45")}},45000)} // cadangan; hub ditutup native saat app benar-benar tak terlihat (onStop)
