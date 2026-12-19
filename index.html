@@ -675,7 +675,7 @@ addEventListener("resize",fitIntro);
 function launch(g,skip){if(skip){doLaunch(g,skip);return}if(IG)return;playIntro(g)}
 window.leaveHub=()=>{if(IG&&S.play)closeHub("leave")}; // dipanggil native saat app ke belakang (game sudah terbuka)
 function playIntro(g){
- IG=g;IGstage=1;document.documentElement.classList.add("hubon");document.body.classList.add("hubon");const v=$("introV"),box=$("intro");
+ IG=g;IGstage=1;mcPre();document.documentElement.classList.add("hubon");document.body.classList.add("hubon");const v=$("introV"),box=$("intro");
  if(!v.src){try{const d=atob($("introData").textContent.trim()),u=new Uint8Array(d.length);for(let i=0;i<d.length;i++)u[i]=d.charCodeAt(i);v.src=URL.createObjectURL(new Blob([u],{type:"video/mp4"}))}catch(e){IGerr=1}}
  orient(true);immersive(true);box.classList.remove("out");box.classList.add("on");fitIntro();setTimeout(fitIntro,350);setTimeout(fitIntro,900);setTimeout(fitIntro,1800);
  v.classList.remove("pl");v.onplaying=()=>v.classList.add("pl");
@@ -764,7 +764,7 @@ window.mcSync=()=>{const g=IG;if(!g)return;mcImg=null;$("mcGame").textContent=g.
  $("mcRs").onclick=()=>{const g=IG;if(!g)return;g.mc=0;g.mcp=false;sv();mcRefresh();mcPre(true)}})();
 
 $("hPlay").onclick=()=>{const g=IG;if(!g||$("hub").classList.contains("hgo"))return;$("hub").classList.add("hgo");$("hSt").textContent="Memuat game";try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
- HTM.push(setTimeout(()=>doLaunch(g),520))};
+ HTM.push(setTimeout(()=>doLaunch(g),180))};
 (function(){const h=$("hub"),mv=e=>{const t=e.touches?e.touches[0]:e;h.style.setProperty("--px",((t.clientX/innerWidth)*2-1).toFixed(3));h.style.setProperty("--py",((t.clientY/innerHeight)*2-1).toFixed(3))};
  h.addEventListener("touchmove",mv,{passive:true});h.addEventListener("pointermove",mv)})();
 function undo(ap){if(ap.gm&&!S.x)try{N.gameMode(ap.gm,false)}catch(e){}if(ap.dnd&&!S.x&&!ap.sn)N.dnd(false);

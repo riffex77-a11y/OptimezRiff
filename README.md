@@ -1,5 +1,10 @@
 # DragonRiff (perubahan terbaru)
 
+## 2.20.31
+- **Grafik MC dipasang sejak intro mulai**: pemasangan di latar kini dimulai begitu MAIN pertama ditekan (sekitar 7 detik lebih awal dari sebelumnya), jadi sudah selesai jauh sebelum MAIN kedua.
+- Jeda sebelum game dibuka setelah MAIN dipangkas dari 520 ms menjadi 180 ms.
+- versionName 2.20.31, versionCode 91.
+
 ## 2.20.30
 - **Grafik MC dipasang saat Lobi terbuka, bukan saat MAIN**: begitu Lobi game muncul (dan saat panel Grafik MC ditutup atau di-reset), ANGLE dipasang di latar. Saat MAIN ditekan, pengaturan sudah terpasang, jadi game langsung dibuka tanpa menunggu ADB.
 - Bila Lobi ditutup tanpa bermain (Kembali), driver dikembalikan normal.
