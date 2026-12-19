@@ -1,5 +1,10 @@
 # DragonRiff (perubahan terbaru)
 
+## 2.20.20
+- Intro Main memenuhi layar landscape (video `cover`), video latar blur ("kaca") dihapus, ikon play bawaan WebView disembunyikan.
+- Halaman miring tidak ditutup lewat JS saat pindah ke game; orientasi direset native setelah jeda sehingga lobi APK tidak sempat terlihat.
+- versionName 2.20.20, versionCode 80.
+
 ## 2.20.11
 - **Aura Sync**: mode **Suhu (Otomatis)** dihapus. Mode pertama kini **Aksen**: garis cahaya mengalir dengan warna tema aksen yang dipilih (tidak lagi berubah cyan, kuning, merah menurut suhu atau RAM). Pilihan Kecepatan kini berlaku juga untuk Aksen. Pengguna lama otomatis pindah ke Aksen.
 - **Dihapus**: Pangkat Gamer, Pencapaian (termasuk toast Ping Emas), dan bagian Perawatan (Bersih Mendalam, termasuk fungsi native-nya). Data cadangan lama tetap bisa dipulihkan.
