@@ -306,6 +306,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001ms!important
 .hin{width:100%;margin-top:8px;background:#0b0b10;border:1px solid var(--ln);color:var(--tx);padding:11px 14px;font:500 14.5px var(--f);outline:0;transition:border-color .2s}.hin:focus{border-color:var(--a)}.hin[hidden]{display:none}
 
 /* ===== INTRO LANDSCAPE + HALAMAN MIRING (tombol Main) ===== */
+body.hubon>*:not(#hub):not(#intro){visibility:hidden!important}html.hubon,body.hubon{background:#000!important}
 #intro{position:fixed;inset:0;z-index:120;background:#000;display:none;opacity:1;transition:opacity .5s}
 #intro.on{display:block}#intro.out{opacity:0;pointer-events:none}
 #hub.rot,#intro.rot{inset:auto;top:0;left:0;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
@@ -636,7 +637,7 @@ addEventListener("resize",fitIntro);
 function launch(g,skip){if(skip){doLaunch(g,skip);return}if(IG)return;playIntro(g)}
 window.leaveHub=()=>{if(IG&&S.play)closeHub("leave")}; // dipanggil native saat app ke belakang (game sudah terbuka)
 function playIntro(g){
- IG=g;IGstage=1;const v=$("introV"),box=$("intro");
+ IG=g;IGstage=1;document.documentElement.classList.add("hubon");document.body.classList.add("hubon");const v=$("introV"),box=$("intro");
  if(!v.src){try{const d=atob($("introData").textContent.trim()),u=new Uint8Array(d.length);for(let i=0;i<d.length;i++)u[i]=d.charCodeAt(i);v.src=URL.createObjectURL(new Blob([u],{type:"video/mp4"}))}catch(e){IGerr=1}}
  orient(true);immersive(true);box.classList.remove("out");box.classList.add("on");fitIntro();setTimeout(fitIntro,350);setTimeout(fitIntro,900);setTimeout(fitIntro,1800);
  v.classList.remove("pl");v.onplaying=()=>v.classList.add("pl");
@@ -677,7 +678,7 @@ function showHub(){
  const tick=t=>{if(IGstage!==2)return;const k=Math.min(1,(t-t0-900)/dur);if(k>0){const e=1-Math.pow(1-k,2);$("hBr").style.width=(e*100)+"%";$("hPc").textContent=Math.round(e*100)+"%";$("hSt").textContent=msg[Math.min(3,Math.floor(e*3.99))]}
   if(k>=1){hb.classList.add("rdy");$("hSt").textContent="Siap";try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}return}requestAnimationFrame(tick)};requestAnimationFrame(tick);
  $("intro").classList.add("out");setTimeout(()=>{if(IGstage===2){$("intro").classList.remove("on","rot")}},550)}
-function closeHub(r){window._hw=(typeof r==="string"?r:"btn")+"@"+(S.play?Date.now()-S.play.t:-1);try{N.hubHold(false)}catch(e){}IGstage=0;IG=null;PL=null;clearTimeout(IGt);HTM.forEach(clearTimeout);HTM=[];hubFx(false);orient(false);immersive(false);const v=$("introV");try{v.pause();v.classList.remove("pl")}catch(e){}$("hub").classList.remove("on","rdy","go","rot");$("intro").classList.remove("on","out","rot")}
+function closeHub(r){window._hw=(typeof r==="string"?r:"btn")+"@"+(S.play?Date.now()-S.play.t:-1);try{N.hubHold(false)}catch(e){}IGstage=0;IG=null;PL=null;clearTimeout(IGt);HTM.forEach(clearTimeout);HTM=[];hubFx(false);orient(false);immersive(false);const v=$("introV");try{v.pause();v.classList.remove("pl")}catch(e){}document.documentElement.classList.remove("hubon");document.body.classList.remove("hubon");$("hub").classList.remove("on","rdy","go","rot");$("intro").classList.remove("on","out","rot")}
 $("hBack").onclick=closeHub;
 $("hPlay").onclick=()=>{const g=IG;if(!g||$("hub").classList.contains("go"))return;$("hub").classList.add("go");$("hSt").textContent="Memuat game";try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
  HTM.push(setTimeout(()=>doLaunch(g),520))};
