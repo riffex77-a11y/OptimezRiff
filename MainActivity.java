@@ -182,6 +182,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() {
         super.onPause();
+        lcAdd("P");
         stopBoot();
         netWatch(false);
         try { web.evaluateJavascript("if(window.svFlush)svFlush()", null); } catch (Throwable t) { }
@@ -192,6 +193,8 @@ public class MainActivity extends Activity {
     // Halaman Main (landscape) TIDAK disentuh saat pindah ke game: mengubah DOM/orientasi di tengah animasi
     // pindah-app membuat lobi APK sempat terlihat. Reset hanya dilakukan native, setelah jeda, saat app sudah di belakang.
     volatile boolean hubHold;
+    long hubTs; final StringBuilder lc = new StringBuilder();
+    void lcAdd(String e) { if (hubHold) lc.append(e).append('+').append(android.os.SystemClock.elapsedRealtime() - hubTs).append(' '); }
     private final Runnable hubReset = () -> {
         if (!hubHold) return;
         try { this.bridge.immersive(false); } catch (Throwable t) { }
@@ -199,6 +202,7 @@ public class MainActivity extends Activity {
     };
     @Override protected void onStop() {
         super.onStop();
+        lcAdd("S");
         if (hubHold) web.postDelayed(hubReset, 2500);
     }
 
@@ -207,10 +211,15 @@ public class MainActivity extends Activity {
         web.resumeTimers();
         web.onResume();
         web.removeCallbacks(hubReset);
-        if (hubHold) {
+        lcAdd("R");
+        if (hubHold && android.os.SystemClock.elapsedRealtime() - hubTs < 2500) {
+            // resume palsu tepat setelah game dibuka: biarkan halaman miring tetap tampil
+            lcAdd("skip");
+        } else if (hubHold) {
+            final String log = lc.toString();
             hubReset.run();
             web.setVisibility(View.INVISIBLE);
-            web.evaluateJavascript("if(window.leaveHub)leaveHub();if(window.back)back()", v -> web.postDelayed(() -> web.setVisibility(View.VISIBLE), 150));
+            web.evaluateJavascript("if(window.leaveHub)leaveHub();if(window.back)back();toast('dbg "+log+"'+(window._hw||''))", v -> web.postDelayed(() -> web.setVisibility(View.VISIBLE), 150));
             web.postDelayed(() -> web.setVisibility(View.VISIBLE), 700);
         } else web.evaluateJavascript("if(window.back)back()", null);
         adbAuto();
@@ -630,7 +639,7 @@ public class MainActivity extends Activity {
 
     Bridge bridge;
     class Bridge {
-        @JavascriptInterface public void hubHold(boolean on) { hubHold = on; }
+        @JavascriptInterface public void hubHold(boolean on) { hubHold = on; if (on) { hubTs = android.os.SystemClock.elapsedRealtime(); lc.setLength(0); } }
         @JavascriptInterface public String stats() {
             try {
                 ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);

@@ -623,10 +623,10 @@ function doLaunch(g,skip){
  if(p.hz&&N.canWrite()){const m=N.maxHz();N.setHz(m,m);ap.hz=true}
  else if(p.cap&&N.canWrite()){N.setHz(0,60);ap.cap=true}
  if(S.gs!==false){try{if(N.gsCan())N.gsStart(g.p,accHex());else toast("Overlay belum aktif: buka Game-Labs › Game Space")}catch(e){}}
- if(!N.launch(g.p)){try{N.gsStop()}catch(e){}ap.sn=0;try{N.gsSnapClear()}catch(e){}toast("Tidak bisa membuka "+g.n);undo(ap);if(IG)closeHub();return}
+ if(!N.launch(g.p)){try{N.gsStop()}catch(e){}ap.sn=0;try{N.gsSnapClear()}catch(e){}toast("Tidak bisa membuka "+g.n);undo(ap);if(IG)closeHub("fail");return}
  g.lt=Date.now();S.lastG=g.p;S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv();
  if(IG){try{N.hubHold(true)}catch(e){}}
- if(IG)setTimeout(()=>{if(IG&&S.play)closeHub()},15000)} // cadangan; hub ditutup native saat app benar-benar tak terlihat (onStop)
+ if(IG)setTimeout(()=>{if(IG&&S.play)closeHub("t15")},15000)} // cadangan; hub ditutup native saat app benar-benar tak terlihat (onStop)
 
 // ===== TOMBOL MAIN: intro landscape (tak bisa dilewati) -> halaman miring -> game =====
 let IG=null,IGstage=0,IGt=0,IGerr=0,HRAF=0,HTM=[];
@@ -634,7 +634,7 @@ const orient=l=>{try{N.orient(l)}catch(e){}},immersive=on=>{try{N.immersive(on)}
 function fitIntro(){const r=IGstage>=1&&innerHeight>innerWidth;$("intro").classList.toggle("rot",r&&IGstage===1);$("hub").classList.toggle("rot",r&&IGstage===2)}
 addEventListener("resize",fitIntro);
 function launch(g,skip){if(skip){doLaunch(g,skip);return}if(IG)return;playIntro(g)}
-window.leaveHub=()=>{if(IG&&S.play)closeHub()}; // dipanggil native saat app ke belakang (game sudah terbuka)
+window.leaveHub=()=>{if(IG&&S.play)closeHub("leave")}; // dipanggil native saat app ke belakang (game sudah terbuka)
 function playIntro(g){
  IG=g;IGstage=1;const v=$("introV"),box=$("intro");
  if(!v.src){try{const d=atob($("introData").textContent.trim()),u=new Uint8Array(d.length);for(let i=0;i<d.length;i++)u[i]=d.charCodeAt(i);v.src=URL.createObjectURL(new Blob([u],{type:"video/mp4"}))}catch(e){IGerr=1}}
@@ -677,7 +677,7 @@ function showHub(){
  const tick=t=>{if(IGstage!==2)return;const k=Math.min(1,(t-t0-900)/dur);if(k>0){const e=1-Math.pow(1-k,2);$("hBr").style.width=(e*100)+"%";$("hPc").textContent=Math.round(e*100)+"%";$("hSt").textContent=msg[Math.min(3,Math.floor(e*3.99))]}
   if(k>=1){hb.classList.add("rdy");$("hSt").textContent="Siap";try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}return}requestAnimationFrame(tick)};requestAnimationFrame(tick);
  $("intro").classList.add("out");setTimeout(()=>{if(IGstage===2){$("intro").classList.remove("on","rot")}},550)}
-function closeHub(){try{N.hubHold(false)}catch(e){}IGstage=0;IG=null;PL=null;clearTimeout(IGt);HTM.forEach(clearTimeout);HTM=[];hubFx(false);orient(false);immersive(false);const v=$("introV");try{v.pause();v.classList.remove("pl")}catch(e){}$("hub").classList.remove("on","rdy","go","rot");$("intro").classList.remove("on","out","rot")}
+function closeHub(r){window._hw=(typeof r==="string"?r:"btn")+"@"+(S.play?Date.now()-S.play.t:-1);try{N.hubHold(false)}catch(e){}IGstage=0;IG=null;PL=null;clearTimeout(IGt);HTM.forEach(clearTimeout);HTM=[];hubFx(false);orient(false);immersive(false);const v=$("introV");try{v.pause();v.classList.remove("pl")}catch(e){}$("hub").classList.remove("on","rdy","go","rot");$("intro").classList.remove("on","out","rot")}
 $("hBack").onclick=closeHub;
 $("hPlay").onclick=()=>{const g=IG;if(!g||$("hub").classList.contains("go"))return;$("hub").classList.add("go");$("hSt").textContent="Memuat game";try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
  HTM.push(setTimeout(()=>doLaunch(g),520))};
@@ -685,7 +685,7 @@ $("hPlay").onclick=()=>{const g=IG;if(!g||$("hub").classList.contains("go"))retu
  h.addEventListener("touchmove",mv,{passive:true});h.addEventListener("pointermove",mv)})();
 function undo(ap){if(ap.gm&&!S.x)try{N.gameMode(ap.gm,false)}catch(e){}if(ap.dnd&&!S.x&&!ap.sn)N.dnd(false);
  if((ap.hz||ap.cap)&&!ap.sn){if(S.lab.hz||S.x){const m=N.maxHz();N.setHz(m,m)}else N.setHz(0,N.maxHz())}}
-function back(){if(!S.play)return;const p=S.play;S.play=null;try{N.gsStop()}catch(e){}setTimeout(renderGs,400);undo(p.ap||{});
+function back(){if(!S.play)return;if(IG&&Date.now()-S.play.t<2500)return;const p=S.play;S.play=null;try{N.gsStop()}catch(e){}setTimeout(renderGs,400);undo(p.ap||{});
  if(S.x){try{xToggle()}catch(e){}} // keluar game: Mode X Lobi ikut dimatikan
  const min=Math.max(0,Math.round((Date.now()-p.t)/60000));const g=S.games.find(x=>x.p===p.p);if(g)g.m=(g.m||0)+min;
  S.sessions=(S.sessions||[]).concat({t:Date.now(),m:min,n:p.n}).slice(-300);
