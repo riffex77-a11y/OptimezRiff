@@ -1355,6 +1355,17 @@ public class MainActivity extends Activity {
             return true;
         }
 
+        /** Pasang Grafik MC lebih awal (saat Lobi terbuka / pengaturan diubah), supaya MAIN tidak menunggu ADB. Game tidak dibuka. */
+        @JavascriptInterface public void mcPre(final String pkg, final int lvl, final boolean sharp) {
+            if (pkg == null || !PKG_OK.matcher(pkg).matches() || shzState() != 2) return;
+            mcPending.incrementAndGet();
+            Shell.HOLD.incrementAndGet();
+            new Thread(() -> {
+                try { mcApply(pkg, lvl, sharp); } catch (Throwable t) { }
+                finally { Shell.HOLD.decrementAndGet(); mcPending.decrementAndGet(); }
+            }).start();
+        }
+
         /** Kembalikan driver normal untuk daftar paket (dipisah koma). Dipanggil setelah keluar game / Kembalikan Normal. */
         @JavascriptInterface public void mcReset(String pkgsCsv) {
             if (pkgsCsv == null || pkgsCsv.isEmpty()) return;

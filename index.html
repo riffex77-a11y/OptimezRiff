@@ -710,17 +710,18 @@ function showHub(){
  (on.length?on:[["","Tanpa optimasi"]]).concat(IGerr?[["","Video intro tidak terbaca"]]:[]).forEach((f,k)=>{const e=document.createElement("span");if(!f[0])e.className="no";e.style.setProperty("--k",k);e.textContent=f[1];$("hFx").appendChild(e)});
  hb.classList.remove("rdy","hgo");$("hBr").style.width="0";$("hPc").textContent="0%";$("hSt").textContent="Memindai sistem";
  const clk=()=>{const d=new Date();$("hClk").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};clk();
- hb.classList.add("on");fitIntro();setTimeout(fitIntro,400);hubFx(true);
+ hb.classList.add("on");fitIntro();setTimeout(fitIntro,400);hubFx(true);mcPre();
  // bar "kesiapan": naik lalu tombol MAIN aktif
  const t0=performance.now(),dur=1700,msg=["Memindai sistem","Menyiapkan profil","Mengunci performa","Siap"];
  const tick=t=>{if(IGstage!==2)return;const k=Math.min(1,(t-t0-900)/dur);if(k>0){const e=1-Math.pow(1-k,2);$("hBr").style.width=(e*100)+"%";$("hPc").textContent=Math.round(e*100)+"%";$("hSt").textContent=msg[Math.min(3,Math.floor(e*3.99))]}
   if(k>=1){hb.classList.add("rdy");$("hSt").textContent="Siap";try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}return}requestAnimationFrame(tick)};requestAnimationFrame(tick);
  $("intro").classList.add("out");setTimeout(()=>{if(IGstage===2){$("intro").classList.remove("on","rot")}},550)}
-function closeHub(r){window._hw=(typeof r==="string"?r:"btn")+"@"+(S.play?Date.now()-S.play.t:-1);try{N.hubHold(false)}catch(e){}IGstage=0;IG=null;PL=null;clearTimeout(IGt);HTM.forEach(clearTimeout);HTM=[];hubFx(false);orient(false);immersive(false);const v=$("introV");try{v.pause();v.classList.remove("pl")}catch(e){}document.documentElement.classList.remove("hubon");document.body.classList.remove("hubon");$("mcp").classList.remove("on");$("hub").classList.remove("on","rdy","hgo","rot");$("intro").classList.remove("on","out","rot")}
+function closeHub(r){try{if(IG&&mcAct(IG)&&!S.play)N.mcReset(IG.p)}catch(e){}window._hw=(typeof r==="string"?r:"btn")+"@"+(S.play?Date.now()-S.play.t:-1);try{N.hubHold(false)}catch(e){}IGstage=0;IG=null;PL=null;clearTimeout(IGt);HTM.forEach(clearTimeout);HTM=[];hubFx(false);orient(false);immersive(false);const v=$("introV");try{v.pause();v.classList.remove("pl")}catch(e){}document.documentElement.classList.remove("hubon");document.body.classList.remove("hubon");$("mcp").classList.remove("on");$("hub").classList.remove("on","rdy","hgo","rot");$("intro").classList.remove("on","out","rot")}
 $("hBack").onclick=closeHub;
 /* ===== Grafik MC: pratinjau dari ikon game + slider Texture Filtering + Piksel Tajam ===== */
 const MCN=["Normal","Ringan","Lebih Ringan","Sangat Ringan","Super Ringan"],MCF=[1,3,5.5,9,15];
 const mcOk=()=>{try{return !!N.mcReady()}catch(e){return false}};
+const mcPre=(rs)=>{const g=IG;if(!g)return;try{if(mcAct(g)&&mcOk())N.mcPre(g.p,mcLv(g),g.mcp===true);else if(rs&&mcOk())N.mcReset(g.p)}catch(e){}};
 const mcLv=g=>Math.max(0,Math.min(4,(g&&g.mc)|0));
 const mcAct=g=>!!g&&(mcLv(g)>0||g.mcp===true);
 const mcTxt=g=>!mcAct(g)?"Normal":MCN[mcLv(g)]+(g.mcp===true?" · Tajam":"");
@@ -756,11 +757,11 @@ window.mcSync=()=>{const g=IG;if(!g)return;mcImg=null;$("mcGame").textContent=g.
  mcRefresh()};
 (function(){const R=$("mcR");
  $("hMcB").onclick=()=>{if(!IG||$("hub").classList.contains("hgo"))return;$("mcp").classList.add("on");mcRefresh()};
- $("mcOk").onclick=()=>{$("mcp").classList.remove("on");mcRefresh()};
+ $("mcOk").onclick=()=>{$("mcp").classList.remove("on");mcRefresh();mcPre(true)};
  R.oninput=()=>{const g=IG;if(!g)return;const v=+R.value;g.mc=v;if(v>0&&g.mcp===undefined)g.mcp=true;mcRefresh()};
  R.onchange=()=>{sv();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
  $("mcTg").onclick=()=>{const g=IG;if(!g)return;g.mcp=!(g.mcp===true);sv();mcRefresh();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
- $("mcRs").onclick=()=>{const g=IG;if(!g)return;g.mc=0;g.mcp=false;sv();mcRefresh()}})();
+ $("mcRs").onclick=()=>{const g=IG;if(!g)return;g.mc=0;g.mcp=false;sv();mcRefresh();mcPre(true)}})();
 
 $("hPlay").onclick=()=>{const g=IG;if(!g||$("hub").classList.contains("hgo"))return;$("hub").classList.add("hgo");$("hSt").textContent="Memuat game";try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
  HTM.push(setTimeout(()=>doLaunch(g),520))};

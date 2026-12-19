@@ -1,5 +1,10 @@
 # DragonRiff (perubahan terbaru)
 
+## 2.20.30
+- **Grafik MC dipasang saat Lobi terbuka, bukan saat MAIN**: begitu Lobi game muncul (dan saat panel Grafik MC ditutup atau di-reset), ANGLE dipasang di latar. Saat MAIN ditekan, pengaturan sudah terpasang, jadi game langsung dibuka tanpa menunggu ADB.
+- Bila Lobi ditutup tanpa bermain (Kembali), driver dikembalikan normal.
+- versionName 2.20.30, versionCode 90.
+
 ## 2.20.29
 - **Loading Grafik MC dipercepat (penyebab sebenarnya)**: setiap keluar game, daftar ANGLE dihapus, jadi setiap MAIN harus memasang ulang lewat ADB. Pemasangan itu sebelumnya membaca status lewat ADB dan antre di belakang pembacaan FPS/CPU dan perintah Game Mode, sehingga bisa memakan sampai 8 detik. Kini status dibaca lokal (tanpa ADB); bila sudah terpasang tidak ada perintah ADB sama sekali.
 - Bila perlu dipasang: satu panggilan ADB saja (tulis, verifikasi, dan tutup game hanya bila prosesnya memang berjalan, lewat `pidof`). Batas total 6 detik, dengan satu kali coba ulang bila jalur sibuk.
