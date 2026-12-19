@@ -625,6 +625,7 @@ function doLaunch(g,skip){
  if(S.gs!==false){try{if(N.gsCan())N.gsStart(g.p,accHex());else toast("Overlay belum aktif: buka Game-Labs › Game Space")}catch(e){}}
  if(!N.launch(g.p)){try{N.gsStop()}catch(e){}ap.sn=0;try{N.gsSnapClear()}catch(e){}toast("Tidak bisa membuka "+g.n);undo(ap);if(IG)closeHub();return}
  g.lt=Date.now();S.lastG=g.p;S.play={p:g.p,n:g.n,t:Date.now(),ram:before,ap};sv();
+ if(IG){try{N.hubHold(true)}catch(e){}}
  if(IG)setTimeout(()=>{if(IG&&S.play)closeHub()},15000)} // cadangan; hub ditutup native saat app benar-benar tak terlihat (onStop)
 
 // ===== TOMBOL MAIN: intro landscape (tak bisa dilewati) -> halaman miring -> game =====
@@ -676,7 +677,7 @@ function showHub(){
  const tick=t=>{if(IGstage!==2)return;const k=Math.min(1,(t-t0-900)/dur);if(k>0){const e=1-Math.pow(1-k,2);$("hBr").style.width=(e*100)+"%";$("hPc").textContent=Math.round(e*100)+"%";$("hSt").textContent=msg[Math.min(3,Math.floor(e*3.99))]}
   if(k>=1){hb.classList.add("rdy");$("hSt").textContent="Siap";try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}return}requestAnimationFrame(tick)};requestAnimationFrame(tick);
  $("intro").classList.add("out");setTimeout(()=>{if(IGstage===2){$("intro").classList.remove("on","rot")}},550)}
-function closeHub(){IGstage=0;IG=null;PL=null;clearTimeout(IGt);HTM.forEach(clearTimeout);HTM=[];hubFx(false);orient(false);immersive(false);const v=$("introV");try{v.pause();v.classList.remove("pl")}catch(e){}$("hub").classList.remove("on","rdy","go","rot");$("intro").classList.remove("on","out","rot")}
+function closeHub(){try{N.hubHold(false)}catch(e){}IGstage=0;IG=null;PL=null;clearTimeout(IGt);HTM.forEach(clearTimeout);HTM=[];hubFx(false);orient(false);immersive(false);const v=$("introV");try{v.pause();v.classList.remove("pl")}catch(e){}$("hub").classList.remove("on","rdy","go","rot");$("intro").classList.remove("on","out","rot")}
 $("hBack").onclick=closeHub;
 $("hPlay").onclick=()=>{const g=IG;if(!g||$("hub").classList.contains("go"))return;$("hub").classList.add("go");$("hSt").textContent="Memuat game";try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
  HTM.push(setTimeout(()=>doLaunch(g),520))};

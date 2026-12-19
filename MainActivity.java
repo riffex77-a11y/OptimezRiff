@@ -145,7 +145,8 @@ public class MainActivity extends Activity {
                 return !r.getUrl().toString().startsWith("file:///android_asset/");
             }
         });
-        web.addJavascriptInterface(new Bridge(), "Native");
+        bridge = new Bridge();
+        web.addJavascriptInterface(bridge, "Native");
         web.loadUrl("file:///android_asset/index.html");
         adbWatch(true);
     }
@@ -188,18 +189,30 @@ public class MainActivity extends Activity {
         web.pauseTimers();
     }
 
-    // Tutup halaman Main/landscape hanya setelah app benar-benar tak terlihat (game sudah tampil),
-    // bukan di onPause: di onPause transisi masih berjalan dan layar APK terlihat berputar ke portrait
+    // Halaman Main (landscape) TIDAK disentuh saat pindah ke game: mengubah DOM/orientasi di tengah animasi
+    // pindah-app membuat lobi APK sempat terlihat. Reset hanya dilakukan native, setelah jeda, saat app sudah di belakang.
+    volatile boolean hubHold;
+    private final Runnable hubReset = () -> {
+        if (!hubHold) return;
+        try { bridge.immersive(false); } catch (Throwable t) { }
+        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+    };
     @Override protected void onStop() {
         super.onStop();
-        try { web.evaluateJavascript("if(window.leaveHub)leaveHub()", null); } catch (Throwable t) { }
+        if (hubHold) web.postDelayed(hubReset, 2500);
     }
 
     @Override protected void onResume() {
         super.onResume();
         web.resumeTimers();
         web.onResume();
-        web.evaluateJavascript("if(window.leaveHub)leaveHub();if(window.back)back()", null);
+        web.removeCallbacks(hubReset);
+        if (hubHold) {
+            hubReset.run();
+            web.setVisibility(View.INVISIBLE);
+            web.evaluateJavascript("if(window.leaveHub)leaveHub();if(window.back)back()", v -> web.postDelayed(() -> web.setVisibility(View.VISIBLE), 150));
+            web.postDelayed(() -> web.setVisibility(View.VISIBLE), 700);
+        } else web.evaluateJavascript("if(window.back)back()", null);
         adbAuto();
         netWatch(true);
     }
@@ -615,7 +628,9 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> { if (!isDestroyed()) { try { web.evaluateJavascript(c, null); } catch (Throwable e) { } } });
     }
 
+    Bridge bridge;
     class Bridge {
+        @JavascriptInterface public void hubHold(boolean on) { hubHold = on; }
         @JavascriptInterface public String stats() {
             try {
                 ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
