@@ -1293,16 +1293,20 @@ public class MainActivity extends Activity {
                 } else if (i >= 0) { p.remove(i); v.remove(i); listCh = true; }
                 String newProp = !feat.isEmpty() ? feat : (p.isEmpty() ? "" : null);
                 boolean propCh = newProp != null && !newProp.equals(curProp);
+                // Tidak ada yang berubah: jangan sentuh game (proses yang masih di memori langsung dilanjutkan, tanpa start dingin)
+                if (!listCh && !propCh) return;
                 String setP = propCh ? "setprop debug.angle.feature_overrides_enabled " + (newProp.isEmpty() ? "''" : newProp) : "";
                 StringBuilder sb = new StringBuilder();
                 if (listCh) sb.append(mcWriteCmd(p, v));
                 if (propCh) { if (sb.length() > 0) sb.append("; "); sb.append(setP); }
-                if (sb.length() > 0) runBound(sb.toString(), deadline);
-                if (propCh) {   // pastikan nilai benar-benar terpasang
-                    Sh g = runBound("getprop debug.angle.feature_overrides_enabled", deadline);
-                    if (g != null && g.out != null && !g.out.trim().equals(newProp)) runBound(setP, deadline);
+                // satu panggilan ADB: tulis, baca ulang nilai, lalu tutup game (ANGLE baru terbaca saat proses game dimulai)
+                sb.append("; echo @@; getprop debug.angle.feature_overrides_enabled; am force-stop ").append(pkg);
+                Sh w = runBound(sb.toString(), deadline);
+                if (propCh && w != null && w.out != null) {
+                    String[] q = w.out.split("@@", -1);
+                    String got = q.length > 1 ? q[1].trim() : newProp;
+                    if (!got.equals(newProp)) runBound(setP, deadline);   // nilai belum terpasang: ulangi sekali (game belum dibuka)
                 }
-                runBound("am force-stop " + pkg, deadline); // ANGLE baru terbaca saat proses game dimulai
             }
         }
 

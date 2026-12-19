@@ -1,5 +1,10 @@
 # DragonRiff (perubahan terbaru)
 
+## 2.20.28
+- **Loading Grafik MC tidak lagi lama**: sebelumnya setiap tekan MAIN dengan Grafik MC aktif selalu menutup paksa game (`am force-stop`) walau pengaturan ANGLE sudah sama, sehingga game yang masih ada di memori harus start dingin. Kini game hanya ditutup bila daftar ANGLE atau nilai fitur benar-benar berubah; bila sama, game langsung dibuka/dilanjutkan.
+- Pemasangan Grafik MC digabung jadi satu panggilan ADB (tulis, verifikasi, tutup game), sebelumnya 3 sampai 4 panggilan berurutan.
+- versionName 2.20.28, versionCode 88.
+
 ## 2.20.27
 - **Macet lalu balik ke Lobi diperbaiki**: timer cadangan yang menutup Lobi 15 detik setelah MAIN dinaikkan menjadi 45 detik dan kini memberi tahu "Game belum terbuka" (sebelumnya Lobi tertutup diam-diam sementara game masih disiapkan, lalu game muncul belakangan).
 - **ADB yang menggantung tidak lagi menahan game**: pemasangan Grafik MC dibatasi sekitar 8 detik total (tiap perintah maksimal 4 detik); bila ADB tidak menjawab, game dibuka tanpa Grafik MC kali ini dan daftar ANGLE milikmu tidak ditimpa. OPTIMEZ sebelum membuka game juga dibatasi 20 detik; lewat itu game dibuka tanpa menunggunya.
