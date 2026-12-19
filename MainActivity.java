@@ -194,7 +194,7 @@ public class MainActivity extends Activity {
     volatile boolean hubHold;
     private final Runnable hubReset = () -> {
         if (!hubHold) return;
-        try { bridge.immersive(false); } catch (Throwable t) { }
+        try { this.bridge.immersive(false); } catch (Throwable t) { }
         setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
     };
     @Override protected void onStop() {
