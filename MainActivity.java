@@ -751,18 +751,27 @@ public class MainActivity extends Activity {
             return true;
         }
 
-        int killBg() {
+        int killBg() { return killBg(null); }
+
+        int killBg(String keep) {
             ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
             int n = 0;
             for (ApplicationInfo a : getPackageManager().getInstalledApplications(0)) {
                 if ((a.flags & ApplicationInfo.FLAG_SYSTEM) != 0 || a.packageName.equals(getPackageName())) continue;
+                if (keep != null && a.packageName.equals(keep)) continue;
                 am.killBackgroundProcesses(a.packageName);
                 n++;
             }
             return n;
         }
 
-        @JavascriptInterface public int clean() { return killBg(); }
+        // berjalan di latar supaya halaman tidak membeku saat membuka game; game yang akan dibuka tidak ikut ditutup
+        @JavascriptInterface public int clean() { new Thread(() -> killBg()).start(); return 0; }
+
+        @JavascriptInterface public void cleanKeep(String keep) {
+            final String k = (keep != null && PKG_OK.matcher(keep).matches()) ? keep : null;
+            new Thread(() -> killBg(k)).start();
+        }
 
         // ===== IZIN SHELL (ADB NIRKABEL) =====
         // 0 = tidak didukung (Android 10 ke bawah), 1 = belum tersambung, 2 = tersambung
@@ -1206,13 +1215,23 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public boolean mcReady() { return shzState() == 2; }
 
-        private java.util.List<String> mcList(String key) {
-            Sh r = run("settings get global " + key);
-            String s = r.out == null ? "" : r.out.trim();
+        private java.util.List<String> mcSplit(String raw) {
+            String s = raw == null ? "" : raw.trim();
             java.util.List<String> l = new java.util.ArrayList<>();
             if (s.isEmpty() || s.equals("null")) return l;
             for (String x : s.split(",")) if (!x.trim().isEmpty()) l.add(x.trim());
             return l;
+        }
+
+        private java.util.List<String> mcList(String key) {
+            Sh r = run("settings get global " + key);
+            return mcSplit(r.out);
+        }
+
+        private String mcWriteCmd(java.util.List<String> p, java.util.List<String> v) {
+            if (p.isEmpty()) return "settings delete global angle_gl_driver_selection_pkgs; settings delete global angle_gl_driver_selection_values";
+            return "settings put global angle_gl_driver_selection_pkgs " + android.text.TextUtils.join(",", p)
+                + "; settings put global angle_gl_driver_selection_values " + android.text.TextUtils.join(",", v);
         }
 
         private void mcWrite(java.util.List<String> p, java.util.List<String> v) {
@@ -1241,31 +1260,48 @@ public class MainActivity extends Activity {
             if (!got.equals(feat)) run("setprop debug.angle.feature_overrides_enabled " + want);
         }
 
-        /** Dipanggil dari thread bridge (bukan UI). Daftar ANGLE milik pengguna dipertahankan; hanya paket game ini yang diubah. */
+        /** Dipanggil dari thread latar. Daftar ANGLE milik pengguna dipertahankan; hanya paket game ini yang diubah.
+         *  Dibuat ringkas (sekitar 3 panggilan shell, bukan 8) supaya game tidak menunggu lama sebelum dibuka. */
         private void mcApply(String pkg, int lvl, boolean sharp) {
             synchronized (mcLock) {
                 String feat = mcFeat(lvl, sharp);
-                java.util.List<String> p = mcList("angle_gl_driver_selection_pkgs");
-                java.util.List<String> v = mcList("angle_gl_driver_selection_values");
+                Sh r = run("settings get global angle_gl_driver_selection_pkgs; echo @@; settings get global angle_gl_driver_selection_values; echo @@; getprop debug.angle.feature_overrides_enabled");
+                String[] part = (r.out == null ? "" : r.out).split("@@", -1);
+                java.util.List<String> p = mcSplit(part.length > 0 ? part[0] : "");
+                java.util.List<String> v = mcSplit(part.length > 1 ? part[1] : "");
+                String curProp = part.length > 2 ? part[2].trim() : "";
                 while (v.size() < p.size()) v.add("default");
                 int i = p.indexOf(pkg);
+                boolean listCh = false;
                 if (!feat.isEmpty()) {
-                    if (i < 0) { p.add(pkg); v.add("angle"); } else v.set(i, "angle");
-                    mcWrite(p, v);
-                    mcSetProp(feat);
-                } else {
-                    if (i >= 0) { p.remove(i); v.remove(i); mcWrite(p, v); }
-                    if (p.isEmpty()) mcSetProp("");
+                    if (i < 0) { p.add(pkg); v.add("angle"); listCh = true; }
+                    else if (!"angle".equals(v.get(i))) { v.set(i, "angle"); listCh = true; }
+                } else if (i >= 0) { p.remove(i); v.remove(i); listCh = true; }
+                String newProp = !feat.isEmpty() ? feat : (p.isEmpty() ? "" : null);
+                StringBuilder sb = new StringBuilder();
+                if (listCh) sb.append(mcWriteCmd(p, v)).append("; ");
+                if (newProp != null && !newProp.equals(curProp))
+                    sb.append("setprop debug.angle.feature_overrides_enabled ").append(newProp.isEmpty() ? "''" : newProp).append("; ");
+                if (sb.length() > 0) {
+                    run(sb.toString());
+                    if (newProp != null && !newProp.equals(curProp)) mcSetProp(newProp);   // pastikan nilai benar-benar terpasang
                 }
                 run("am force-stop " + pkg); // ANGLE baru terbaca saat proses game dimulai
             }
         }
 
-        /** Pasang grafik MC lalu buka game (dipanggil sebelum game dibuka). */
-        @JavascriptInterface public boolean launchMc(String pkg, int lvl, boolean sharp) {
+        /** Pasang grafik MC lalu buka game. Pemasangan berjalan di latar supaya halaman tidak membeku selama menunggu ADB. */
+        @JavascriptInterface public boolean launchMc(final String pkg, final int lvl, final boolean sharp) {
             if (pkg == null || !PKG_OK.matcher(pkg).matches()) return false;
-            if (shzState() == 2) { try { mcApply(pkg, lvl, sharp); } catch (Throwable t) { } }
-            return launch(pkg);
+            if (getPackageManager().getLaunchIntentForPackage(pkg) == null) return false;
+            if (shzState() != 2) return launch(pkg);
+            new Thread(() -> {
+                Shell.HOLD.incrementAndGet();   // pembacaan CPU/FPS berhenti sebentar agar tidak antre di jalur ADB
+                try { mcApply(pkg, lvl, sharp); } catch (Throwable t) { }
+                finally { Shell.HOLD.decrementAndGet(); }
+                launch(pkg);
+            }).start();
+            return true;
         }
 
         /** Kembalikan driver normal untuk daftar paket (dipisah koma). Dipanggil setelah keluar game / Kembalikan Normal. */

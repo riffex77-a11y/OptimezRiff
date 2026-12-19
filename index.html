@@ -416,10 +416,6 @@ body.hubon>*:not(#hub):not(#intro):not(#toast){visibility:hidden!important}body.
 .hplay .ch{display:flex}.hplay .ch svg{width:16px;height:22px;margin-left:-5px;fill:none;stroke:#fff;stroke-width:3;opacity:.4;animation:hch 1s infinite}.hplay .ch svg:nth-child(2){animation-delay:.15s}.hplay .ch svg:nth-child(3){animation-delay:.3s}
 @keyframes hch{50%{opacity:1}}
 .hback{border:0;background:rgba(255,255,255,.08);color:var(--mu);font:800 12px var(--fh);letter-spacing:3px;text-transform:uppercase;padding:11px;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);touch-action:manipulation}
-#hFlash{position:absolute;inset:0;z-index:9;background:radial-gradient(circle at 50% 55%,#fff,#ff5a36 35%,#ff0a3c 70%);opacity:0;pointer-events:none}
-#hub.go #hFlash{animation:hflash .55s ease-out forwards}
-@keyframes hflash{0%{opacity:0}35%{opacity:1}100%{opacity:1}}
-#hub.go .hp{transition:transform .5s ease-in,opacity .5s;transform:translate(-50%,-50%) skewX(-9deg) scale(1.25);opacity:0}
 @media (max-height:340px){.hp{zoom:.82}}
 @media (prefers-reduced-motion:reduce){.hp,.hi>*,.hf span{animation:none;opacity:1}.hp{transform:translate(-50%,-50%) skewX(-9deg)}}
 </style></head><body data-t="lobi">
@@ -536,7 +532,7 @@ body.hubon>*:not(#hub):not(#intro):not(#toast){visibility:hidden!important}body.
   <button class="hmcb" id="hMcB" type="button"><canvas id="hMcT" width="112" height="112"></canvas><span class="hmcbt"><b>Grafik MC</b><em id="hMcS">Normal</em></span><span class="hmcgo">ATUR &rsaquo;</span></button>
   <div><button class="hplay" id="hPlay" type="button" style="width:100%"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>Main<span class="ch"><svg viewBox="0 0 16 22"><path d="M3 2l10 9-10 9"/></svg><svg viewBox="0 0 16 22"><path d="M3 2l10 9-10 9"/></svg><svg viewBox="0 0 16 22"><path d="M3 2l10 9-10 9"/></svg></span></button><button class="hback" id="hBack" type="button" style="width:100%;margin-top:8px">Kembali</button></div>
   </div>
- </div></div><div id="mcp"><div class="mcw"><div class="mcL"><canvas id="mcV" width="480" height="480"></canvas><div class="mcCap" id="mcCap">Normal</div></div><div class="mcR"><div class="mcH"><b>Grafik MC</b><span id="mcGame"></span></div><div class="mcRow"><div class="mcT"><b>Texture Filtering</b><em id="mcLv">Normal</em></div><input id="mcR" type="range" min="0" max="4" step="1" value="0" aria-label="Texture Filtering"><div class="mcTk"><i></i><i></i><i></i><i></i><i></i></div><div class="mcEnds"><span>Normal</span><span>Super Ringan</span></div></div><div class="mcRow mcSw"><div><b>Piksel Tajam</b><small>Tekstur ditampilkan tanpa penghalusan sehingga terlihat tegas dan berpiksel</small></div><button id="mcTg" type="button" role="switch" aria-checked="false" aria-label="Piksel Tajam"><i></i></button></div><div class="mcBt"><button id="mcRs" type="button">Normal</button><button id="mcOk" type="button">Selesai</button></div><small id="mcNote"></small></div></div></div><div id="hFlash"></div></div>
+ </div></div><div id="mcp"><div class="mcw"><div class="mcL"><canvas id="mcV" width="480" height="480"></canvas><div class="mcCap" id="mcCap">Normal</div></div><div class="mcR"><div class="mcH"><b>Grafik MC</b><span id="mcGame"></span></div><div class="mcRow"><div class="mcT"><b>Texture Filtering</b><em id="mcLv">Normal</em></div><input id="mcR" type="range" min="0" max="4" step="1" value="0" aria-label="Texture Filtering"><div class="mcTk"><i></i><i></i><i></i><i></i><i></i></div><div class="mcEnds"><span>Normal</span><span>Super Ringan</span></div></div><div class="mcRow mcSw"><div><b>Piksel Tajam</b><small>Tekstur ditampilkan tanpa penghalusan sehingga terlihat tegas dan berpiksel</small></div><button id="mcTg" type="button" role="switch" aria-checked="false" aria-label="Piksel Tajam"><i></i></button></div><div class="mcBt"><button id="mcRs" type="button">Normal</button><button id="mcOk" type="button">Selesai</button></div><small id="mcNote"></small></div></div></div></div>
 <script>
 const $=i=>document.getElementById(i);
 const N=window.Native||{ // pratinjau di browser
@@ -657,7 +653,7 @@ function doLaunch(g,skip){
   else if(!opzFresh()){PL=g;if(IG)$("hSt").textContent="Mengoptimalkan";else toast("OPTIMEZ berjalan…");runOpz(true);return}} // bila sudah segar (Mode X atau <5 mnt lalu): langsung buka game
  readStats();const before=ST.ramA||0,p=effPf(g),ap={};
  if(S.gs!==false){try{if(N.gsCan()){N.gsSnap(!!S.x);ap.sn=1}}catch(e){}} // native memulihkan DND/refresh rate saat keluar game
- if((S.lab.clean||p.clean)&&!opzFresh()){try{N.clean()}catch(e){}} // tutup proses latar sudah dilakukan OPTIMEZ yang masih segar
+ if((S.lab.clean||p.clean)&&!opzFresh()){try{N.cleanKeep(g.p)}catch(e){try{N.clean()}catch(x){}}} // tutup proses latar sudah dilakukan OPTIMEZ yang masih segar
  if(p.gm&&shzS()===2){N.gameMode(g.p,true);ap.gm=g.p}
  if(p.dnd&&N.hasDnd()){N.dnd(true);ap.dnd=true}
  if(p.hz&&N.canWrite()){const m=N.maxHz();N.setHz(m,m);ap.hz=true}
@@ -710,7 +706,7 @@ function showHub(){
  const p=effPf(g),fx=[["opz","OPTIMEZ"],["clean","Bersih RAM"],["gm","Game Mode"],["dnd","Jangan Ganggu"],["hz","Hz Maks"],["cap","Batas 60Hz"]];
  const on=fx.filter(f=>p[f[0]]);$("hFx").innerHTML="";
  (on.length?on:[["","Tanpa optimasi"]]).concat(IGerr?[["","Video intro tidak terbaca"]]:[]).forEach((f,k)=>{const e=document.createElement("span");if(!f[0])e.className="no";e.style.setProperty("--k",k);e.textContent=f[1];$("hFx").appendChild(e)});
- hb.classList.remove("rdy","go");$("hBr").style.width="0";$("hPc").textContent="0%";$("hSt").textContent="Memindai sistem";
+ hb.classList.remove("rdy","hgo");$("hBr").style.width="0";$("hPc").textContent="0%";$("hSt").textContent="Memindai sistem";
  const clk=()=>{const d=new Date();$("hClk").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};clk();
  hb.classList.add("on");fitIntro();setTimeout(fitIntro,400);hubFx(true);
  // bar "kesiapan": naik lalu tombol MAIN aktif
@@ -718,7 +714,7 @@ function showHub(){
  const tick=t=>{if(IGstage!==2)return;const k=Math.min(1,(t-t0-900)/dur);if(k>0){const e=1-Math.pow(1-k,2);$("hBr").style.width=(e*100)+"%";$("hPc").textContent=Math.round(e*100)+"%";$("hSt").textContent=msg[Math.min(3,Math.floor(e*3.99))]}
   if(k>=1){hb.classList.add("rdy");$("hSt").textContent="Siap";try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}return}requestAnimationFrame(tick)};requestAnimationFrame(tick);
  $("intro").classList.add("out");setTimeout(()=>{if(IGstage===2){$("intro").classList.remove("on","rot")}},550)}
-function closeHub(r){window._hw=(typeof r==="string"?r:"btn")+"@"+(S.play?Date.now()-S.play.t:-1);try{N.hubHold(false)}catch(e){}IGstage=0;IG=null;PL=null;clearTimeout(IGt);HTM.forEach(clearTimeout);HTM=[];hubFx(false);orient(false);immersive(false);const v=$("introV");try{v.pause();v.classList.remove("pl")}catch(e){}document.documentElement.classList.remove("hubon");document.body.classList.remove("hubon");$("mcp").classList.remove("on");$("hub").classList.remove("on","rdy","go","rot");$("intro").classList.remove("on","out","rot")}
+function closeHub(r){window._hw=(typeof r==="string"?r:"btn")+"@"+(S.play?Date.now()-S.play.t:-1);try{N.hubHold(false)}catch(e){}IGstage=0;IG=null;PL=null;clearTimeout(IGt);HTM.forEach(clearTimeout);HTM=[];hubFx(false);orient(false);immersive(false);const v=$("introV");try{v.pause();v.classList.remove("pl")}catch(e){}document.documentElement.classList.remove("hubon");document.body.classList.remove("hubon");$("mcp").classList.remove("on");$("hub").classList.remove("on","rdy","hgo","rot");$("intro").classList.remove("on","out","rot")}
 $("hBack").onclick=closeHub;
 /* ===== Grafik MC: pratinjau dari ikon game + slider Texture Filtering + Piksel Tajam ===== */
 const MCN=["Normal","Ringan","Lebih Ringan","Sangat Ringan","Super Ringan"],MCF=[1,3,5.5,9,15];
@@ -757,14 +753,14 @@ window.mcSync=()=>{const g=IG;if(!g)return;mcImg=null;$("mcGame").textContent=g.
  const ap=APPS.find(a=>a.p===g.p);if(ap&&ap.i){const im=new Image();im.onload=()=>{mcImg=im;mcRefresh()};im.src=ap.i}
  mcRefresh()};
 (function(){const R=$("mcR");
- $("hMcB").onclick=()=>{if(!IG||$("hub").classList.contains("go"))return;$("mcp").classList.add("on");mcRefresh()};
+ $("hMcB").onclick=()=>{if(!IG||$("hub").classList.contains("hgo"))return;$("mcp").classList.add("on");mcRefresh()};
  $("mcOk").onclick=()=>{$("mcp").classList.remove("on");mcRefresh()};
  R.oninput=()=>{const g=IG;if(!g)return;const v=+R.value;g.mc=v;if(v>0&&g.mcp===undefined)g.mcp=true;mcRefresh()};
  R.onchange=()=>{sv();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
  $("mcTg").onclick=()=>{const g=IG;if(!g)return;g.mcp=!(g.mcp===true);sv();mcRefresh();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
  $("mcRs").onclick=()=>{const g=IG;if(!g)return;g.mc=0;g.mcp=false;sv();mcRefresh()}})();
 
-$("hPlay").onclick=()=>{const g=IG;if(!g||$("hub").classList.contains("go"))return;$("hub").classList.add("go");$("hSt").textContent="Memuat game";try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
+$("hPlay").onclick=()=>{const g=IG;if(!g||$("hub").classList.contains("hgo"))return;$("hub").classList.add("hgo");$("hSt").textContent="Memuat game";try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
  HTM.push(setTimeout(()=>doLaunch(g),520))};
 (function(){const h=$("hub"),mv=e=>{const t=e.touches?e.touches[0]:e;h.style.setProperty("--px",((t.clientX/innerWidth)*2-1).toFixed(3));h.style.setProperty("--py",((t.clientY/innerHeight)*2-1).toFixed(3))};
  h.addEventListener("touchmove",mv,{passive:true});h.addEventListener("pointermove",mv)})();

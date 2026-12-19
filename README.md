@@ -1,5 +1,10 @@
 # DragonRiff (perubahan terbaru)
 
+## 2.20.26
+- **Heksagon merah dan layar hitam saat MAIN diperbaiki (penyebab sebenarnya)**: panel Lobi diberi class `go` saat MAIN ditekan, dan class itu bentrok dengan gaya tombol heksagon `.go` di daftar game, sehingga seluruh panel menciut jadi heksagon merah 46 px di pojok kiri atas dan sisanya hitam. Class Lobi diganti `hgo`. Kilatan merah (`#hFlash`) dan pemudaran panel dihapus; panel tetap tampil dengan tulisan "Memuat game" sampai game benar-benar terbuka.
+- **Loading game tidak lagi terasa membeku**: pemasangan Grafik MC berjalan di latar dan memakai sekitar 3 panggilan ADB (sebelumnya sekitar 8, dijalankan sambil menahan halaman). Bersih RAM juga berjalan di latar dan tidak menutup proses game yang akan dibuka, supaya game yang masih ada di memori langsung dilanjutkan.
+- versionName 2.20.26, versionCode 86.
+
 ## 2.20.25
 - **Heksagon merah dihapus** dari Lobi landscape: logo game kini tampil sebagai kotak polos (tanpa heksagon merah, cahaya merah, dan cincin merah).
 - **Grafik MC tidak gepeng lagi**: tombol Grafik MC memakai thumbnail persegi, dan semua pratinjau menggambar ikon dengan proporsi asli (crop tengah), bukan ditarik melebar.
