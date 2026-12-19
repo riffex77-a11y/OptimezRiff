@@ -1,5 +1,12 @@
 # DragonRiff (perubahan terbaru)
 
+## 2.20.25
+- **Heksagon merah dihapus** dari Lobi landscape: logo game kini tampil sebagai kotak polos (tanpa heksagon merah, cahaya merah, dan cincin merah).
+- **Grafik MC tidak gepeng lagi**: tombol Grafik MC memakai thumbnail persegi, dan semua pratinjau menggambar ikon dengan proporsi asli (crop tengah), bukan ditarik melebar.
+- **Logo game ikut efek Grafik MC**: logo di Lobi dilukis ulang lewat mesin efek yang sama dengan pratinjau, jadi makin tinggi level Texture Filtering makin bures, langsung terlihat saat slider digeser.
+- **Piksel Tajam nyata**: tanpa penghalusan sama sekali (turun-ukuran dan naik-ukuran sama-sama nearest, `image-rendering: pixelated`), blok minimal 3 piksel supaya efeknya terlihat bahkan di level Normal.
+- versionName 2.20.25, versionCode 85.
+
 ## 2.20.24
 - **Grafik MC** didesain ulang: tombol ringkas di halaman landscape membuka panel dengan pratinjau dari ikon game itu sendiri, slider Texture Filtering (Normal + 4 set: Ringan, Lebih Ringan, Sangat Ringan, Super Ringan) dan toggle Piksel Tajam.
 - Set memakai `forceTextureLodOffset1..4` (nama fitur ANGLE yang valid); sebelumnya set pertama memakai offset 0 yang tidak ada sehingga hasilnya menyerupai set lain. `forceNearestFiltering` kini dipisah sebagai toggle Piksel Tajam.
